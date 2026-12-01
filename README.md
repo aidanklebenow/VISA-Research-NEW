@@ -1,48 +1,9 @@
-# FIN 43900 — Coursework
+# FIN 43900 — AI Finance Applications
+
+- [Project 1 — Visa](https://github.com/aidanklebenow/VISA-Research-NEW/tree/main/Project-1) models Visa’s financial statements, value and sensitivities.
+- [Project 2 — Portfolio Trust](https://github.com/aidanklebenow/VISA-Research-NEW/tree/lab-20-readiness/Project-2) tests a five-ETF allocation against a portfolio mandate.
+- [Capstone — Visa Portfolio Review](Capstone/) connects Visa valuation to a portfolio review gate and checks evidence from public sources.
 
 ## Labs
 
-| Lab | Files |
-|---|---|
-| 6 | [Reverse DCF](lab-06/) |
-| 7 | [Comparable-company analysis](lab-07/) |
-| 8 | [Valuation triangulation](lab-08/) |
-| 9 | [Pro-forma modeling](lab-09/) |
-| 10 | [Visa pro-forma model](lab-10/) |
-| 11 | [Sensitivity analysis](lab-11/) |
-| 12 | [Review](lab-12/) |
-| 13 | [Portfolio mandate defense](lab-13/) |
-
-## Lab 13
-
-- [Written submission](lab-13/Lab13_summary.md)
-- [Python checker](lab-13/mandate.py)
-- [Execution output](lab-13/Lab13_output.txt)
-- [Negative-weight probe](lab-13/Lab13_probe.txt)
-
-Run the standalone checker from the repository root:
-
-```bash
-python3 lab-13/mandate.py
-```
-
-## Project 2 and Lab 20
-
-Start with the [Project 2 README](Project-2/README.md) for the decision command and app setup. See the [Lab 20 checkout record](lab-20/Lab20_readiness.md) for evidence and open items.
-
-## Project 1
-
-Start with the [Project 1 work guide](Project-1/START_HERE.md).
-
-[Project-1/](Project-1/) contains the preserved project workspace, research,
-inputs, checkpoints, validation evidence, and legacy snapshots. Existing file
-contents have been preserved. Historical relative links and automation paths
-inside moved files retain their original text.
-
-Labs 1–5 were not present in this repository.
-
-## Lab 18 — Legend Investor as Skill
-
-[App, instructions, and verification](lab-18/) · [Buffett skill](.agents/skills/buffett-business/SKILL.md) · [COST memo](lab-18/memos/COST.md) · [JPM memo](lab-18/memos/JPM.md).
-
-On this Mac, double-click **Double-click here to open Warren Buffett app for Lab 18.command** to open the dashboard. Initial setup on another computer is documented in the Lab 18 README.
+[6](lab-06/), [7](lab-07/), [8](lab-08/), [9](lab-09/), [10](lab-10/), [11](lab-11/), [12](lab-12/), [13](lab-13/), [14](lab-14/), [15](lab-15/), [16](lab-16/), [17](lab-17/), [18](lab-18/), [19](lab-19/), [20](lab-20/)

@@ -3,3 +3,5 @@ __pycache__/
 .venv/
 .DS_Store
 .agents/
+.streamlit/secrets.toml
+_to_delete/
