@@ -1,0 +1,60 @@
+# Visa Portfolio Review
+
+OpenAI Codex assisted with software, validation and documentation. Purdue GenAI Studio supports public-source evidence review when enabled.
+
+The analysis and committee decision belong to Aidan Klebenow. Education, not investment advice.
+
+**Built by Aidan Klebenow**
+
+Visa Portfolio Review helps an investment committee decide whether a direct Visa position warrants further portfolio work. It links Visa’s modeled value to Portfolio Trust’s five-fund allocation and risk checks. The same screen shows when a company looks inexpensive but the portfolio still fails its checks.
+
+## Start The App
+
+Install Git and Python 3.14. From any folder where you keep projects, enter:
+
+```sh
+git clone --branch capstone https://github.com/aidanklebenow/VISA-Research-NEW.git
+cd VISA-Research-NEW/Capstone
+```
+
+On Mac:
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m streamlit run app.py
+```
+
+On Windows PowerShell:
+
+```powershell
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+Open the Local URL that Streamlit prints, usually http://localhost:8501. Press Ctrl+C in the terminal to stop it. If the port is busy, append `--server.port 8511` to the launch command.
+
+## Try The Handoff
+
+1. In **Model Inputs**, enter **5** for trial maximum direct weight. This is a demonstration setting.
+2. Change the comparison price from **$402.61 to $220**. The exact same Visa valuation and ETF assumptions remain in place. Watch **Maximum Weight for Review**.
+3. Change the ETF annual return target to **100%** to see the ETF screen veto the positive Visa case.
+4. Press **Reset** to restore the original case.
+
+The comparison price changes the valuation-to-portfolio gate and the reverse calculation. The financing assumption used in the source valuation stays fixed. The maximum weight for review is an upper bound for further investigation. The five-fund model does not estimate the risk of adding Visa or authorize a trade.
+
+## Review A Source With AI
+
+Set `GENAI_API_KEY` and `GENAI_MODEL` in the terminal environment before launching. On Mac use `export NAME=value`. In PowerShell use `$env:NAME = "value"`. Use a model ID available in your account. [Purdue API instructions](https://docs.rcac.purdue.edu/services/genai/api/)
+
+Enter a dated public source and copy a short excerpt into **AI Evidence Review**. Run the Studio review. If the call is unavailable, copy the exact prompt shown in the app into Purdue GenAI Studio, then paste its JSON response back into the app. Keep the prompt and original response for validation. The app checks the format and exact quote. Compare the mechanism and diligence question with the source before marking the response verified. A financially eligible case requires verified AI evidence to advance to portfolio diligence.
+
+## Sources And Files
+
+- `app.py` displays the models. `decision.py` connects them. `evidence_review.py` requests and checks the AI review.
+- `src/`, `inputs/` and `data/processed/` hold the reused Project 1 model, assumption register and financial statement facts. The valuation anchor is October 19, 2026 and the Visa reference close is from October 16.
+- `portfolio.py`, `model.py` and `data/` carry the Project 2 research snapshot and its October 30, 2026 portfolio model date. The CSV contains historical data with source details in `data/price-sources.json`. The 7.50% and 6.80% are historical model estimates. The five-year compounded result, ETF overlap and Visa-inclusive risk require separate evidence.
+- `evidence/base-case.json` shows the executed baseline. `docs/requirements-map.md` connects requirements to files and evidence.
+
+Run verification from this folder with `.venv/bin/python -m unittest discover -s tests -v` on Mac or `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` on Windows.

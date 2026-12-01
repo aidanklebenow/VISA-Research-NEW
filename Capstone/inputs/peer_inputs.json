@@ -1,0 +1,26 @@
+{
+  "policy_status": "prospective project policy saved before retrieval; previous MA/AXP lab exposure disclosed",
+  "price_date": "2026-10-16",
+  "period_end": "2026-06-30",
+  "units": "USD millions; economic shares in millions",
+  "cash_reserve_policy": "Use $5,000M operating reserve in both networks' EV bridge; show debt at principal proxy and SBC-expensed EBITDA. This is analyst judgment, not reported required cash.",
+  "MA": {
+    "price": 617.42,
+    "basic_economic_shares": 877.2,
+    "incremental_dilution": 0.005,
+    "cash": 11291,
+    "liquid_investments": 318,
+    "debt_principal": 24798,
+    "other_claims": 296,
+    "FY2025": {"revenue": 32791, "ebit": 18897, "net_income": 14968, "da": 1143},
+    "H12026": {"revenue": 17675, "ebit": 10494, "net_income": 8270, "da": 608},
+    "H12025": {"revenue": 15383, "ebit": 8926, "net_income": 6981, "da": 556},
+    "annual_url": "https://www.sec.gov/Archives/edgar/data/1141391/000114139126000013/ma-20251231.htm",
+    "interim_url": "https://www.sec.gov/Archives/edgar/data/1141391/000114139126000083/ma-20260630.htm",
+    "locators": "2025 10-K pp.68,110; June 2026 10-Q pp.6,8,18-20; principal = carrying debt 24,643 + discounts 134 + hedge adjustment 21",
+    "price_url": "https://www.investing.com/equities/mastercard-cl-a-historical-data",
+    "price_crosscheck_url": "https://nz.finance.yahoo.com/quote/MA/history/"
+  },
+  "excluded": {"AXP": "Lending and deposit funding make consolidated operating EV multiple unsuitable; no AXP valuation used", "transactions": "No sufficiently comparable control/synergy/time evidence verified; omitted"},
+  "limitations": "One eligible direct peer; June capital structure is a dated proxy for October price; same 0.5% dilution reserve is judgment. MA restructuring/litigation retained in GAAP; target normalized comparison separately shown, not mixed silently. Negative $5M MA NCI omitted as immaterial and no credit taken. No pension or other off-balance debt-like claim independently valued."
+}

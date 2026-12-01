@@ -1,0 +1,23 @@
+{
+  "visa_valuation_date": "2026-10-19",
+  "visa_reference_date": "2026-10-16",
+  "portfolio_snapshot": "2026-10-30",
+  "visa_value_usd": 267.4584567757873,
+  "visa_reference_usd": 402.61,
+  "visa_wacc": 0.08740923731892676,
+  "visa_review_cap": 0.0,
+  "weights": {
+    "SGOV": 0.55,
+    "IEF": 0.0,
+    "LQD": 0.0,
+    "VTI": 0.3,
+    "VXUS": 0.15
+  },
+  "etf_target": 0.075,
+  "etf_return_estimate": 0.07501332981935982,
+  "etf_volatility_estimate": 0.06797580826175709,
+  "benchmark_return_estimate": 0.07165053400887299,
+  "benchmark_volatility_estimate": 0.11510695087617391,
+  "committee_action": "[AIDAN TO DECIDE]",
+  "system_use_vote": "[AIDAN TO DECIDE]"
+}

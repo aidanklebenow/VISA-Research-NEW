@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "status": "assistant-proposed assumptions; Aidan review pending",
+  "valuation_date": "2026-10-19",
+  "information_cutoff": "2026-10-19",
+  "price_date": "2026-10-16",
+  "reference_price": 402.61,
+  "currency": "USD",
+  "units": "millions except USD per share",
+  "horizon": "3-5 year investment horizon; five forward annual forecast periods",
+  "historical_date": "2026-06-30",
+  "max_share_age_days": 150,
+  "shares": 1880,
+  "incremental_dilution": 0.005,
+  "share_policy": "June 30 as-converted economic shares plus 0.5% incremental dilution reserve; held fixed under cash replacement of future SBC; no buyback uplift",
+  "risk_free": 0.0509,
+  "beta": 0.9,
+  "erp": 0.042,
+  "credit_spread": 0.0075,
+  "tax_rate": 0.2,
+  "terminal_growth": 0.03,
+  "terminal_roic": 0.3,
+  "cash_floor": 5000,
+  "liquid_securities": 1137,
+  "debt_principal": 24131,
+  "legacy_legal_claim": 386,
+  "service_volume_growth": [
+    0.09,
+    0.08,
+    0.07,
+    0.06,
+    0.05
+  ],
+  "service_yield_growth": [
+    0.02,
+    0.015,
+    0.01,
+    0.01,
+    0.01
+  ],
+  "transaction_growth": [
+    0.09,
+    0.08,
+    0.07,
+    0.06,
+    0.05
+  ],
+  "processing_yield_growth": [
+    0.04,
+    0.03,
+    0.02,
+    0.02,
+    0.02
+  ],
+  "cross_border_growth": [
+    0.12,
+    0.11,
+    0.1,
+    0.09,
+    0.08
+  ],
+  "international_yield_growth": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "other_growth": [
+    0.2,
+    0.18,
+    0.16,
+    0.14,
+    0.12
+  ],
+  "incentive_ratio": [
+    0.285,
+    0.287,
+    0.289,
+    0.291,
+    0.293
+  ],
+  "litigation_ratio": 0.02,
+  "capex_ratio": 0.04,
+  "ppe_depreciation_rate": 0.27,
+  "amortization": 65,
+  "cash_expense_shift": 0,
+  "dividend_payout": 0.7,
+  "growth_shift": 0,
+  "incentive_shift": 0,
+  "wacc_shift": 0,
+  "wc_scale": 1,
+  "break_cash": false,
+  "source_refs": {
+    "risk_free": "https://fred.stlouisfed.org/series/DGS10 (2026-10-16, 5.09%)",
+    "erp": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/home.htm (2026-10-01 adjusted-payout implied ERP 4.20%)",
+    "beta": "Analyst selected 0.90; Yahoo 5Y monthly provider observation 0.76 on September 29 is a reference, not independently reproduced regression",
+    "credit_spread": "Analyst selected 75bp over 10Y Treasury; stress 50-125bp; no live bond quote claimed",
+    "shares": "Visa June 2026 10-Q Note 11 1880M as-converted; +0.5% incremental dilution judgment",
+    "price": "October 16 regular close corroborated by Yahoo and Investing.com; not October 19 close"
+  }
+}
