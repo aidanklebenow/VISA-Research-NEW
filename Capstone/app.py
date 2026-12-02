@@ -7,6 +7,7 @@ from decision import evaluate
 from evidence_review import advancement, build_prompt, request_studio_review, validate_response
 from src.analysis import cases, reverse_dcf
 from src.visa_model import load
+from sleeve import aligned_estimates, allocation, sensitivity, valuation_cap
 
 st.set_page_config(page_title="Visa Portfolio Review", page_icon="◈", layout="wide")
 defaults = {"price": 402.61, "maximum": 0.0, "target": 7.5}
@@ -21,7 +22,7 @@ reserved = {
 def reset():
     for key, value in defaults.items():
         st.session_state[key] = value
-    for key in (*reserved, "source", "excerpt", "response", "verified"):
+    for key in ("growth_shift", "cash_expense_shift", "wacc_shift", "terminal_growth", "discount", "sleeve", "source", "excerpt", "response", "verified"):
         st.session_state.pop(key, None)
 
 
@@ -47,14 +48,14 @@ with st.sidebar:
             baseline, history = load()
         except (OSError, ValueError):
             evaluation_error("Required Visa source data is missing or unreadable.")
-        for label, key in reserved.items():
-            old = baseline[key]
-            scale = 1 if key == "debt_principal" else 100
-            unit = "$ millions" if scale == 1 else "%"
-            new = st.number_input(f"{label} ({unit})", value=float(old * scale),
-                                  format="%.4f", key=label)
-            if new != old * scale:
-                overrides[key] = new / scale
+        driver_labels = {"growth_shift": "Revenue growth shift", "cash_expense_shift": "Cash expense ratio shift",
+                         "wacc_shift": "WACC shift", "terminal_growth": "Terminal growth"}
+        for key, label in driver_labels.items():
+            old = float(baseline[key] * 100)
+            new = st.number_input(f"{label} (%)", value=old, step=.5, key=key)
+            if new != old:
+                overrides[key] = new / 100
+    discount = st.number_input("Minimum discount to base value (%)", 0., 50., 0., key="discount")
 
 if theme == "Dark":
     st.html("""<style>
@@ -77,27 +78,22 @@ try:
 except (ValueError, ArithmeticError) as error:
     evaluation_error(str(error))
 
-if overrides or (price, maximum, target) != tuple(defaults.values()):
+if overrides or discount or (price, maximum, target) != tuple(defaults.values()):
     st.info("Modified case. Reset restores the original inputs.")
 
 st.header("Bottom Line", anchor="bottom-line")
 st.write("Visa’s estimated value and the ETF portfolio’s risk checks determine how much "
          "direct Visa exposure can be considered for further review.")
-first, second, third = st.columns(3)
-first.metric("Visa Estimated Value", f"${result['value']:.2f}")
-second.metric("Comparison Price", f"${price:.2f}")
-third.metric("Maximum Weight for Review", f"{result['cap']:.1%}")
-if price >= result["value"]:
-    st.write("The comparison price meets or exceeds the estimated value, so the review cap is zero.")
-elif not result["portfolio_passes"]:
-    st.write("The ETF case fails its portfolio checks, so the review cap is zero.")
-elif not maximum:
-    st.write("The trial maximum is zero.")
-else:
-    st.write("Both screens clear. The cap equals the trial maximum. A source check is required to advance.")
-
-st.header("Visa Valuation", anchor="visa-valuation")
 low, high = (values[scenario]["valuation"]["per_share"] for scenario in ("low", "high"))
+cap = valuation_cap(price, result["value"], low, high, min(maximum / 100, .07),
+                    discount / 100, result["portfolio_passes"])
+first, second, third = st.columns(3)
+first.metric("Visa Estimated Value", f"${result['value']:,.0f}")
+second.metric("Comparison Price", f"${price:,.0f}")
+third.metric("Valuation Review Ceiling", f"{cap:.1%}")
+st.caption("The ceiling is for review. The combined portfolio must still clear its mandate checks.")
+st.write(f"Discount to base value: {result['gap']:.1%}")
+st.header("1. Visa Valuation", anchor="visa-valuation")
 st.write(f"Modeled case range **${low:.2f} to ${high:.2f}**. "
          f"Weighted average cost of capital **{result['wacc']:.2%}**.")
 st.caption("Discounted cash flow translates expected cash available to all capital providers "
@@ -111,7 +107,11 @@ else:
 st.caption("October 19, 2026 valuation anchor. October 16 reference close. "
            "The trial comparison price leaves the original financing assumptions fixed.")
 
-st.header("Portfolio Trust", anchor="portfolio-trust")
+with st.expander("WACC × Terminal Growth"):
+    st.caption("The middle cell uses the current case. Invalid cells cannot support a valuation.")
+    st.dataframe(sensitivity(inputs, history), hide_index=True)
+
+st.header("2. Portfolio Trust", anchor="portfolio-trust")
 candidate = result["candidate"]
 if candidate:
     cols = st.columns(3)
@@ -133,7 +133,39 @@ st.caption("Exchange-traded funds (ETFs) hold baskets of investments. Volatility
            "October 30, 2026 research snapshot, a 10% SGOV reserve floor and a 10% volatility ceiling. "
            "Historical estimates do not establish five-year growth or the risk of a portfolio that adds Visa.")
 
-st.header("AI Evidence Review", anchor="ai-evidence-review")
+st.header("3. Visa In The Portfolio")
+st.caption("Project 2 client: $100,000, five years, 4% annual withdrawals, 7% corporate issuer look-through ceiling. The comparison models historical returns and risk.")
+if candidate:
+    try:
+        estimates = aligned_estimates()
+    except (OSError, ValueError) as error:
+        st.warning("Combined risk unavailable. A dated, aligned Visa return history is required before sizing a sleeve.")
+    else:
+        limit = round(cap * 100, 6)
+        weight = st.slider("Trial Visa weight (%)", 0., limit, step=min(.1, limit), key="sleeve") / 100 if limit else 0.
+        before = allocation(candidate["weights"], 0., estimates)
+        after = allocation(candidate["weights"], weight, estimates)
+        st.dataframe([{"Asset": ticker, "ETF Only": f"{old:.1%}", "With Visa": f"{new:.1%}",
+                       "ETF Only Dollars": f"${old * 100000:,.0f}", "With Visa Dollars": f"${new * 100000:,.0f}"}
+                      for ticker, old, new in zip(result["tickers"] + ["V"], before["weights"], after["weights"])],
+                     hide_index=True)
+        st.table([{"Portfolio": label, "Estimated Return": f"{row['expected_return']:.1%}",
+                   "Volatility": f"{row['volatility']:.1%}", "SGOV Reserve": f"{row['reserve_weight']:.1%}"}
+                  for label, row in (("ETF Only", before), ("With Visa", after))])
+        checks = {"Return target": after["expected_return"] >= target / 100,
+                  "Volatility ceiling": after["volatility"] <= .10,
+                  "SGOV reserve": after["reserve_weight"] >= .10}
+        for label, passed in checks.items():
+            st.write(f"{label} · {'Pass' if passed else 'Fail'}")
+        st.warning("Corporate issuer look-through is unavailable without dated holdings. Overall mandate clearance is unavailable.")
+        if limit:
+            path = [allocation(candidate["weights"], cap * i / 20, estimates) for i in range(21)]
+            st.line_chart([{"Visa weight (%)": cap * i * 5, "Annual return (%)": row["expected_return"] * 100,
+                            "Annual volatility (%)": row["volatility"] * 100} for i, row in enumerate(path)],
+                          x="Visa weight (%)", y=["Annual return (%)", "Annual volatility (%)"])
+        st.caption("This is a proportional funding path. Each risk estimate uses the covariance of the six return histories.")
+
+st.header("4. AI Evidence Review", anchor="ai-evidence-review")
 st.write("Use a dated public source to identify a risk or diligence question the financial models cannot read.")
 source = st.text_input("Source link and date", key="source", on_change=lambda: st.session_state.pop("verified", None))
 excerpt = st.text_area("Exact source excerpt", key="excerpt", on_change=lambda: st.session_state.pop("verified", None))
@@ -163,9 +195,9 @@ if source.strip() and excerpt.strip():
             st.text(f"Diligence question: {feedback['question']}")
             if st.checkbox("I checked the source, mechanism and question.", key="verified"):
                 checked = feedback
-st.write(advancement(result["cap"], checked))
+st.write(advancement(cap, checked))
 
-st.header("Committee Decision", anchor="committee-decision")
+st.header("5. Committee Decision", anchor="committee-decision")
 # REQ[CAP-05]: Committee judgments belong to Aidan.
 for title in ("Mandate Choices", "Recommendation and System-Use Vote", "Decision Range",
               "Risks", "Reversal Trigger", "Committee Ask"):
