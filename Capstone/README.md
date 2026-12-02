@@ -13,7 +13,7 @@ Visa Portfolio Review helps an investment committee decide whether a direct Visa
 Install Git and Python 3.14. From any folder where you keep projects, enter:
 
 ```sh
-git clone --branch capstone https://github.com/aidanklebenow/VISA-Research-NEW.git
+git clone --branch capstone-v2 https://github.com/aidanklebenow/VISA-Research-NEW.git
 cd VISA-Research-NEW/Capstone
 ```
 
@@ -38,9 +38,9 @@ Open the Local URL that Streamlit prints, usually http://localhost:8501. Press C
 ## Try The Handoff
 
 1. In **Model Inputs**, enter **5** for trial maximum direct weight. This is a demonstration setting.
-2. Change the comparison price from **$402.61 to $220**. The exact same Visa valuation and ETF assumptions remain in place. Watch **Maximum Weight for Review**.
+2. Change the comparison price from **$402.61 to $165**. The exact same Visa valuation and ETF assumptions remain in place. Watch **Valuation Review Ceiling**.
 3. Change the ETF annual return target to **100%** to see the ETF screen veto the positive Visa case.
-4. Press **Reset** to restore the original case.
+4. Press **Reset to Original Inputs** to restore the original case.
 
 The comparison price changes the valuation-to-portfolio gate and the reverse calculation. The financing assumption used in the source valuation stays fixed. The maximum weight for review is an upper bound for further investigation. The five-fund model does not estimate the risk of adding Visa or authorize a trade.
 
@@ -58,3 +58,21 @@ Enter a dated public source and copy a short excerpt into **AI Evidence Review**
 - `evidence/base-case.json` shows the executed baseline. `docs/requirements-map.md` connects requirements to files and evidence.
 
 Run verification from this folder with `.venv/bin/python -m unittest discover -s tests -v` on Mac or `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` on Windows.
+
+## Combined Portfolio
+
+The original ETF allocation remains visible. Funding Visa proportionally from the ETFs lets you compare weights, dollars, historical return and volatility. The model uses 60 common monthly returns. Full corporate issuer clearance requires holdings data. Visa is the only stock with a linked valuation and bundled history. [Data card](docs/data-card.md)
+
+## Optional AI
+
+With no keys, the finance app and the saved AI example work. To enable a provider, enter your own values in the ignored Capstone .env using the variable names in .env.example. From Capstone on Mac, run **set -a; source .env; set +a** before launching. On Windows set the same variables in your PowerShell session. Choose Purdue GenAI Studio or OpenAI API in Ask The Analyst. Purdue Gemini Enterprise chat and Codex CLI can cross-check the manual protocol separately.
+
+## Built On
+
+Aidan Klebenow's Project 1 and Project 2 supply both finance engines. The workflow draws on the questionnaire-to-committee design of [matvix90's MIT AI Robo-Advisor](https://github.com/matvix90/ai-robo-advisor).
+
+[AIDAN TO WRITE] Why I built this
+
+- What the committee needs beyond a stock valuation.
+- How the risk calculation makes a trade-off visible.
+- How real-estate exposure could extend the analysis.

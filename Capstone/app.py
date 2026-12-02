@@ -11,7 +11,9 @@ from decision import evaluate
 from evidence_review import advancement, build_prompt, request_studio_review, validate_response
 from src.analysis import cases, reverse_dcf
 from src.visa_model import load
-from sleeve import aligned_estimates, allocation, sensitivity, valuation_cap
+from sleeve import aligned_estimates, allocation, frontier, sensitivity, valuation_cap
+
+cached_frontier = st.cache_data(show_spinner=False)(frontier)
 
 st.set_page_config(page_title="Visa Portfolio Review", page_icon="◈", layout="wide")
 defaults = {"price": 402.61, "maximum": 0.0, "target": 7.5}
@@ -39,7 +41,7 @@ def evaluation_error(message):
 with st.sidebar:
     st.header("Model Inputs")
     theme = st.radio("Appearance", ["Light", "Dark"], horizontal=True)
-    st.button("Reset", on_click=reset)
+    st.button("Reset to Original Inputs", on_click=reset)
     price = st.number_input("Visa comparison price ($ per share)", min_value=.01,
                             value=defaults["price"], step=10., key="price")
     maximum = st.number_input("Trial maximum direct weight (%)", 0., 100.,
@@ -168,6 +170,9 @@ if candidate:
             st.line_chart([{"Visa weight (%)": cap * i * 5, "Annual return (%)": row["expected_return"] * 100,
                             "Annual volatility (%)": row["volatility"] * 100} for i, row in enumerate(path)],
                           x="Visa weight (%)", y=["Annual return (%)", "Annual volatility (%)"])
+        with st.expander("Efficient Frontier"):
+            st.line_chart(cached_frontier(estimates, cap), x="Volatility (%)", y="Return (%)", color="Universe")
+            st.caption("The frontier shows the best return at each risk level across five-point grid mixes that clear the reserve and volatility checks. Issuer clearance is separate. A ceiling below 5% produces coincident grid frontiers.")
         st.caption("This is a proportional funding path. Each risk estimate uses the covariance of the six return histories.")
 
 st.header("4. AI Evidence Review", anchor="ai-evidence-review")

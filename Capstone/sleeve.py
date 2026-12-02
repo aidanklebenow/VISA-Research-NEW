@@ -1,7 +1,7 @@
 """Scenario sizing and synchronized portfolio statistics."""
 from pathlib import Path
 
-from portfolio import estimate_from_csv, evaluate_mix
+from portfolio import covariance_matrix, estimate_from_csv, evaluate_mix, expected_return, grid_allocations, portfolio_volatility
 from src.visa_model import cost_of_capital, run
 
 ROOT = Path(__file__).resolve().parent
@@ -61,3 +61,28 @@ def visa_issuer_weight(weights, holdings):
     ):
         return None
     return weights[-1] + sum(w * (h or 0) for w, h in zip(weights, holdings))
+
+
+def frontier(estimates, direct_ceiling):
+    """Find non-dominated grid points within the modeled reserve and risk ceilings."""
+    vehicles = estimates["vehicles"]
+    covariance = covariance_matrix(vehicles, estimates["correlations"])
+    points = [[], []]
+    for weights in grid_allocations(6, [1.] * 5 + [direct_ceiling]):
+        if weights[0] < .10:
+            continue
+        risk = portfolio_volatility(weights, covariance)
+        if risk <= .10:
+            pair = (risk, expected_return(weights, vehicles))
+            points[1].append(pair)
+            if weights[-1] == 0:
+                points[0].append(pair)
+    rows = []
+    for label, series in zip(("ETF Only", "Visa Permitted"), points):
+        best = float("-inf")
+        for risk, reward in sorted(series, key=lambda pair: (pair[0], -pair[1])):
+            if reward > best:
+                best = reward
+                rows.append({"Volatility (%)": 100 * risk, "Return (%)": 100 * reward,
+                             "Universe": label})
+    return rows
