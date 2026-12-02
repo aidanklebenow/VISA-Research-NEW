@@ -1,8 +1,12 @@
 """Visa and Portfolio Trust in one committee review workflow."""
 import os
+import json
+from datetime import date
+from pathlib import Path
 
 import streamlit as st
 
+from analyst import PROVIDERS, request_analysis
 from decision import evaluate
 from evidence_review import advancement, build_prompt, request_studio_review, validate_response
 from src.analysis import cases, reverse_dcf
@@ -22,7 +26,7 @@ reserved = {
 def reset():
     for key, value in defaults.items():
         st.session_state[key] = value
-    for key in ("growth_shift", "cash_expense_shift", "wacc_shift", "terminal_growth", "discount", "sleeve", "source", "excerpt", "response", "verified"):
+    for key in ("growth_shift", "cash_expense_shift", "wacc_shift", "terminal_growth", "discount", "sleeve", "analyst_result", "source", "excerpt", "response", "verified"):
         st.session_state.pop(key, None)
 
 
@@ -133,6 +137,7 @@ st.caption("Exchange-traded funds (ETFs) hold baskets of investments. Volatility
            "October 30, 2026 research snapshot, a 10% SGOV reserve floor and a 10% volatility ceiling. "
            "Historical estimates do not establish five-year growth or the risk of a portfolio that adds Visa.")
 
+after = None
 st.header("3. Visa In The Portfolio")
 st.caption("Project 2 client: $100,000, five years, 4% annual withdrawals, 7% corporate issuer look-through ceiling. The comparison models historical returns and risk.")
 if candidate:
@@ -196,6 +201,62 @@ if source.strip() and excerpt.strip():
             if st.checkbox("I checked the source, mechanism and question.", key="verified"):
                 checked = feedback
 st.write(advancement(cap, checked))
+if not (os.environ.get("GENAI_API_KEY") and os.environ.get("GENAI_MODEL")):
+    st.info("AI unavailable — add your own key in .env.")
+
+with st.expander("Saved AI Evidence Example"):
+    example = json.loads((Path(__file__).parent / "evidence" / "ai-manual-review.json").read_text())
+    st.caption(f"OpenAI Codex · Exact model unrecorded · {example['date']} · AI-generated, not verified")
+    st.write(example["validated_fields"]["mechanism"])
+    st.write(example["validated_fields"]["question"])
+    st.write(example["challenge"])
+
+st.subheader("Ask The Analyst")
+provider = st.selectbox("AI provider", ["No AI", *PROVIDERS])
+job = st.radio("Output", ["Question", "Committee report"], horizontal=True)
+question = st.text_input("Question about this case", max_chars=500) if job == "Question" else ""
+facts = {
+    "visa.value": f"Estimated Visa value is ${result['value']:,.2f} per share.",
+    "visa.ceiling": f"The valuation review ceiling is {cap:.1%}.",
+    "mandate.issuer": "Total corporate issuer clearance requires dated holdings.",
+}
+if candidate:
+    facts["etf.return"] = f"The ETF-only return estimate is {candidate['expected_return']:.2%}."
+    facts["etf.risk"] = f"The ETF-only volatility estimate is {candidate['volatility']:.2%}."
+if after:
+    facts["sleeve.risk"] = f"The selected mix estimates {after['volatility']:.2%} annual volatility."
+    facts["sleeve.return"] = f"The selected mix estimates {after['expected_return']:.2%} annual return."
+allowed = ({"Answer": list(facts)} if job == "Question" else {
+    "Strengths": [key for key in facts if key != "mandate.issuer"],
+    "Weaknesses and risks": [key for key in facts if key.endswith(".risk") or key == "mandate.issuer"],
+    "Mandate assessment": ["mandate.issuer"],
+})
+if provider == "No AI" or not os.environ.get(PROVIDERS[provider][1]):
+    st.info("AI unavailable — add your own key in .env.")
+else:
+    _, key_name, model_name, default_model = PROVIDERS[provider]
+    model = os.environ.get(model_name) or default_model
+    cache_key = (provider, model, job, question, tuple(facts.items()))
+    cached = st.session_state.get("analyst_result")
+    if st.button("Generate", disabled=job == "Question" and not question.strip()) and (
+        not cached or cached[0] != cache_key
+    ):
+        try:
+            sections = request_analysis(provider, model, os.environ[key_name], question, facts, allowed)
+        except ValueError as error:
+            st.warning(str(error))
+        else:
+            cached = (cache_key, date.today().isoformat(), sections)
+            st.session_state["analyst_result"] = cached
+    if cached and cached[0] == cache_key:
+        st.caption(f"{provider} · {model} · {cached[1]} · AI-generated, not verified")
+        for section, entries in cached[2].items():
+            st.write(f"**{section}**")
+            for evidence_id, claim in entries:
+                st.text(f"{claim} [{evidence_id}]")
+
+st.markdown("[Where I caught the AI](https://github.com/aidanklebenow/VISA-Research-NEW/blob/capstone-v2/Capstone/docs/where-i-caught-the-ai.md)")
+
 
 st.header("5. Committee Decision", anchor="committee-decision")
 # REQ[CAP-05]: Committee judgments belong to Aidan.
