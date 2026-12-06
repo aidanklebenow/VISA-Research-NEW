@@ -43,7 +43,7 @@ Open the Local URL that Streamlit prints, usually http://localhost:8501. Press C
 3. Change the ETF annual return target to **100%** to see the ETF screen veto the positive Visa case.
 4. Press **Reset to Original Inputs** to restore the original case.
 
-The comparison price changes the valuation-to-portfolio gate and the reverse calculation. The financing assumption used in the source valuation stays fixed. The maximum weight for review is an upper bound for further investigation. The five-fund model does not estimate the risk of adding Visa or authorize a trade.
+The comparison price changes the valuation-to-portfolio gate and the reverse calculation. The financing assumption used in the source valuation stays fixed. The maximum weight sets an upper bound for further investigation. The combined comparison estimates historical risk for a trial Visa weight. Trade authorization and issuer look-through clearance remain committee decisions.
 
 ## Review A Source With AI
 
@@ -55,7 +55,7 @@ Enter a dated public source and copy a short excerpt into **AI Evidence Review**
 
 - `app.py` displays the models. `decision.py` connects them. `evidence_review.py` requests and checks the AI review.
 - `src/`, `inputs/` and `data/processed/` hold the reused Project 1 model, assumption register and financial statement facts. The valuation anchor is October 19, 2026 and the Visa reference close is from October 16.
-- `portfolio.py`, `model.py` and `data/` carry the Project 2 research snapshot and its October 30, 2026 portfolio model date. The CSV contains historical data with source details in `data/price-sources.json`. The 7.50% and 6.80% are historical model estimates. The five-year compounded result, ETF overlap and Visa-inclusive risk require separate evidence.
+- `portfolio.py`, `model.py` and `data/` carry the Project 2 research snapshot and its October 30, 2026 portfolio model date. The CSV contains historical data with source details in `data/price-sources.json`. The 7.50% return and 6.80% volatility are historical ETF-only estimates. `sleeve.py` estimates historical Visa-inclusive risk from 60 common months. Five-year compounded results and issuer overlap require additional evidence.
 - `evidence/base-case.json` shows the executed baseline. `docs/requirements-map.md` connects requirements to files and evidence.
 
 Run verification from this folder with `"$HOME/.venvs/capstone/bin/python" -m unittest discover -s tests -v` on Mac or `& "$capstoneVenv\Scripts\python.exe" -m unittest discover -s tests -v` on Windows.

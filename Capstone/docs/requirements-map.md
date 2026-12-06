@@ -2,8 +2,39 @@
 
 | Marker | Requirement | Code and evidence |
 | --- | --- | --- |
-| REQ[CAP-01] | Start and operate the Python web app from the README | `app.py`, `requirements.txt`, browser evidence |
+| REQ[CAP-01] | Start and operate the Python web app from the README | [README](../README.md), `app.py`, `requirements.txt`, December 6 clean-clone browser check in the [validation record](validation-and-ai-use.md) |
 | REQ[CAP-02] | Pass corporate value into a portfolio review rule | `decision.evaluate` calls `sleeve.valuation_cap`. The price-flow, screen and contradiction tests cover the same rule. |
 | REQ[CAP-03] | Refuse missing data and impossible inputs | `decision.evaluate`, missing-data and invalid-input tests |
 | REQ[CAP-04] | Use AI to interpret source evidence and guard the response | `evidence_review.request_studio_review` and `validate_response`, evidence guard test and validation record |
 | REQ[CAP-05] | Human-owned mandate, investment action and system-use vote | `app.py` and decision memo |
+| Locked changed-input record | Write with AI off, freeze on GitHub before running, record actual results and reconcile | [Prediction template](../lab/prediction.md) and [validation record](validation-and-ai-use.md). Human record pending. |
+| Cross-component test | Show the ETF veto of a favorable Visa case | [Price-flow and contradiction tests](../tests/test_capstone.py) and [integrated tests](../tests/test_v2.py) |
+| Opening disclosures | Name AI and its purpose, establish ownership and educational use | [README](../README.md), [memo](decision-memo.md), [video plan](video-plan.md), final launch post pending |
+
+## Rubric evidence
+
+| Criterion | Evidence and remaining work |
+| --- | --- |
+| Problem definition and decision usefulness | [Decision memo](decision-memo.md), live decision screen, Videos 1 and 3. Human action, system vote and recordings pending. |
+| Data integrity and traceability | [Data card](data-card.md), [Visa source register](../inputs/source_register.csv), [ETF provenance](../data/price-sources.json), [validation](validation-and-ai-use.md). Dated holdings pending for issuer clearance. |
+| Financial soundness and judgment | [Sizing and risk](../sleeve.py), [baseline](../evidence/base-case.json), decision memo and Video 3. Conditions, range, reversal triggers and final judgment pending. |
+| Technical execution and usability | [README](../README.md), [app](../app.py), [executed baseline](../evidence/base-case.json) and Video 2. Recording and current committee result pending. |
+| Validation, sensitivity and reproducibility | [Validation](validation-and-ai-use.md), [AI challenge](where-i-caught-the-ai.md), tests, sensitivity grid, locked record and Videos 1 and 2. Locked record and live AI verification pending. |
+| Professional communication | [Memo](decision-memo.md), [launch-post outline](launch-post-draft.md), [video plan](video-plan.md) and [manifest](manifest.md). Final prose, recordings and transcripts pending. |
+
+## Submission
+
+| Deliverable | Location and status |
+| --- | --- |
+| Accessible GitHub repo, launch and environment | [README](../README.md), [dependencies](../requirements.txt), [credential template](../.env.example). Confirm grader access at submission. |
+| Visible executed output | [Baseline](../evidence/base-case.json). Final committee decisions pending. |
+| Decision memo | [`docs/decision-memo.md`](decision-memo.md). Draft. |
+| Validation and locked record | [`docs/validation-and-ai-use.md`](validation-and-ai-use.md), [`lab/prediction.md`](../lab/prediction.md). Lock and execution pending. |
+| AI file, functions and evidence | [`evidence_review.py`](../evidence_review.py), `request_studio_review` and `validate_response`, [saved interaction](../evidence/ai-manual-review.json), [validation](validation-and-ai-use.md). |
+| Video 1 and corrected transcript | Build with AI, ≤6:00. YouTube link and `docs/transcript-video-1.txt` pending. |
+| Video 2 and corrected transcript | Technical overview, ≤10:00. YouTube link and `docs/transcript-video-2.txt` pending. |
+| Video 3 and corrected transcript | Live opening and committee recommendation, ≤8:00. YouTube link and `docs/transcript-video-3.txt` pending. |
+| Launch post | Required `docs/launch-post.md` pending. [Outline](launch-post-draft.md). |
+| Fourteen-row manifest and Brightspace bundle | [Manifest](manifest.md). Freeze stable links and submit matching Markdown and transcript evidence per the assignment. |
+
+[Capstone brief](https://github.com/CinderZhang/FIN43900-Fall2026/blob/main/projects/capstone-integrated-financial-analysis-system.md) · [Submission architecture and rubric criteria](https://github.com/CinderZhang/FIN43900-Fall2026/blob/main/PROJECT-SUBMISSION-ARCHITECTURE.md)
