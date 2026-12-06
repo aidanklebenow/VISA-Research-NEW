@@ -2,7 +2,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from decision import evaluate, review_cap
+from decision import evaluate
 from evidence_review import advancement, validate_response
 
 
@@ -22,7 +22,10 @@ class CapstoneTests(unittest.TestCase):
 
     def test_price_flows_to_portfolio_review(self):
         self.assertEqual(evaluate(price=402.61, max_weight=.05)["cap"], 0)
-        self.assertEqual(evaluate(price=220, max_weight=.05)["cap"], .05)
+        result = evaluate(price=220, max_weight=.05)
+        self.assertAlmostEqual(result["cap"], .05 * (1 - 220 / result["value"]))
+        self.assertEqual(evaluate(price=165, max_weight=.10)["cap"], .07)
+        self.assertEqual(evaluate(price=220, max_weight=.05, minimum_discount=.20)["cap"], 0)
 
     def test_favorable_valuation_cannot_override_portfolio_failure(self):
         result = evaluate(price=220, max_weight=.05, target=1)
@@ -38,7 +41,7 @@ class CapstoneTests(unittest.TestCase):
     def test_impossible_inputs(self):
         for price, cap in ((0, .05), (220, -.1), (220, 1.01), (float("nan"), .05)):
             with self.subTest(price=price, cap=cap), self.assertRaises(ValueError):
-                review_cap(267, price, cap, True)
+                evaluate(price=price, max_weight=cap)
         with self.assertRaisesRegex(ValueError, "Invalid mandate"):
             evaluate(target=1.01)
 

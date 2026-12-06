@@ -39,7 +39,7 @@ Open the Local URL that Streamlit prints, usually http://localhost:8501. Press C
 ## Try The Handoff
 
 1. In **Model Inputs**, enter **5** for trial maximum direct weight. This is a demonstration setting.
-2. Change the comparison price from **$402.61 to $165**. The exact same Visa valuation and ETF assumptions remain in place. Watch **Valuation Review Ceiling**.
+2. Change the comparison price from **$402.61 to $220**. The **Valuation Review Ceiling** rises from **0.0% to 0.9%**. At **$165**, below the low valuation case, it rises to **5.0%**. The Visa valuation and ETF assumptions stay fixed.
 3. Change the ETF annual return target to **100%** to see the ETF screen veto the positive Visa case.
 4. Press **Reset to Original Inputs** to restore the original case.
 

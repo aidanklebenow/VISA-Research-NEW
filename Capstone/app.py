@@ -9,9 +9,9 @@ import streamlit as st
 from analyst import PROVIDERS, request_analysis
 from decision import evaluate
 from evidence_review import advancement, build_prompt, request_studio_review, validate_response
-from src.analysis import cases, reverse_dcf
+from src.analysis import reverse_dcf
 from src.visa_model import load
-from sleeve import aligned_estimates, allocation, frontier, sensitivity, valuation_cap
+from sleeve import aligned_estimates, allocation, frontier, sensitivity
 
 cached_frontier = st.cache_data(show_spinner=False)(frontier)
 
@@ -77,9 +77,8 @@ if theme == "Dark":
     </style>""")
 st.title("Visa Portfolio Review")
 try:
-    result = evaluate(price, maximum / 100, target / 100, overrides)
+    result = evaluate(price, maximum / 100, target / 100, overrides, minimum_discount=discount / 100)
     inputs = baseline | overrides
-    values = cases(inputs, history)
     implied = reverse_dcf(inputs, history, price=price)
 except (ValueError, ArithmeticError) as error:
     evaluation_error(str(error))
@@ -90,15 +89,14 @@ if overrides or discount or (price, maximum, target) != tuple(defaults.values())
 st.header("Bottom Line", anchor="bottom-line")
 st.write("Visa’s estimated value and the ETF portfolio’s risk checks determine how much "
          "direct Visa exposure can be considered for further review.")
-low, high = (values[scenario]["valuation"]["per_share"] for scenario in ("low", "high"))
-cap = valuation_cap(price, result["value"], low, high, min(maximum / 100, .07),
-                    discount / 100, result["portfolio_passes"])
+low, high, cap = result["low"], result["high"], result["cap"]
 first, second, third = st.columns(3)
 first.metric("Visa Estimated Value", f"${result['value']:,.0f}")
 second.metric("Comparison Price", f"${price:,.0f}")
 third.metric("Valuation Review Ceiling", f"{cap:.1%}")
 st.caption("The ceiling is for review. The combined portfolio must still clear its mandate checks.")
-st.write(f"Discount to base value: {result['gap']:.1%}")
+if result["gap"] is not None:
+    st.write(f"Discount to base value: {result['gap']:.1%}")
 st.header("1. Visa Valuation", anchor="visa-valuation")
 st.write(f"Modeled case range **${low:.2f} to ${high:.2f}**. "
          f"Weighted average cost of capital **{result['wacc']:.2%}**.")
