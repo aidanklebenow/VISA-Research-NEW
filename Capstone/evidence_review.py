@@ -31,12 +31,14 @@ def validate_response(excerpt, raw):
     return result
 
 
-def advancement(cap, checked_response):
+def advancement(cap, checked_response, current_portfolio_passes):
     if cap <= 0:
         return "The financial screens block direct Visa review."
+    if not current_portfolio_passes:
+        return "The trial portfolio must pass its return, volatility and reserve checks before advancing."
     if checked_response is None:
         return "The financial screens allow review. Source verification is required to advance."
-    return "The case can advance to portfolio diligence."
+    return "The case can advance to portfolio diligence. Issuer look-through clearance is still required."
 
 
 def request_studio_review(prompt, key, model):

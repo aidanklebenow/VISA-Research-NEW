@@ -53,9 +53,10 @@ class CapstoneTests(unittest.TestCase):
             validate_response(excerpt, json.dumps(raw))
         raw["quote"] = "incentives may increase as contract terms change"
         checked = validate_response(excerpt, json.dumps(raw))
-        self.assertIn("verification is required", advancement(.05, None))
-        self.assertIn("advance to portfolio diligence", advancement(.05, checked))
-        self.assertIn("block", advancement(0, checked))
+        self.assertIn("verification is required", advancement(.05, None, True))
+        self.assertIn("advance to portfolio diligence", advancement(.05, checked, True))
+        self.assertNotIn("advance to portfolio diligence", advancement(.05, checked, False))
+        self.assertIn("block", advancement(0, checked, True))
 
 
 if __name__ == "__main__":

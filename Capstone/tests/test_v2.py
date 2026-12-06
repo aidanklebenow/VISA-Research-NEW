@@ -1,3 +1,4 @@
+import json
 import os
 import unittest
 from unittest.mock import patch
@@ -63,3 +64,20 @@ class IntegratedTests(unittest.TestCase):
             self.assertEqual(next(item.value for item in app.metric if item.label == "Valuation Review Ceiling"), "5.0%")
             app.slider[0].set_value(2.).run(timeout=45)
             self.assertFalse(app.exception)
+
+            app.text_input(key="source").set_value("Public filing, 2026-10-19")
+            app.text_area(key="excerpt").set_value("Client incentives may increase as contract terms change.")
+            app.run(timeout=45)
+            raw = json.dumps({"quote": "Client incentives may increase", "mechanism": "Margins could fall.",
+                              "question": "When do contracts renew?"})
+            for field, key, value in (
+                (app.text_input, "source", "Updated public filing, 2026-10-20"),
+                (app.text_area, "excerpt", "Client incentives may increase under new contracts."),
+            ):
+                app.text_area(key="response").set_value(raw).run(timeout=45)
+                app.checkbox(key="verified").check().run(timeout=45)
+                self.assertTrue(any("can advance to portfolio diligence" in row.value for row in app.markdown))
+                field(key=key).set_value(value).run(timeout=45)
+                self.assertFalse(app.exception)
+                self.assertEqual(app.text_area(key="response").value, "")
+                self.assertFalse(app.checkbox)

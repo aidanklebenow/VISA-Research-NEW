@@ -49,7 +49,7 @@ The comparison price changes the valuation-to-portfolio gate and the reverse cal
 
 Set `GENAI_API_KEY` and `GENAI_MODEL` in the terminal environment before launching. On Mac use `export NAME=value`. In PowerShell use `$env:NAME = "value"`. Use a model ID available in your account. [Purdue API instructions](https://docs.rcac.purdue.edu/services/genai/api/)
 
-Enter a dated public source and copy a short excerpt into **AI Evidence Review**. Run the Studio review. If the call is unavailable, copy the exact prompt shown in the app into Purdue GenAI Studio, then paste its JSON response back into the app. Keep the prompt and original response for validation. The app checks the format and exact quote. Compare the mechanism and diligence question with the source before marking the response verified. A financially eligible case requires verified AI evidence to advance to portfolio diligence.
+Enter a dated public source and copy a short excerpt into **AI Evidence Review**. Run the Studio review. If the call is unavailable, copy the exact prompt shown in the app into Purdue GenAI Studio, then paste its JSON response back into the app. Keep the prompt and original response for validation. The app checks the format and exact quote. Compare the mechanism and diligence question with the source before marking the response verified. Advancing to portfolio diligence requires a positive valuation ceiling, passing return, volatility and reserve checks for the selected mix, and verified AI evidence.
 
 ## Sources And Files
 

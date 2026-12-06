@@ -37,6 +37,11 @@ def evaluation_error(message):
     st.stop()
 
 
+def clear_evidence_response():
+    st.session_state.pop("response", None)
+    st.session_state.pop("verified", None)
+
+
 # REQ[CAP-01]: Streamlit is the README launch entry point.
 with st.sidebar:
     st.header("Model Inputs")
@@ -138,6 +143,7 @@ st.caption("Exchange-traded funds (ETFs) hold baskets of investments. Volatility
            "Historical estimates do not establish five-year growth or the risk of a portfolio that adds Visa.")
 
 after = None
+current_portfolio_passes = False
 st.header("3. Visa In The Portfolio")
 st.caption("Project 2 client: $100,000, five years, 4% annual withdrawals, 7% corporate issuer look-through ceiling. The comparison models historical returns and risk.")
 if candidate:
@@ -160,6 +166,7 @@ if candidate:
         checks = {"Return target": after["expected_return"] >= target / 100,
                   "Volatility ceiling": after["volatility"] <= .10,
                   "SGOV reserve": after["reserve_weight"] >= .10}
+        current_portfolio_passes = all(checks.values())
         for label, passed in checks.items():
             st.write(f"{label} · {'Pass' if passed else 'Fail'}")
         st.warning("Corporate issuer look-through is unavailable without dated holdings. Overall mandate clearance is unavailable.")
@@ -175,8 +182,8 @@ if candidate:
 
 st.header("4. AI Evidence Review", anchor="ai-evidence-review")
 st.write("Use a dated public source to identify a risk or diligence question the financial models cannot read.")
-source = st.text_input("Source link and date", key="source", on_change=lambda: st.session_state.pop("verified", None))
-excerpt = st.text_area("Exact source excerpt", key="excerpt", on_change=lambda: st.session_state.pop("verified", None))
+source = st.text_input("Source link and date", key="source", on_change=clear_evidence_response)
+excerpt = st.text_area("Exact source excerpt", key="excerpt", on_change=clear_evidence_response)
 checked = None
 if source.strip() and excerpt.strip():
     prompt = build_prompt(source, excerpt)
@@ -203,7 +210,7 @@ if source.strip() and excerpt.strip():
             st.text(f"Diligence question: {feedback['question']}")
             if st.checkbox("I checked the source, mechanism and question.", key="verified"):
                 checked = feedback
-st.write(advancement(cap, checked))
+st.write(advancement(cap, checked, current_portfolio_passes))
 if not (os.environ.get("GENAI_API_KEY") and os.environ.get("GENAI_MODEL")):
     st.info("AI unavailable — add your own key in .env.")
 
