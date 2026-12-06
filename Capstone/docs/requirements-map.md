@@ -9,7 +9,7 @@
 | REQ[CAP-05] | Human-owned mandate, investment action and system-use vote | `app.py` and decision memo |
 | Locked changed-input record | Write with AI off, freeze on GitHub before running, record actual results and reconcile | [Prediction template](../lab/prediction.md) and [validation record](validation-and-ai-use.md). Human record pending. |
 | Cross-component test | Show the ETF veto of a favorable Visa case | [Price-flow and contradiction tests](../tests/test_capstone.py) and [integrated tests](../tests/test_v2.py) |
-| Opening disclosures | Name AI and its purpose, establish ownership and educational use | [README](../README.md), [memo](decision-memo.md), [video plan](video-plan.md), final launch post pending |
+| Opening disclosures | Name AI and its purpose, establish ownership and educational use | [README](../README.md), [memo](decision-memo.md), [video plan](video-plan.md) and [launch-post scaffold](launch-post.md) |
 
 ## Rubric evidence
 
@@ -34,7 +34,7 @@
 | Video 1 and corrected transcript | Build with AI, ≤6:00. YouTube link and `docs/transcript-video-1.txt` pending. |
 | Video 2 and corrected transcript | Technical overview, ≤10:00. YouTube link and `docs/transcript-video-2.txt` pending. |
 | Video 3 and corrected transcript | Live opening and committee recommendation, ≤8:00. YouTube link and `docs/transcript-video-3.txt` pending. |
-| Launch post | Required `docs/launch-post.md` pending. [Outline](launch-post-draft.md). |
+| Launch post | [`docs/launch-post.md`](launch-post.md) contains opening disclosures and headings. Article pending. |
 | Fourteen-row manifest and Brightspace bundle | [Manifest](manifest.md). Freeze stable links and submit matching Markdown and transcript evidence per the assignment. |
 
 [Capstone brief](https://github.com/CinderZhang/FIN43900-Fall2026/blob/main/projects/capstone-integrated-financial-analysis-system.md) · [Submission architecture and rubric criteria](https://github.com/CinderZhang/FIN43900-Fall2026/blob/main/PROJECT-SUBMISSION-ARCHITECTURE.md)
