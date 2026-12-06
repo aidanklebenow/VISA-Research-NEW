@@ -17,20 +17,21 @@ git clone --branch capstone-v2 https://github.com/aidanklebenow/VISA-Research-NE
 cd VISA-Research-NEW/Capstone
 ```
 
-On Mac:
+On Mac, keep the virtual environment outside iCloud Drive and other synced folders:
 
 ```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m streamlit run app.py
+python3.14 -m venv "$HOME/.venvs/capstone"
+"$HOME/.venvs/capstone/bin/python" -m pip install -r requirements.txt
+"$HOME/.venvs/capstone/bin/python" -m streamlit run app.py
 ```
 
 On Windows PowerShell:
 
 ```powershell
-py -3.14 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m streamlit run app.py
+$capstoneVenv = Join-Path $env:LOCALAPPDATA "venvs\capstone"
+py -3.14 -m venv $capstoneVenv
+& "$capstoneVenv\Scripts\python.exe" -m pip install -r requirements.txt
+& "$capstoneVenv\Scripts\python.exe" -m streamlit run app.py
 ```
 
 Open the Local URL that Streamlit prints, usually http://localhost:8501. Press Ctrl+C in the terminal to stop it. If the port is busy, append `--server.port 8511` to the launch command.
@@ -57,7 +58,7 @@ Enter a dated public source and copy a short excerpt into **AI Evidence Review**
 - `portfolio.py`, `model.py` and `data/` carry the Project 2 research snapshot and its October 30, 2026 portfolio model date. The CSV contains historical data with source details in `data/price-sources.json`. The 7.50% and 6.80% are historical model estimates. The five-year compounded result, ETF overlap and Visa-inclusive risk require separate evidence.
 - `evidence/base-case.json` shows the executed baseline. `docs/requirements-map.md` connects requirements to files and evidence.
 
-Run verification from this folder with `.venv/bin/python -m unittest discover -s tests -v` on Mac or `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` on Windows.
+Run verification from this folder with `"$HOME/.venvs/capstone/bin/python" -m unittest discover -s tests -v` on Mac or `& "$capstoneVenv\Scripts\python.exe" -m unittest discover -s tests -v` on Windows.
 
 ## Combined Portfolio
 
