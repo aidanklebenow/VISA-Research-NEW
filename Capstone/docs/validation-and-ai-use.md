@@ -30,6 +30,8 @@ OpenAI Codex assisted with architecture, code, tests, and class materials on Dec
 
 The [manual AI evidence record](../evidence/ai-manual-review.json) preserves the exact prompt and unedited Codex response for the Visa FY2025 filing excerpt. The quote passed the automated check. Comparing it with the filing narrowed the use of the response. Incentives offset some revenue growth, but the short excerpt alone does not establish how accounting recognition maps to cash-payment timing. The response supplies a diligence question, with no adjustment to valuation or weights. The Purdue account route uses the same prompt and guard. Credentialed execution requires a Purdue key and an account model ID. [Visa FY2025 filing](https://www.sec.gov/Archives/edgar/data/1403161/000140316125000089/v-20250930.htm) · [Purdue GenAI Studio API](https://docs.rcac.purdue.edu/services/genai/api/)
 
+Aidan used Claude to review the wording of his human-authored committee decisions for consistency. The decisions and final wording are Aidan’s. [Decision memo](decision-memo.md#committee-decision)
+
 ## Model comparison
 
 On **December 6, 2026**, both models received the exact prompt below via Purdue GenAI Studio and the app's `request_studio_review` function. The comparison used the `GENAI_MODEL` set in the local environment file for the first model and a process-only override for the second. Times are end-to-end wall-clock measurements for one successful request per model. The initial attempts failed Python's certificate verification before returning any model output. For both measured requests, the process used the installed `certifi` CA bundle through `SSL_CERT_FILE`, with TLS verification enabled.
@@ -73,9 +75,9 @@ Excerpt: Client incentives increased in fiscal 2025 over the prior year primaril
 
 ## Locked Changed-Input Record
 
-- [AIDAN TO DECIDE] Timestamp and starting code commit
-- [AIDAN TO DECIDE] Input, unit, original and changed values
-- [AIDAN TO DECIDE] Finance reasoning, predicted direction and decision effect
-- [AIDAN TO DECIDE] Immutable pre-run GitHub commit
-- [AIDAN TO DECIDE] AI-off execution evidence, actual results and decision effect
-- [AIDAN TO DECIDE] Reconciliation and explanation
+- Pending human record — Timestamp and starting code commit
+- Pending human record — Input, unit, original and changed values
+- Pending human record — Finance reasoning, predicted direction and decision effect
+- Pending human record — Immutable pre-run GitHub commit
+- Pending human record — AI-off execution evidence, actual results and decision effect
+- Pending human record — Reconciliation and explanation

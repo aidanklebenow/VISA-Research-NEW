@@ -92,6 +92,14 @@ if overrides or discount or (price, maximum, target) != tuple(defaults.values())
     st.info("Modified case. Reset restores the original inputs.")
 
 st.header("Bottom Line", anchor="bottom-line")
+memo = (Path(__file__).resolve().parent / "docs" / "decision-memo.md").read_text(encoding="utf-8")
+decision_section = memo.split("## Committee Decision\n", 1)[1].split("\n## Model Evidence", 1)[0]
+committee_decisions = [section.strip().split("\n\n", 1) for section in decision_section.split("### ")[1:]]
+st.caption("Aidan Klebenow’s committee decisions for the reference case")
+for heading, decision in committee_decisions[:2]:
+    st.info(decision.split(". ", 1)[0] + ".")
+    with st.expander(heading):
+        st.markdown(decision)
 st.write("Visa’s estimated value and the ETF portfolio’s risk checks determine how much "
          "direct Visa exposure can be considered for further review.")
 low, high, cap = result["low"], result["high"], result["cap"]
@@ -270,6 +278,6 @@ st.markdown("[Where I caught the AI](https://github.com/aidanklebenow/VISA-Resea
 
 st.header("5. Committee Decision", anchor="committee-decision")
 # REQ[CAP-05]: Committee judgments belong to Aidan.
-for title in ("Mandate Choices", "Recommendation and System-Use Vote", "Decision Range",
-              "Risks", "Reversal Trigger", "Committee Ask"):
-    st.info(f"[AIDAN TO DECIDE] {title}")
+for heading, decision in committee_decisions:
+    with st.expander(heading):
+        st.markdown(decision)

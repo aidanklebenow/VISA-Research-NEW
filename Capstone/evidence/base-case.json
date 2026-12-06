@@ -18,6 +18,6 @@
   "etf_volatility_estimate": 0.06797580826175709,
   "benchmark_return_estimate": 0.07165053400887299,
   "benchmark_volatility_estimate": 0.11510695087617391,
-  "committee_action": "[AIDAN TO DECIDE]",
-  "system_use_vote": "[AIDAN TO DECIDE]"
+  "committee_action": "I would keep the 55% SGOV / 30% VTI / 15% VXUS allocation and place Visa on the watchlist. At the project's reference price of approximately $403, Visa trades about 50% above my $267 base valuation and above the $375 upper valuation estimate. The app assigns Visa a 0% allocation at that price, consistent with Project 1's \"Do Not Initiate\" conclusion. The ETF portfolio has an estimated 7.50% return and 6.8% volatility, with all currently implemented checks passing. Those estimates support retaining the allocation, although the return estimate barely meets the target.",
+  "system_use_vote": "I vote to approve the app for research and screening use only. The app connects valuation to portfolio sizing, runs from the README without keys, and has passed all automated tests. These results support its usefulness as a research tool, but they do not establish that its financial assumptions are correct or that every client constraint is fully verified. In particular, the app cannot yet measure single-company exposure through the ETFs, and its portfolio estimates rely on historical returns. Before considering approval for trade decisions, I would require dated ETF holdings data, a tested look-through exposure check, and review of the portfolio's sensitivity to less favorable return assumptions. Direct Visa ownership would also require a mandate change."
 }

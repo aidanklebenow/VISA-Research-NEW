@@ -8,6 +8,14 @@ The analysis and committee decision belong to Aidan Klebenow. Education, not inv
 
 Visa Portfolio Review helps an investment committee decide whether a direct Visa position warrants further portfolio work. It links Visa’s modeled value to Portfolio Trust’s five-fund allocation and risk checks. The same screen shows when a company looks inexpensive but the portfolio still fails its checks.
 
+## Committee Decision
+
+I would keep the 55% SGOV / 30% VTI / 15% VXUS allocation and place Visa on the watchlist.
+
+I vote to approve the app for research and screening use only.
+
+[Read all seven decisions](docs/decision-memo.md#committee-decision)
+
 ## Start The App
 
 Install Git and Python 3.14. From any folder where you keep projects, enter:

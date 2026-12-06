@@ -6,13 +6,33 @@ The analysis and committee decision belong to Aidan Klebenow. Education, not inv
 
 ## Committee Decision
 
-- [AIDAN TO DECIDE] Mandate and permitted exposure
-- [AIDAN TO DECIDE] Investment action and conditions
-- [AIDAN TO DECIDE] Approve, revise, defer or reject the system for decision use
-- [AIDAN TO DECIDE] Decision range
-- [AIDAN TO DECIDE] Material risks and limitations
-- [AIDAN TO DECIDE] Reversal trigger
-- [AIDAN TO DECIDE] Committee ask
+### 2. Investment action: Keep the ETFs and place Visa on the watchlist
+
+I would keep the 55% SGOV / 30% VTI / 15% VXUS allocation and place Visa on the watchlist. At the project's reference price of approximately $403, Visa trades about 50% above my $267 base valuation and above the $375 upper valuation estimate. The app assigns Visa a 0% allocation at that price, consistent with Project 1's "Do Not Initiate" conclusion. The ETF portfolio has an estimated 7.50% return and 6.8% volatility, with all currently implemented checks passing. Those estimates support retaining the allocation, although the return estimate barely meets the target.
+
+### 3. System-use vote: Approve for research and screening
+
+I vote to approve the app for research and screening use only. The app connects valuation to portfolio sizing, runs from the README without keys, and has passed all automated tests. These results support its usefulness as a research tool, but they do not establish that its financial assumptions are correct or that every client constraint is fully verified. In particular, the app cannot yet measure single-company exposure through the ETFs, and its portfolio estimates rely on historical returns. Before considering approval for trade decisions, I would require dated ETF holdings data, a tested look-through exposure check, and review of the portfolio's sensitivity to less favorable return assumptions. Direct Visa ownership would also require a mandate change.
+
+### 1. Mandate: Visa as a research scenario only
+
+I choose (b): Visa as a research scenario only. The Project 2 client has an ETF-only mandate, so adding a direct Visa position would require a separate change to that mandate. The app can demonstrate how Visa would affect portfolio return and risk, but a passing scenario does not authorize a purchase. I will retain the existing requirements: a 10% volatility limit, at least 10% in SGOV, a 7% single-company exposure cap including ETF holdings, and $4,000 in annual withdrawals.
+
+### 4. Decision range: Maintain the ETF bands and a conditional research ceiling
+
+I will use $179–$375 per share as Visa's valuation range, $267 as the base estimate, and $129 as the downside stress case. Visa's allocation remains 0% today. For research scenarios, I would allow a ceiling of up to 5% only when the app's valuation rule makes Visa eligible and every portfolio constraint can be verified. The demonstration of 5% at $165 illustrates that conditional outcome; it does not establish that every price below $267 permits a 5% allocation. I will retain the Project 2 allocation bands: SGOV 50–65%, VTI 25–45%, VXUS 0–15%, IEF 0–10%, and LQD 0–10%. Any actual Visa purchase would still require explicit permission to move beyond the ETF-only mandate.
+
+### 5. Key risks: Valuation uncertainty, a thin return cushion, and incomplete exposure checks
+
+My three principal risks are valuation uncertainty, the portfolio's thin expected-return cushion, and incomplete look-through exposure measurement. First, the gap between Visa's $403 reference price and my $267 base value is substantial, but the valuation depends on assumptions that could be wrong; it does not prove that the market price will fall. Second, the portfolio's 7.50% estimated return only meets the 7.5% target and draws on the project's strong 2021–2026 stock-return period, so weaker future performance could produce a shortfall. Third, without dated ETF holdings, the app cannot confirm whether a hypothetical direct Visa position plus indirect ETF exposure would remain below the 7% company cap. This missing check limits what the committee can conclude from a passing scenario.
+
+### 6. Reversal trigger: A measurable price threshold and verified portfolio compliance
+
+I would reopen Visa research if its price reaches $267 or below, using updated financial information to confirm that the base valuation remains defensible. That threshold triggers a review rather than an automatic purchase. I would consider a hypothetical position of up to 5% only if the app permits it, dated holdings data confirms total Visa exposure stays within 7%, and the portfolio passes every other requirement. An actual investment would additionally require a mandate amendment. For the ETF portfolio, realized annualized volatility above 10%, measured using a consistently defined trailing 12-month window, or an SGOV weight below 10% after withdrawals would trigger rebalancing toward SGOV and a fresh check of return and withdrawal feasibility.
+
+### 7. Committee ask: Approve the allocation, watchlist, and research scope
+
+I ask the committee to retain the 55% SGOV / 30% VTI / 15% VXUS allocation, place Visa on the watchlist with a $267 research-review trigger, approve the app for research and screening use, and authorize collection of dated ETF holdings data to implement the look-through exposure check, while retaining the ETF-only investment mandate.
 
 ## Model Evidence
 

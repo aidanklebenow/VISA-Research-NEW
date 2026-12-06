@@ -15,10 +15,10 @@
 
 | Criterion | Evidence and remaining work |
 | --- | --- |
-| Problem definition and decision usefulness | [Decision memo](decision-memo.md), live decision screen, Videos 1 and 3. Human action, system vote and recordings pending. |
+| Problem definition and decision usefulness | [Decision memo](decision-memo.md), live decision screen, Videos 1 and 3. Recordings pending. |
 | Data integrity and traceability | [Data card](data-card.md), [Visa source register](../inputs/source_register.csv), [ETF provenance](../data/price-sources.json), [validation](validation-and-ai-use.md). Dated holdings pending for issuer clearance. |
-| Financial soundness and judgment | [Sizing and risk](../sleeve.py), [baseline](../evidence/base-case.json), decision memo and Video 3. Conditions, range, reversal triggers and final judgment pending. |
-| Technical execution and usability | [README](../README.md), [app](../app.py), [executed baseline](../evidence/base-case.json) and Video 2. Recording and current committee result pending. |
+| Financial soundness and judgment | [Sizing and risk](../sleeve.py), [baseline](../evidence/base-case.json), decision memo and Video 3. The memo records conditions, range, reversal triggers and final judgment. |
+| Technical execution and usability | [README](../README.md), [app](../app.py), [executed baseline](../evidence/base-case.json) and Video 2. Video 2 recording pending. |
 | Validation, sensitivity and reproducibility | [Validation](validation-and-ai-use.md), [AI challenge](where-i-caught-the-ai.md), tests, sensitivity grid, locked record and Videos 1 and 2. Locked record and live AI verification pending. |
 | Professional communication | [Memo](decision-memo.md), [launch-post outline](launch-post-draft.md), [video plan](video-plan.md) and [manifest](manifest.md). Final prose, recordings and transcripts pending. |
 
@@ -27,8 +27,8 @@
 | Deliverable | Location and status |
 | --- | --- |
 | Accessible GitHub repo, launch and environment | [README](../README.md), [dependencies](../requirements.txt), [credential template](../.env.example). Confirm grader access at submission. |
-| Visible executed output | [Baseline](../evidence/base-case.json). Final committee decisions pending. |
-| Decision memo | [`docs/decision-memo.md`](decision-memo.md). Draft. |
+| Visible executed output | [Baseline](../evidence/base-case.json). Includes the committee action and system-use vote. |
+| Decision memo | [`docs/decision-memo.md`](decision-memo.md). Contains all seven committee decisions. |
 | Validation and locked record | [`docs/validation-and-ai-use.md`](validation-and-ai-use.md), [`lab/prediction.md`](../lab/prediction.md). Lock and execution pending. |
 | AI file, functions and evidence | [`evidence_review.py`](../evidence_review.py), `request_studio_review` and `validate_response`, [saved interaction](../evidence/ai-manual-review.json), [validation](validation-and-ai-use.md). |
 | Video 1 and corrected transcript | Build with AI, ≤6:00. YouTube link and `docs/transcript-video-1.txt` pending. |
