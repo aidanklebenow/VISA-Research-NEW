@@ -39,7 +39,7 @@ On **December 6, 2026**, both models received the exact prompt below via Purdue 
 | `gpt-oss:120b` | **Pass.** Plain JSON with all three required fields and a verbatim quote. | 2.39 s | Explains how incentives could offset the benefit of greater payment volume and asks how management would protect margins. The excerpt supports the volume link. The margin and cash-flow effects are hypotheses, and the excerpt gives no payment schedule. Retain for diligence with that qualification. |
 | `gemma4:26b-a4b` | **Fail.** The enclosed object has all three fields and a verbatim quote, but the raw reply is wrapped in Markdown fences. The app rejected it without editing. | 1.28 s | Asks a sharper question about profitable volume versus competitive pressure. It asserts a need to pay banks and merchants to defend market share, a motive the excerpt does not establish. Retain the competition idea as a question only. |
 
-**Recommendation:** Use `gpt-oss:120b` for Evidence Review based on this run. It passed the existing guard and framed the financial consequence more cautiously. Aidan makes the final model choice and validates the interpretation before advancing any case. One prompt provides limited evidence about general quality or speed. No finance assumptions or weights changed.
+**Aidan’s model choice:** Use `gpt-oss:120b` for Evidence Review. It passed the guard and made fewer unsupported assumptions than Gemma in this comparison. Aidan still validates the interpretation before advancing a case. One prompt provides limited evidence about general quality or speed. No finance assumptions or weights changed.
 
 ### Exact prompt sent to both models
 
