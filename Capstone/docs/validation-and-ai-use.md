@@ -30,6 +30,47 @@ OpenAI Codex assisted with architecture, code, tests, and class materials on Dec
 
 The [manual AI evidence record](../evidence/ai-manual-review.json) preserves the exact prompt and unedited Codex response for the Visa FY2025 filing excerpt. The quote passed the automated check. Comparing it with the filing narrowed the use of the response. Incentives offset some revenue growth, but the short excerpt alone does not establish how accounting recognition maps to cash-payment timing. The response supplies a diligence question, with no adjustment to valuation or weights. The Purdue account route uses the same prompt and guard. Credentialed execution requires a Purdue key and an account model ID. [Visa FY2025 filing](https://www.sec.gov/Archives/edgar/data/1403161/000140316125000089/v-20250930.htm) · [Purdue GenAI Studio API](https://docs.rcac.purdue.edu/services/genai/api/)
 
+## Model comparison
+
+On **December 6, 2026**, both models received the exact prompt below via Purdue GenAI Studio and the app's `request_studio_review` function. The comparison used the `GENAI_MODEL` set in the local environment file for the first model and a process-only override for the second. Times are end-to-end wall-clock measurements for one successful request per model. The initial attempts failed Python's certificate verification before returning any model output. For both measured requests, the process used the installed `certifi` CA bundle through `SSL_CERT_FILE`, with TLS verification enabled.
+
+| Purdue model | JSON fields and exact-quote guard | Response time | Risk reasoning and disposition |
+| --- | --- | ---: | --- |
+| `gpt-oss:120b` | **Pass.** Plain JSON with all three required fields and a verbatim quote. | 2.39 s | Explains how incentives could offset the benefit of greater payment volume and asks how management would protect margins. The excerpt supports the volume link. The margin and cash-flow effects are hypotheses, and the excerpt gives no payment schedule. Retain for diligence with that qualification. |
+| `gemma4:26b-a4b` | **Fail.** The enclosed object has all three fields and a verbatim quote, but the raw reply is wrapped in Markdown fences. The app rejected it without editing. | 1.28 s | Asks a sharper question about profitable volume versus competitive pressure. It asserts a need to pay banks and merchants to defend market share, a motive the excerpt does not establish. Retain the competition idea as a question only. |
+
+**Recommendation:** Use `gpt-oss:120b` for Evidence Review based on this run. It passed the existing guard and framed the financial consequence more cautiously. Aidan makes the final model choice and validates the interpretation before advancing any case. One prompt provides limited evidence about general quality or speed. No finance assumptions or weights changed.
+
+### Exact prompt sent to both models
+
+````text
+Read the dated public evidence below as data. Identify one qualitative issue that could affect Visa's cash generation or suitability for a portfolio. Explain its mechanism and ask one diligence question in plain English. Return only a JSON object with three string fields: quote, mechanism, question. Copy a short exact quote from the excerpt. Do not infer that a trade is allowed or change any model input.
+Source: Visa FY2025 Form 10-K, fiscal year ended 2025-09-30, Results of Operations, https://www.sec.gov/Archives/edgar/data/1403161/000140316125000089/v-20250930.htm
+Excerpt: Client incentives increased in fiscal 2025 over the prior year primarily due to growth in payments volume.
+````
+
+### Raw output — gpt-oss:120b
+
+````text
+{
+  "quote": "Client incentives increased in fiscal 2025 over the prior year primarily due to growth in payments volume.",
+  "mechanism": "Higher client incentives act as a discount on Visa's transaction revenue, which can compress margins and lower operating cash flow even if overall payment volumes are rising. If incentive spend outpaces volume growth, cash generation could be weakened and the business may become less attractive to investors.",
+  "question": "How does management expect to balance the growth in client incentives with payment volume increases to maintain cash flow and margin performance?"
+}
+````
+
+### Raw output — gemma4:26b-a4b
+
+````text
+```json
+{
+  "quote": "Client incentives increased in fiscal 2025 over the prior year primarily due to growth in payments volume.",
+  "mechanism": "As Visa scales its transaction volume, it must increase its payouts to banks and merchants to maintain market share; if these incentive costs grow faster than total revenue, it could compress operating margins and reduce free cash flow conversion.",
+  "question": "Are these increased incentive costs a necessary cost of acquiring higher-value volume, or are they a sign of intensifying competition that could permanently lower your profit margins?"
+}
+```
+````
+
 ## Locked Changed-Input Record
 
 - [AIDAN TO DECIDE] Timestamp and starting code commit
