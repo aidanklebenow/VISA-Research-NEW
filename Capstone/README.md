@@ -66,7 +66,7 @@ The original ETF allocation remains visible. Funding Visa proportionally from th
 
 ## Optional AI
 
-With no keys, the finance app and the saved AI example work. To enable a provider, enter your own values in the ignored Capstone .env using the variable names in .env.example. From Capstone on Mac, run **set -a; source .env; set +a** before launching. On Windows set the same variables in your PowerShell session. Choose Purdue GenAI Studio or OpenAI API in Ask The Analyst. Purdue Gemini Enterprise chat and Codex CLI can cross-check the manual protocol separately.
+With no keys, the finance app and the saved AI example work. If you need a new credential file, copy `.env.example` to `.env` in the Capstone folder. Enter your own values in the ignored `.env`. From Capstone on Mac, run `set -a; source .env; set +a` before launching. On Windows set the same variables in your PowerShell session. Choose Purdue GenAI Studio or OpenAI API in Ask The Analyst. Purdue Gemini Enterprise chat and Codex CLI can cross-check the manual protocol separately.
 
 ## Built On
 
