@@ -53,9 +53,38 @@ def style(theme):
     .stApp [data-testid="stMetricValue"] {font-size:clamp(1.35rem,2vw,2rem);font-variant-numeric:tabular-nums}
     .stApp [data-testid="stMetricValue"],.stApp [data-testid="stMetricValue"] > div {color:var(--studio-gold)}
     .stApp [data-testid="stMetricLabel"] p {font-size:.83rem;font-weight:600}
-    .stApp :is(button,summary,input,textarea,[data-baseweb="input"],[data-baseweb="textarea"],
-        [data-baseweb="select"] > div,[data-testid="stCodeBlock"] pre) {
+    .stApp :is(button,summary,[data-testid="stCodeBlock"] pre) {
         background:var(--studio-surface);color:var(--studio-text);border-color:var(--studio-line)
+    }
+    .stApp :is([data-baseweb="input"],[data-baseweb="base-input"],[data-baseweb="textarea"],
+        [data-baseweb="select"] > div) {
+        background:var(--studio-surface);color:var(--studio-text)
+    }
+    .stApp :is([data-baseweb="input"],[data-baseweb="textarea"],[data-baseweb="select"] > div) {
+        border:1px solid var(--studio-line);border-radius:8px;min-height:40px;box-shadow:none
+    }
+    .stApp :is([data-baseweb="input"],[data-baseweb="textarea"],[data-baseweb="select"] > div):focus-within {
+        border-color:var(--studio-gold)
+    }
+    .stApp :is([data-baseweb="input"],[data-baseweb="textarea"],[data-baseweb="select"]) :is(input,textarea),
+    .stApp [data-baseweb="input"] [data-baseweb="base-input"],
+    .stApp [data-baseweb="select"] [data-baseweb="input"] {
+        background:transparent;border:0;box-shadow:none;color:var(--studio-text);min-height:0
+    }
+    .stApp :is([data-baseweb="input"],[data-baseweb="select"]) :is(button,[role="button"]) {
+        background:transparent;color:var(--studio-muted);box-shadow:none
+    }
+    .stApp :is([data-baseweb="input"],[data-baseweb="select"]) :is(button,[role="button"]):hover {
+        color:var(--studio-gold);background:transparent
+    }
+    .stApp [data-baseweb="select"] :is(svg,[data-baseweb="tag"] > div) {
+        background:transparent;color:var(--studio-muted)
+    }
+    .stApp [data-baseweb="tag"] {
+        background:var(--studio-soft);color:var(--studio-text);border:1px solid var(--studio-line)
+    }
+    .stApp [data-testid="stNumberInput"] [data-baseweb="input"] button[aria-label*="clear" i] {
+        color:var(--studio-muted);background:transparent;border:0
     }
     .stApp [data-baseweb="popover"] :is([role="listbox"],[role="option"]) {
         background:var(--studio-surface);color:var(--studio-text)
