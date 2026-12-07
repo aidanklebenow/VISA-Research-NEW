@@ -3,7 +3,7 @@ import csv
 import json
 from datetime import date
 from pathlib import Path
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import portfolio as p
 
 ROOT = Path(__file__).resolve().parent
@@ -84,16 +84,15 @@ def run(settings=Settings(), last_36=False, vti_shift=0, *,
     if limits is not None and any(not 0 <= limit <= 1 for limit in limits):
         raise ValueError('Fund limits must be between 0% and 100%.')
     included = [i for i in range(len(names)) if limits is None or limits[i] > 0]
-    if not included:
-        raise ValueError('Include at least one fund with a maximum above 0%.')
     included_vehicles = [vehicles[i] for i in included]
     results = []
-    for label, comparator in [('Equal weight', p.equal_weights),
-                              ('Inverse volatility', p.inverse_volatility_weights)]:
-        weights = [0.] * len(names)
-        for i, weight in zip(included, comparator(included_vehicles)):
-            weights[i] = weight
-        results.append(evaluate(label, weights, estimates, settings, limits))
+    if included:
+        for label, comparator in [('Equal weight', p.equal_weights),
+                                  ('Inverse volatility', p.inverse_volatility_weights)]:
+            weights = [0.] * len(names)
+            for i, weight in zip(included, comparator(included_vehicles)):
+                weights[i] = weight
+            results.append(evaluate(label, weights, estimates, settings, limits))
     best = p.lowest_risk_mix(vehicles, estimates['correlations'],
                             settings.target+settings.annual_cost, settings.reserve, {'SGOV'},
                             max_weights=limits)
@@ -105,16 +104,17 @@ def run(settings=Settings(), last_36=False, vti_shift=0, *,
 
 
 # REQ[P2-05]: Stress estimates, window, costs and rules | Rubric: Validation, sensitivity, and reproducibility | Evidence: output/results.json
-def stress_suite():
-    scenarios = [('Base', Settings(), False, 0),
-                 ('VTI estimate lower by 1 percentage point', Settings(), False, -.01),
-                 ('Last 36 monthly returns', Settings(), True, 0),
-                 ('Annual investor cost 0.50%', Settings(annual_cost=.005), False, 0),
-                 ('Reserve floor 30%', Settings(reserve=.30), False, 0),
-                 ('Volatility ceiling 5%', Settings(volatility_limit=.05), False, 0)]
+def stress_suite(base=Settings(), *, history_months=None, fund_limits=None):
+    scenarios = [('Base', base, False, 0),
+                 ('VTI estimate lower by 1 percentage point', base, False, -.01),
+                 ('Last 36 monthly returns', base, True, 0),
+                 ('Annual investor cost 0.50%', replace(base, annual_cost=.005), False, 0),
+                 ('Reserve floor 30%', replace(base, reserve=.30), False, 0),
+                 ('Volatility ceiling 5%', replace(base, volatility_limit=.05), False, 0)]
     rows = []
     for label, settings, short, shift in scenarios:
-        result = run(settings, short, shift)
+        result = run(settings, short, shift, history_months=36 if short else history_months,
+                     fund_limits=fund_limits)
         selected = next((r for r in result['portfolios'] if r['name']=='Constrained portfolio'), None)
         rows.append(dict(scenario=label, settings=settings.__dict__, last_36=short,
                          vti_shift=shift, result=selected,
@@ -123,12 +123,12 @@ def stress_suite():
 
 
 # REQ[P2-09]: Centered sensitivity grid | Rubric: Validation, sensitivity, and reproducibility | Evidence: test_sensitivity_grid_center_and_invalid_cells
-def sensitivity_grid():
+def sensitivity_grid(base=Settings(), *, history_months=None, fund_limits=None):
     """Compare return targets and risk ceilings around the published settings."""
     cases = []
-    for target in (.05, Settings.target, .15):
+    for target in dict.fromkeys((.05, base.target, .15)):
         # A ceiling affects the verdict only, so one search suffices per target.
-        result = run(Settings(target=target))
+        result = run(replace(base, target=target), history_months=history_months, fund_limits=fund_limits)
         candidate = next((row for row in result['portfolios'] if row['name'] == 'Constrained portfolio'), None)
         volatility = candidate['volatility'] if candidate else None
         cases.append({
@@ -137,7 +137,7 @@ def sensitivity_grid():
                 {'limit': limit, 'volatility': volatility,
                  'verdict': ('No mix' if volatility is None else
                              'Above limit' if volatility > limit + 1e-12 else 'Pass')}
-                for limit in (.05, Settings.volatility_limit, .15)
+                for limit in dict.fromkeys((.05, base.volatility_limit, .15))
             ],
         })
     return cases

@@ -45,7 +45,7 @@ decisions = [entry.strip().split("\n\n", 1) for entry in section.split("### ")[1
 
 banner = st.empty()
 overview_tab, value_tab, portfolio_tab, sleeve_tab, projection_tab, ai_tab, committee_tab, methods_tab = st.tabs(
-    PAGES, default="Overview", key="studio_page"
+    PAGES, default="Overview", key=f"studio_page_{st.session_state.get('studio_revision', 0)}"
 )
 before = after = None
 checks = {}
@@ -55,8 +55,14 @@ with sleeve_tab:
     candidate = result["candidate"]
     if candidate and aligned:
         maximum = round(result["cap"] * 100, 6)
-        selected = st.slider("Trial Visa weight (%)", 0., maximum, step=min(.1, maximum), key="sleeve",
-                             help="Trial allocation to Visa, funded proportionally from the ETFs. Changes before/after comparisons, current checks and the Visa illustration.") / 100 if maximum else 0.
+        selected = st.slider(
+            "Trial Visa weight (%)", 0., maximum or 7., step=min(.1, maximum) if maximum else .1,
+            key="sleeve", disabled=not maximum,
+            help="Trial allocation to Visa, funded proportionally from the ETFs. Changes before/after comparisons, current checks and the Visa illustration."
+        ) / 100
+        if not maximum:
+            selected = 0.
+            st.caption("The current valuation ceiling is 0.0%. A passing valuation and ETF screen are needed to enable the slider.")
         before = allocation(candidate["weights"], 0., aligned)
         after = allocation(candidate["weights"], selected, aligned)
         checks = mix_checks(after, inputs)

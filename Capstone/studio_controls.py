@@ -13,7 +13,9 @@ ORIGINAL = {
 
 
 def reset():
+    revision = st.session_state.get("studio_revision", 0)
     st.session_state.clear()
+    st.session_state["studio_revision"] = revision + 1
 
 
 def controls(visa):

@@ -4,6 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from decision import evaluate
+from model import Settings, sensitivity_grid, stress_suite
 from sleeve import aligned_estimates, allocation
 from src.analysis import reverse_dcf
 from src.visa_model import run, scenario_inputs
@@ -67,6 +68,11 @@ class StudioFinanceTests(unittest.TestCase):
         tightened = evaluate(volatility_limit=.05, price=165, max_weight=.05)
         self.assertFalse(tightened["portfolio_passes"])
         self.assertEqual(tightened["cap"], 0)
+        self.assertIsNone(evaluate(fund_limits={ticker: 0 for ticker in limited["tickers"]})["candidate"])
+        options = {"history_months": 36, "fund_limits": {"VTI": 0}}
+        active = Settings(target=.01, reserve=.25)
+        self.assertEqual(stress_suite(active, **options)[0]["result"]["weights"], limited["candidate"]["weights"])
+        self.assertIn(.01, [row["target"] for row in sensitivity_grid(active, **options)])
 
     def test_five_year_illustration_and_exhaustion(self):
         rows = project_balance(100000, .075, .068, 4000)
@@ -100,6 +106,10 @@ class StudioFinanceTests(unittest.TestCase):
             app.run(timeout=90)
             self.assertFalse(app.exception)
             self.assertTrue(any("Modified case" in banner.value for banner in app.info))
+            if not app.slider(key="sleeve").proto.disabled:
+                maximum = app.slider(key="sleeve").proto.max
+                app.slider(key="sleeve").set_value(min(2., maximum)).run(timeout=90)
+                self.assertFalse(app.exception)
             next(button for button in app.button if button.label == "Reset to Original Inputs").click().run(timeout=90)
             self.assertFalse(app.exception)
             self.assertEqual({widget.key: widget.value for widget in app.number_input}, original)
@@ -108,6 +118,8 @@ class StudioFinanceTests(unittest.TestCase):
             self.assertEqual(len(app.multiselect(key="funds").value), 5)
             self.assertEqual(app.text_input(key="source").value, "")
             self.assertEqual(app.text_area(key="excerpt").value, "")
+            self.assertEqual(app.slider(key="sleeve").value, 0.)
+            self.assertTrue(app.slider(key="sleeve").proto.disabled)
             self.assertFalse(any("Modified case" in banner.value for banner in app.info))
             self.assertTrue(any("AI unavailable" in banner.value for banner in app.info))
             self.assertTrue(any(panel.label == "Saved AI Evidence Example" for panel in app.expander))

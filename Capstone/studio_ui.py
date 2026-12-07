@@ -47,8 +47,10 @@ def style(theme):
         background:var(--studio-surface);border:1px solid var(--studio-line);border-radius:12px
     }
     .stApp [data-testid="stMetric"] {padding:1rem 1.1rem;min-height:110px}
-    .stApp [data-testid="stMetricValue"] {color:var(--studio-gold);font-size:clamp(1.35rem,2vw,2rem);font-variant-numeric:tabular-nums}
+    .stApp [data-testid="stMetricValue"] {font-size:clamp(1.35rem,2vw,2rem);font-variant-numeric:tabular-nums}
+    .stApp [data-testid="stMetricValue"],.stApp [data-testid="stMetricValue"] > div {color:var(--studio-gold)}
     .stApp [data-testid="stMetricLabel"] p {font-size:.83rem;font-weight:600}
+    .stApp [data-testid="stTooltipIcon"], .stApp [data-testid="stTooltipIcon"] svg {color:var(--studio-muted)}
     .stApp :is(button,summary,input,textarea,[data-baseweb="input"],[data-baseweb="textarea"],
         [data-baseweb="select"] > div,[data-testid="stCodeBlock"] pre) {
         background:var(--studio-surface);color:var(--studio-text);border-color:var(--studio-line)
@@ -57,7 +59,11 @@ def style(theme):
         background:var(--studio-surface);color:var(--studio-text)
     }
     .stApp button:hover, .stApp [data-baseweb="popover"] [role="option"]:hover {background:var(--studio-soft);color:var(--studio-gold)}
-    .stApp [data-testid="stAlert"] {background:var(--studio-soft);border-left:2px solid var(--studio-gold)}
+    .stApp [data-testid="stAlert"] {border-left:2px solid var(--studio-gold)}
+    .stApp [data-baseweb="notification"], .stApp [data-testid="stAlertContainer"] {background:var(--studio-soft);color:var(--studio-text)}
+    .stApp [data-testid="stCodeBlock"],.stApp [data-testid="stCodeBlock"] :is(pre,code) {
+        background:var(--studio-surface)!important;color:var(--studio-text)!important
+    }
     .stApp [role="tablist"] {gap:.3rem;overflow-x:auto;border-bottom:1px solid var(--studio-line)}
     .stApp [role="tab"] {background:transparent;padding:.55rem .7rem;white-space:nowrap}
     .stApp [role="tab"][aria-selected="true"] p {color:var(--studio-gold);font-weight:700}
@@ -65,6 +71,7 @@ def style(theme):
     .studio-hero {border-bottom:1px solid var(--studio-line);padding:.35rem 0 .85rem;margin-bottom:.15rem}
     .studio-hero p {margin:.65rem 0 0;color:var(--studio-muted);font-size:.88rem}
     .studio-hero h1 {max-width:950px}
+    .studio-hero h1 span {display:block;font-size:.63em;letter-spacing:-.01em;color:var(--studio-gold);margin-top:.18rem}
     .studio-flow {display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.65rem;margin:.5rem 0}
     .studio-flow div {padding:.85rem;border:1px solid var(--studio-line);border-radius:10px;background:var(--studio-surface)}
     .studio-flow strong {color:var(--studio-gold);display:block;font-size:.88rem}
@@ -88,7 +95,9 @@ def style(theme):
 
 
 def hero():
-    st.html(f'<header class="studio-hero"><h1>{escape(TITLE)}</h1><p>{escape(SUBTITLE)}</p></header>')
+    brand, product = TITLE.split(" — ", 1)
+    st.html(f'<header class="studio-hero"><h1 aria-label="{escape(TITLE)}">{escape(brand)}'
+            f' <span>{escape(product)}</span></h1><p>{escape(SUBTITLE)}</p></header>')
 
 
 def pct(value):
@@ -96,7 +105,7 @@ def pct(value):
 
 
 def money(value):
-    return f"${value:,.0f}"
+    return ("−" if value < 0 else "") + f"${abs(value):,.0f}"
 
 
 def share(value):

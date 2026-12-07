@@ -52,7 +52,7 @@ Open the Local URL that Streamlit prints, usually http://localhost:8501. Press C
 | --- | --- |
 | Overview | Reference-case decision, four live metrics and the decision flow |
 | Valuation | Five-year operating pro forma, EV-to-equity bridge, DCF cases, sensitivity and reverse DCF |
-| Portfolio | ETF allocation and benchmark, live frontier, and Project 2 reference stresses |
+| Portfolio | ETF allocation and benchmark, live frontier, and Project 2 stresses applied to the selected case |
 | Add a Stock | Proportionally funded Visa trial, allocation comparison, checks and correlations |
 | Projections | Five-year illustration using the selected portfolio size, historical return, volatility and withdrawals |
 | AI Analyst | Manual or live evidence review, saved example, model comparison and bounded analyst |

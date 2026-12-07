@@ -5,7 +5,7 @@ from pathlib import Path
 import plotly.graph_objects as go
 import streamlit as st
 
-from model import sensitivity_grid, stress_suite
+from model import Settings, sensitivity_grid, stress_suite
 from sleeve import allocation, frontier, sensitivity
 from src.analysis import reverse_dcf
 from src.visa_model import run, scenario_inputs
@@ -184,14 +184,17 @@ def portfolio(result, inputs, aligned, theme):
     else:
         st.caption("Aligned price history is required for the frontier.")
     with st.expander("Project 2 stress tests and sensitivity grid"):
-        st.caption("Published Project 2 reference scenarios. These vary their own assumptions independently of the active case.")
+        st.caption("Project 2’s stress definitions applied to the active ETF case. Each row changes the named assumption and holds the other settings fixed.")
+        settings = Settings(**result["settings"])
+        options = {"history_months": inputs["history_months"], "fund_limits": inputs["fund_limits"]}
         table([{"Scenario": row["scenario"], "Return": pct(row["result"]["expected_return"]) if row["result"] else "—",
                 "Volatility": pct(row["result"]["volatility"]) if row["result"] else "—",
-                "Verdict": "Stop" if row["stop"] else "Pass"} for row in cached_stresses()],
+                "Verdict": "Stop" if row["stop"] else "Pass"} for row in cached_stresses(settings, **options)],
               {"Scenario": "Published stress assumption.", "Return": RETURN_HELP, "Volatility": RISK_HELP,
                "Verdict": "Stop means the modeled candidate is absent or fails a numerical check."}, key="p2-stress")
         grid = [{"Return target": pct(row["target"]), **{
-            pct(cell["limit"]): cell["verdict"] for cell in row["cells"]}} for row in cached_grid()]
+            f"{cell['limit']:.2%}": cell["verdict"] for cell in row["cells"]}}
+                for row in cached_grid(settings, **options)]
         table(grid, {column: "Required annual return." if column == "Return target" else
                      "Portfolio verdict at this volatility ceiling." for column in grid[0]}, key="p2-grid")
 
@@ -306,6 +309,10 @@ def methods(result, inputs):
     st.subheader("Assumptions and limits")
     st.write(f"This case uses {inputs['history_months']} monthly returns. The portfolio search is long-only, fully invested and uses five-percentage-point weight steps. The fixed 60/40 benchmark has its own weights.")
     st.write("DCF values are scenario estimates from dated inputs. The app does not establish future compounded growth, issuer look-through, or cash-flow sufficiency for withdrawals. Direct Visa exposure remains a research scenario.")
+    with st.expander("Data card"):
+        card = (ROOT / "docs" / "data-card.md").read_text(encoding="utf-8")
+        base = "https://github.com/aidanklebenow/VISA-Research-NEW/blob/capstone-v2/Capstone/"
+        st.markdown(card.removeprefix("# Data Card\n").replace("](../", f"]({base}"))
     st.write("OpenAI Codex assisted with implementation, validation and documentation. Purdue GenAI Studio supports source review. Claude reviewed the wording of Aidan's committee decisions for consistency.")
     st.write("The analysis and committee decisions belong to Aidan Klebenow. Education, not investment advice.")
     st.subheader("Reproduce the studio")
