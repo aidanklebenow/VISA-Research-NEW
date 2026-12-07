@@ -114,6 +114,15 @@ def advance(p,a,h,i,fraction,label):
     r['gross_revenue']=sum(r[k] for k in SEGMENTS)
     ir=a['incentive_ratio'][i]+a['incentive_shift']
     if not 0<ir<.6: raise ValueError('Incentives outside domain')
+    annual_growth = a.get('annual_revenue_growth', {}).get(i)
+    if annual_growth is not None:
+        adjusted_growth = annual_growth + shift - a['annual_growth_anchor']
+        target_gross = p['revenue_runrate'] * (1 + adjusted_growth) * fraction / (1 - ir)
+        scale = target_gross / r['gross_revenue']
+        for segment in SEGMENTS:
+            r[segment] *= scale
+            r[segment + '_runrate'] *= scale
+        r['gross_revenue'] = sum(r[segment] for segment in SEGMENTS)
     r['incentives']=r['gross_revenue']*ir
     r['revenue']=r['gross_revenue']-r['incentives']
     r['revenue_runrate']=r['revenue']/fraction
@@ -125,6 +134,15 @@ def advance(p,a,h,i,fraction,label):
     r['depreciation']=p['ppe']*a['ppe_depreciation_rate']*fraction
     r['amortization']=a['amortization']*fraction
     r['da']=r['depreciation']+r['amortization']
+    margin = a.get('annual_operating_margin', {}).get(i)
+    if margin is not None:
+        adjusted_margin = margin - (a['cash_expense_shift'] - a['annual_margin_anchor'])
+        target_expense = r['revenue'] * (1 - adjusted_margin) - r['litigation'] - r['da']
+        if target_expense < 0:
+            raise ValueError('Operating margin leaves negative operating expenses.')
+        scale = target_expense / sum(r[k] for k in COSTS)
+        for k in COSTS:
+            r[k] *= scale
     r['ebit']=r['revenue']-sum(r[k] for k in COSTS)-r['litigation']-r['da']
     # Cash debt coupon proxy; WACC uses separately selected marginal debt cost.
     r['interest']=p['debt']*.035*fraction
@@ -199,6 +217,8 @@ def opening(a,h):
     if days==0: return p,None
     # Freeze the estimated opening in all scenarios; changes only affect future operations.
     base=copy.deepcopy(a);base.update(growth_shift=0,incentive_shift=0,cash_expense_shift=0,wc_scale=1)
+    base.pop('annual_revenue_growth', None)
+    base.pop('annual_operating_margin', None)
     stub=advance(p,base,h,0,days/365.25,'ESTIMATED STUB '+a['historical_date']+' to '+a['valuation_date'])
     check_period(p,stub,base)
     return stub,stub

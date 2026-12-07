@@ -30,7 +30,7 @@ def sensitivity(inputs, history):
                 try:
                     result = run(inputs | {"wacc_shift": inputs["wacc_shift"] + offset,
                                            "terminal_growth": terminal}, history)
-                    value = f"${result['valuation']['per_share']:,.0f}"
+                    value = f"${result['valuation']['per_share']:,.2f}"
                 except ValueError:
                     pass
             row[f"{terminal:.2%}"] = value
@@ -38,8 +38,8 @@ def sensitivity(inputs, history):
     return rows
 
 
-def aligned_estimates(source=ROOT / "data" / "prices-with-visa.csv"):
-    result = estimate_from_csv(source)
+def aligned_estimates(source=ROOT / "data" / "prices-with-visa.csv", *, history_months=None):
+    result = estimate_from_csv(source, history_months=history_months)
     if [v[0] for v in result["vehicles"]] != ["SGOV", "IEF", "LQD", "VTI", "VXUS", "V"]:
         raise ValueError("Combined history must use the five ETF columns followed by V.")
     if result["months"] < 36:
@@ -63,16 +63,17 @@ def visa_issuer_weight(weights, holdings):
     return weights[-1] + sum(w * (h or 0) for w, h in zip(weights, holdings))
 
 
-def frontier(estimates, direct_ceiling):
+def frontier(estimates, direct_ceiling, reserve=.10, volatility_limit=.10, fund_limits=None):
     """Find non-dominated grid points within the modeled reserve and risk ceilings."""
     vehicles = estimates["vehicles"]
     covariance = covariance_matrix(vehicles, estimates["correlations"])
     points = [[], []]
-    for weights in grid_allocations(6, [1.] * 5 + [direct_ceiling]):
-        if weights[0] < .10:
+    limits = [fund_limits.get(ticker, 1.) if fund_limits else 1. for ticker, *_ in vehicles[:-1]]
+    for weights in grid_allocations(6, limits + [direct_ceiling]):
+        if weights[0] < reserve:
             continue
         risk = portfolio_volatility(weights, covariance)
-        if risk <= .10:
+        if risk <= volatility_limit:
             pair = (risk, expected_return(weights, vehicles))
             points[1].append(pair)
             if weights[-1] == 0:
