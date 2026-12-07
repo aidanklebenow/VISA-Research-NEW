@@ -20,7 +20,7 @@
 | Portfolio | Allocations, fixed benchmark, frontier and Project 2 stress and sensitivity cases |
 | Add a Stock | Proportional funding, current numerical checks and aligned correlations |
 | Projections | [Five-year balance arithmetic](../studio_analysis.py) using annual historical estimates and year-end withdrawals |
-| AI Analyst | Evidence guard, saved example, current facts and [model comparison](validation-and-ai-use.md#model-comparison) |
+| Ask the AI | Evidence guard, saved example, current facts and [model comparison](validation-and-ai-use.md#model-comparison) |
 | Committee Decision | [Aidan’s exact seven decisions](decision-memo.md) |
 | Data & Methods | [Data card](data-card.md), as-of dates, sources and instructions |
 

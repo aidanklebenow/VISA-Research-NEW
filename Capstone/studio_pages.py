@@ -33,12 +33,19 @@ def overview(result, decisions):
     st.write(decisions[0][1].split(". ", 1)[0] + ".")
     candidate = result["candidate"]
     first, second, third, fourth = st.columns(4)
-    kpi("Visa value vs. price", share(result["value"]),
+    kpi("Visa value", share(result["value"]),
         f"Modeled value per Visa share against {share(result['price'])} comparison price. Their gap drives trial eligibility.", first)
     first.caption(f"{share(result['price'])} comparison price")
-    kpi("Valuation Review Ceiling", pct(result["cap"]), CEILING_HELP, second)
-    kpi("ETF return", pct(candidate["expected_return"]) if candidate else "—", RETURN_HELP, third)
-    kpi("ETF volatility", pct(candidate["volatility"]) if candidate else "—", RISK_HELP, fourth)
+    kpi("Visa ceiling", pct(result["cap"]), CEILING_HELP, second)
+    kpi("Est. return", pct(candidate["expected_return"]) if candidate else "—", RETURN_HELP, third)
+    kpi("Est. volatility", pct(candidate["volatility"]) if candidate else "—", RISK_HELP, fourth)
+    st.subheader("How to use this app")
+    st.html("""<div class="studio-flow">
+        <div><strong>1. Adjust inputs on the left →</strong></div>
+        <div><strong>2. Read the result in each tab →</strong></div>
+        <div><strong>3. See the committee decision</strong></div>
+    </div>""")
+    st.caption("End result: a recommended ETF allocation and whether Visa can be added, and how much.")
     st.subheader("From valuation to decision")
     st.html("""<div class="studio-flow">
         <div><strong>Valuation →</strong><span>Estimate value per share</span></div>
@@ -163,7 +170,7 @@ def portfolio(result, inputs, aligned, theme):
         st.warning("No ETF mix meets the return target with the selected fund caps and SGOV minimum.")
     st.subheader("60/40 comparison")
     benchmark = result["benchmark"]
-    st.write(f"60% VTI / 40% IEF · **{benchmark['expected_return']:.2%}** estimated return · **{benchmark['volatility']:.2%}** estimated volatility")
+    st.write(f"60% VTI / 40% IEF · **{pct(benchmark['expected_return'])}** estimated return · **{pct(benchmark['volatility'])}** estimated volatility")
     st.caption("The fixed benchmark uses the same history window as the ETF search. Scenario fund caps apply to the search.")
     st.subheader("Efficient frontier")
     if aligned:
@@ -258,9 +265,11 @@ def projections(result, inputs, before, after, theme):
     if result["cap"] > 0 and after:
         cases.append(("With Visa", after))
     fig = go.Figure()
+    upper = inputs["size"]
     for name, mix in cases:
         secondary = name == "With Visa"
         rows = project_balance(inputs["size"], mix["expected_return"], mix["volatility"], inputs["withdrawal"])
+        upper = max(upper, *(row["High"] for row in rows))
         x = [0] + [row["Year"] for row in rows]
         start = inputs["size"]
         fig.add_trace(go.Scatter(x=x, y=[start]+[r["Low"] for r in rows], mode="lines",
@@ -278,14 +287,17 @@ def projections(result, inputs, before, after, theme):
                "Return dollars": "Starting balance times the constant annual historical return estimate.",
                "Withdrawals": "Cash paid at year end, limited to the remaining balance.",
                "Ending balance": "Balance after the illustrated return and withdrawal.",
-               "Low": "Balance path using return minus one historical annual standard deviation.",
-               "High": "Balance path using return plus one historical annual standard deviation."}, key=f"projection-{name}")
+               "Low": "Illustrated balance at the lower lognormal bound for this year.",
+               "High": "Illustrated balance at the upper lognormal bound for this year."}, key=f"projection-{name}")
+    fig.update_yaxes(range=[0, upper * 1.04], tickprefix="$", tickformat=",.0f")
     chart(fig, theme, "projection-chart", x_title="Year", y_title="Ending balance (USD)", y_nonnegative=True, height=300)
-    st.caption("Each band repeats return ± one historical annual standard deviation every year. Balances floor at zero. This is a scenario band without a probability or withdrawal guarantee.")
+    st.caption("Likely range (about 2 in 3 outcomes) — not a forecast.")
+    st.caption("The shaded range uses a lognormal illustration around the after-withdrawal balance. The approximate coverage comes from the assumed model.")
 
 
 def committee(decisions):
     st.header("Committee Decision")
+    st.write("Decisions 2 and 3 are the two required recommendations, so they are shown first.")
     st.caption("Aidan Klebenow’s decisions for the original reference case")
     for heading, decision in decisions:
         with st.expander(heading):
@@ -309,6 +321,7 @@ def methods(result, inputs):
     st.subheader("Assumptions and limits")
     st.write(f"This case uses {inputs['history_months']} monthly returns. The portfolio search is long-only, fully invested and uses five-percentage-point weight steps. The fixed 60/40 benchmark has its own weights.")
     st.write("DCF values are scenario estimates from dated inputs. The app does not establish future compounded growth, issuer look-through, or cash-flow sufficiency for withdrawals. Direct Visa exposure remains a research scenario.")
+    st.write("Projection display: each after-withdrawal ending balance is the median. The shaded bounds multiply it by exp(±σ√t), where σ is the historical annual volatility used as a log-space proxy and t is the year. An exhausted balance stays at zero. The central path, portfolio estimates and decision rules are unaffected.")
     with st.expander("Data card"):
         card = (ROOT / "docs" / "data-card.md").read_text(encoding="utf-8")
         base = "https://github.com/aidanklebenow/VISA-Research-NEW/blob/capstone-v2/Capstone/"

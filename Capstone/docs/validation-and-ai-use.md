@@ -73,6 +73,12 @@ Excerpt: Client incentives increased in fiscal 2025 over the prior year primaril
 ```
 ````
 
+## Projection band display
+
+Each year's deterministic after-withdrawal ending balance is the median of the display illustration. The lower and upper bounds are that median multiplied by `exp(−σ√t)` and `exp(+σ√t)`, respectively. The app uses historical annual portfolio volatility as a proxy for log-space σ, and t is the number of years. Both bounds stay at zero when the illustrated balance is exhausted. The chart starts at $0 and the table uses the same bounds. The approximate two-in-three coverage comes from the assumed lognormal model.
+
+This is a display-only change. It preserves the central projection and does not change valuation, optimization, covariance, or position sizing.
+
 ## Locked Changed-Input Record
 
 - Pending human record — Timestamp and starting code commit

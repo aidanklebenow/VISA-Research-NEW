@@ -1,4 +1,5 @@
 import os
+from math import exp, sqrt
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -80,8 +81,16 @@ class StudioFinanceTests(unittest.TestCase):
         self.assertEqual(rows[0]["Ending balance"], 103500)
         self.assertEqual(rows[1]["Starting balance"], 103500)
         self.assertAlmostEqual(rows[1]["Ending balance"], 107262.5)
-        self.assertAlmostEqual(rows[0]["Low"], 96700)
-        self.assertAlmostEqual(rows[0]["High"], 110300)
+        for row in rows:
+            spread = .068 * sqrt(row["Year"])
+            self.assertAlmostEqual(row["Low"], row["Ending balance"] * exp(-spread))
+            self.assertAlmostEqual(row["High"], row["Ending balance"] * exp(spread))
+            self.assertGreaterEqual(row["Low"], 0)
+            self.assertLessEqual(row["Low"], row["Ending balance"])
+            self.assertGreaterEqual(row["High"], row["Ending balance"])
+        for row in project_balance(100, .075, .7, 1000):
+            self.assertEqual(row["Low"], 0.)
+            self.assertEqual(row["High"], 0.)
         self.assertEqual(project_balance(100, 0., 0., 1000)[0]["Withdrawals"], 100)
         self.assertEqual(project_balance(100, 0., 0., 1000)[4]["Ending balance"], 0)
 

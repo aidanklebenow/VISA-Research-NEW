@@ -43,7 +43,7 @@ def advancement(cap, checked_response, current_portfolio_passes):
 
 def request_studio_review(prompt, key, model):
     """Send public evidence to Purdue's chat endpoint and return the unedited reply."""
-    from urllib.error import URLError
+    from urllib.error import HTTPError, URLError
     from urllib.request import Request, urlopen
 
     request = Request(
@@ -58,5 +58,9 @@ def request_studio_review(prompt, key, model):
             if not isinstance(raw, str) or not raw.strip():
                 raise ValueError("Empty model reply")
             return raw
-    except (URLError, OSError, ValueError, KeyError, IndexError, TypeError) as error:
-        raise ValueError("GenAI Studio did not return a usable response. Use the manual review fields.") from error
+    except HTTPError as error:
+        if error.code == 429:
+            raise ValueError("Purdue rate limit reached (20 requests per minute). Wait a minute and try again.") from None
+        raise ValueError("Purdue could not complete this request. Check access or use manual review.") from None
+    except (URLError, OSError, ValueError, KeyError, IndexError, TypeError):
+        raise ValueError("GenAI Studio did not return a usable response. Use the manual review fields.") from None

@@ -7,7 +7,7 @@ import streamlit as st
 TITLE = "Portfolio Trust — Valuation & Allocation Studio"
 SUBTITLE = "Built by Aidan Klebenow · Purdue University · FIN 43900 Capstone"
 PAGES = ("Overview", "Valuation", "Portfolio", "Add a Stock", "Projections",
-         "AI Analyst", "Committee Decision", "Data & Methods")
+         "Ask the AI", "Committee", "Methods")
 FUNDS = {
     "SGOV": "Short-term U.S. Treasury bills",
     "IEF": "Intermediate U.S. Treasuries",
@@ -46,11 +46,13 @@ def style(theme):
     .stApp :is([data-testid="stMetric"],[data-testid="stExpander"] details) {
         background:var(--studio-surface);border:1px solid var(--studio-line);border-radius:12px
     }
+    .stApp :is(.st-key-overview_analyst_card,.st-key-ai_analyst_card) {
+        background:var(--studio-surface);border-radius:12px
+    }
     .stApp [data-testid="stMetric"] {padding:1rem 1.1rem;min-height:110px}
     .stApp [data-testid="stMetricValue"] {font-size:clamp(1.35rem,2vw,2rem);font-variant-numeric:tabular-nums}
     .stApp [data-testid="stMetricValue"],.stApp [data-testid="stMetricValue"] > div {color:var(--studio-gold)}
     .stApp [data-testid="stMetricLabel"] p {font-size:.83rem;font-weight:600}
-    .stApp [data-testid="stTooltipIcon"], .stApp [data-testid="stTooltipIcon"] svg {color:var(--studio-muted)}
     .stApp :is(button,summary,input,textarea,[data-baseweb="input"],[data-baseweb="textarea"],
         [data-baseweb="select"] > div,[data-testid="stCodeBlock"] pre) {
         background:var(--studio-surface);color:var(--studio-text);border-color:var(--studio-line)
@@ -59,13 +61,21 @@ def style(theme):
         background:var(--studio-surface);color:var(--studio-text)
     }
     .stApp button:hover, .stApp [data-baseweb="popover"] [role="option"]:hover {background:var(--studio-soft);color:var(--studio-gold)}
+    .stApp [data-testid="stTooltipIcon"] button[aria-label^="Help for"] {
+        display:inline-grid;place-items:center;width:1.25rem;height:1.25rem;padding:0;
+        border:0;border-radius:50%;background:transparent;color:var(--studio-gold)
+    }
+    .stApp [data-testid="stTooltipIcon"] button[aria-label^="Help for"] svg {display:none}
+    .stApp [data-testid="stTooltipIcon"] button[aria-label^="Help for"]::before {content:"ⓘ";font:600 1rem/1 system-ui,sans-serif}
+    .stApp [data-testid="stTooltipIcon"] button[aria-label^="Help for"]:is(:hover,:focus-visible),
+    .studio-table abbr:is(:hover,:focus-visible) {background:var(--studio-soft);color:var(--studio-gold)}
     .stApp [data-testid="stAlert"] {border-left:2px solid var(--studio-gold)}
     .stApp [data-baseweb="notification"], .stApp [data-testid="stAlertContainer"] {background:var(--studio-soft);color:var(--studio-text)}
     .stApp [data-testid="stCodeBlock"],.stApp [data-testid="stCodeBlock"] :is(pre,code) {
         background:var(--studio-surface)!important;color:var(--studio-text)!important
     }
-    .stApp [role="tablist"] {gap:.3rem;overflow-x:auto;border-bottom:1px solid var(--studio-line)}
-    .stApp [role="tab"] {background:transparent;padding:.55rem .7rem;white-space:nowrap}
+    .stApp [role="tablist"] {gap:.15rem;overflow-x:auto;border-bottom:1px solid var(--studio-line)}
+    .stApp [role="tab"] {background:transparent;padding:.55rem .48rem;white-space:nowrap}
     .stApp [role="tab"][aria-selected="true"] p {color:var(--studio-gold);font-weight:700}
     .stApp [data-testid="stTabContent"] {padding-top:1rem}
     .studio-hero {border-bottom:1px solid var(--studio-line);padding:.35rem 0 .85rem;margin-bottom:.15rem}

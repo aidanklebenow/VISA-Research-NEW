@@ -1,4 +1,5 @@
 """Presentation-ready rows from the finance engines and the balance illustration."""
+from math import exp, sqrt
 
 
 def pro_forma(visa):
@@ -23,14 +24,15 @@ def pro_forma(visa):
 
 def project_balance(initial, annual_return, volatility, annual_withdrawal):
     """Apply constant annual returns, then withdraw at each year end."""
-    base = low = high = initial
+    base = initial
     rows = []
     for year in range(1, 6):
         growth = base * annual_return
         withdrawal = min(annual_withdrawal, max(0., base + growth))
         ending = max(0., base + growth - withdrawal)
-        low = max(0., low * (1 + annual_return - volatility) - annual_withdrawal)
-        high = max(0., high * (1 + annual_return + volatility) - annual_withdrawal)
+        log_spread = volatility * sqrt(year)
+        low = ending * exp(-log_spread)
+        high = ending * exp(log_spread)
         rows.append({"Year": year, "Starting balance": base, "Return dollars": growth,
                      "Withdrawals": withdrawal, "Ending balance": ending, "Low": low, "High": high})
         base = ending

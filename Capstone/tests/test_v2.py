@@ -57,11 +57,11 @@ class IntegratedTests(unittest.TestCase):
             next(item for item in app.number_input if item.label.startswith("Visa comparison")).set_value(220.)
             app.run(timeout=45)
             self.assertFalse(app.exception)
-            self.assertEqual(next(item.value for item in app.metric if item.label == "Valuation Review Ceiling"), "0.9%")
+            self.assertEqual(next(item.value for item in app.metric if item.label == "Visa ceiling"), "0.9%")
             next(item for item in app.number_input if item.label.startswith("Visa comparison")).set_value(165.)
             app.run(timeout=45)
             self.assertFalse(app.exception)
-            self.assertEqual(next(item.value for item in app.metric if item.label == "Valuation Review Ceiling"), "5.0%")
+            self.assertEqual(next(item.value for item in app.metric if item.label == "Visa ceiling"), "5.0%")
             app.slider[0].set_value(2.).run(timeout=45)
             self.assertFalse(app.exception)
 

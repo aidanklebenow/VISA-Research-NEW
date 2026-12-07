@@ -44,6 +44,8 @@ py -3.14 -m venv $capstoneVenv
 & "$capstoneVenv\Scripts\python.exe" -m streamlit run app.py
 ```
 
+On Mac, after installation, run `./run_app.sh` from `Capstone/`. It loads the ignored `.env` if present and launches the same app. Without credentials, the app still runs and the four suggested analyst questions use studio facts.
+
 Open the Local URL that Streamlit prints, usually http://localhost:8501. Press Ctrl+C in the terminal to stop it. If the port is busy, append `--server.port 8511` to the launch command.
 
 ## Studio pages
@@ -55,13 +57,13 @@ Open the Local URL that Streamlit prints, usually http://localhost:8501. Press C
 | Portfolio | ETF allocation and benchmark, live frontier, and Project 2 stresses applied to the selected case |
 | Add a Stock | Proportionally funded Visa trial, allocation comparison, checks and correlations |
 | Projections | Five-year illustration using the selected portfolio size, historical return, volatility and withdrawals |
-| AI Analyst | Manual or live evidence review, saved example, model comparison and bounded analyst |
+| Ask the AI | Manual or live evidence review, saved example, model comparison and bounded analyst |
 | Committee Decision | Aidan’s seven verbatim decisions |
 | Data & Methods | Sources, as-of dates, limits and reproducibility |
 
-Dark is the default. Change the palette in **Display**. The shared sidebar lists changes above the tabs and **Reset to Original Inputs** restores the starting case, including display and AI form controls. The portfolio window can use 60, 48 or 36 aligned monthly returns. The projection uses constant illustrative returns, year-end withdrawals and a zero balance floor. Its upper and lower cases use the same return estimate plus or minus one historical annual standard deviation in every period.
+Dark is the default. Change the palette in **Display**. The shared sidebar lists changes above the tabs and **Reset to Original Inputs** restores the starting case, including display and AI form controls. The portfolio window can use 60, 48 or 36 aligned monthly returns. The projection uses constant illustrative returns, year-end withdrawals and a zero balance floor. Its lognormal display band uses the after-withdrawal balance as the median and widens with historical annual volatility times the square root of elapsed years.
 
-[Dark overview](evidence/ui/overview-dark.png) · [Light overview](evidence/ui/overview-light.png) · [All page captures](evidence/ui/)
+[Dark overview](evidence/screenshots/ui-v3/overview-dark.png) · [Light overview](evidence/screenshots/ui-v3/overview-light.png) · [All page captures](evidence/screenshots/ui-v3/)
 
 ## Try The Handoff
 

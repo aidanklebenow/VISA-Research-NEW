@@ -4,10 +4,11 @@ from pathlib import Path
 import streamlit as st
 
 from decision import evaluate
+from help_text import help_for
 from sleeve import aligned_estimates, allocation
 from src.visa_model import run as run_visa
-from studio_ai import ai_analyst
-from studio_controls import controls
+from studio_ai import analyst_facts, ask_analyst, ceiling_reasons, evidence_review
+from studio_controls import ORIGINAL, controls
 from studio_pages import committee, methods, mix_checks, overview, portfolio, projections, sleeve_page, valuation
 from studio_ui import PAGES, TITLE, hero, pct, style
 
@@ -51,12 +52,20 @@ with sleeve_tab:
     st.header("Add a Stock")
     st.caption("Single-Stock Sleeve: Visa (V)")
     candidate = result["candidate"]
+    if result["cap"] == 0:
+        st.info("Visa ceiling is 0.0%. " + " ".join(ceiling_reasons(result, inputs)))
+        if inputs["maximum"] == 0:
+            st.caption("To try a position, set a positive trial maximum in Stock Sleeve. The price preview leaves that setting as entered.")
+    if result["cap"] == 0 or result["price"] != ORIGINAL["price"]:
+        preview, restore = st.columns(2)
+        preview.button("Preview at $165 comparison price", on_click=st.session_state.update, args=({"price": 165.},))
+        restore.button("Back to original", on_click=st.session_state.update, args=({"price": ORIGINAL["price"]},))
     if candidate and aligned:
         maximum = round(result["cap"] * 100, 6)
         selected = st.slider(
             "Trial Visa weight (%)", 0., maximum or 7., step=min(.1, maximum) if maximum else .1,
             key="sleeve", disabled=not maximum,
-            help="Trial allocation to Visa, funded proportionally from the ETFs. Changes before/after comparisons, current checks and the Visa illustration."
+            help=help_for("sleeve")
         ) / 100
         if not maximum:
             selected = 0.
@@ -71,8 +80,22 @@ with sleeve_tab:
 if inputs["changes"]:
     banner.info("Modified case · " + " · ".join(inputs["changes"]))
 
+facts = analyst_facts(result, inputs, after)
 with overview_tab:
     overview(result, decisions)
+    ask_analyst(facts, scope="overview", report=False)
+    if st.session_state.pop("jump_to_analyst", False):
+        st.html("""<script>
+        function revealAnalyst(attempts) {
+            const card = document.getElementById("overview-analyst");
+            if (card && card.getClientRects().length) {
+                card.scrollIntoView({block: "start", behavior: "smooth"});
+            } else if (attempts) {
+                requestAnimationFrame(() => revealAnalyst(attempts - 1));
+            }
+        }
+        revealAnalyst(90);
+        </script>""", unsafe_allow_javascript=True)
 with value_tab:
     try:
         valuation(result, inputs["theme"])
@@ -83,7 +106,9 @@ with portfolio_tab:
 with projection_tab:
     projections(result, inputs, before, after, inputs["theme"])
 with ai_tab:
-    ai_analyst(result, after, bool(checks) and all(checks.values()))
+    st.header("Ask the AI")
+    ask_analyst(facts, scope="ai")
+    evidence_review(result, bool(checks) and all(checks.values()))
 with committee_tab:
     committee(decisions)
 with methods_tab:
