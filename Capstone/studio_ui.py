@@ -4,6 +4,8 @@ from html import escape
 import plotly.graph_objects as go
 import streamlit as st
 
+from studio_sources import view_attribution
+
 TITLE = "Portfolio Trust — Valuation & Allocation Studio"
 SUBTITLE = "Built by Aidan Klebenow · Purdue University · FIN 43900 Capstone"
 PAGES = ("Overview", "Valuation", "Portfolio", "Add a Stock", "Projections",
@@ -136,7 +138,8 @@ def style(theme):
 def hero():
     brand, product = TITLE.split(" — ", 1)
     st.html(f'<header class="studio-hero"><h1 aria-label="{escape(TITLE)}">{escape(brand)}'
-            f' <span>{escape(product)}</span></h1><p>{escape(SUBTITLE)}</p></header>')
+            f' <span>{escape(product)}</span></h1><p>{escape(SUBTITLE)}</p>'
+            '<p>All values in U.S. dollars (USD)</p></header>')
 
 
 def pct(value):
@@ -155,9 +158,10 @@ def share(value):
 
 def kpi(label, value, help_text, column=st):
     column.metric(label, value, help=help_text)
+    column.caption(view_attribution(label))
 
 
-def table(rows, help_by_column, *, key):
+def table(rows, help_by_column, *, key, link_column=None):
     if not rows:
         st.caption("No rows for this case.")
         return
@@ -167,11 +171,15 @@ def table(rows, help_by_column, *, key):
         f"aria-label='{escape(help_by_column[name])}' tabindex='0'>ⓘ</abbr></th>"
         for name in columns
     )
-    body = "".join("<tr>" + "".join(f"<td>{escape(str(row[name]))}</td>" for name in columns) + "</tr>"
-                   for row in rows)
+    def cell(row, name):
+        value = escape(str(row[name]))
+        return f'<td><a href="{value}" target="_blank" rel="noopener">Open source</a></td>' if name == link_column else f"<td>{value}</td>"
+
+    body = "".join("<tr>" + "".join(cell(row, name) for name in columns) + "</tr>" for row in rows)
     label = escape(key.replace("-", " "))
     st.html(f"<div class='studio-table' tabindex='0' role='region' aria-label='{label}'>"
             f"<table><thead><tr>{headers}</tr></thead><tbody>{body}</tbody></table></div>")
+    st.caption(view_attribution(key))
 
 
 def status(label, passed):
@@ -195,6 +203,7 @@ def chart(figure, theme, key, *, height=275, x_title=None, y_title=None,
                         tickfont_color=p["muted"], rangemode="tozero" if y_nonnegative else "normal")
     st.plotly_chart(figure, theme=None, width="stretch", key=key,
                     config={"displayModeBar": False, "responsive": True, "scrollZoom": False})
+    st.caption(view_attribution(key))
 
 
 def line(x, y, name, theme, *, secondary=False, hovertemplate=None):

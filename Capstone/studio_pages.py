@@ -10,6 +10,7 @@ from sleeve import allocation, frontier, sensitivity
 from src.analysis import reverse_dcf
 from src.visa_model import run, scenario_inputs
 from studio_analysis import pro_forma, project_balance
+from studio_sources import source_rows, view_attribution
 from studio_ui import FUNDS, PALETTES, chart, kpi, line, money, pct, share, status, table
 
 ROOT = Path(__file__).resolve().parent
@@ -171,6 +172,7 @@ def portfolio(result, inputs, aligned, theme):
     st.subheader("60/40 comparison")
     benchmark = result["benchmark"]
     st.write(f"60% VTI / 40% IEF · **{pct(benchmark['expected_return'])}** estimated return · **{pct(benchmark['volatility'])}** estimated volatility")
+    st.caption(view_attribution("allocation-donut"))
     st.caption("The fixed benchmark uses the same history window as the ETF search. Scenario fund caps apply to the search.")
     st.subheader("Efficient frontier")
     if aligned:
@@ -306,18 +308,10 @@ def committee(decisions):
 
 def methods(result, inputs):
     st.header("Data & Methods")
-    ledger = [
-        ("Visa filings and model inputs", "June 30, 2026 financial facts · October 19 valuation anchor",
-         "SEC filings and Project 1 source register"),
-        ("Visa comparison close", "October 16, 2026", "Frozen original close: $402.61 per share"),
-        ("ETF and aligned Visa history", "September 2021–September 2026 price observations",
-         "USD adjusted close from Yahoo Finance, matched by calendar month"),
-        ("Portfolio research snapshot", "October 30, 2026", "Project 2 search and historical estimates"),
-        ("Inflation monitor", "October 29, 2026 vintage", "Bundled CPI source, available to the model from October 30"),
-    ]
-    table([{"Source": name, "As of": date, "Use": definition} for name, date, definition in ledger],
-          {"Source": "Bundled input or observation.", "As of": "Date of the evidence or model snapshot.",
-           "Use": "How the studio uses this source."}, key="source-ledger")
+    st.subheader("Sources")
+    table(source_rows(), {"Item": "Bundled input or observation.", "Source": "Provider or repo artifact.",
+                          "Link": "Open the documented source.", "As-of date": "Date of the evidence or snapshot.",
+                          "Used in": "How the studio uses this source."}, key="source-ledger", link_column="Link")
     st.subheader("Assumptions and limits")
     st.write(f"This case uses {inputs['history_months']} monthly returns. The portfolio search is long-only, fully invested and uses five-percentage-point weight steps. The fixed 60/40 benchmark has its own weights.")
     st.write("DCF values are scenario estimates from dated inputs. The app does not establish future compounded growth, issuer look-through, or cash-flow sufficiency for withdrawals. Direct Visa exposure remains a research scenario.")
@@ -329,5 +323,5 @@ def methods(result, inputs):
     st.write("OpenAI Codex assisted with implementation, validation and documentation. Purdue GenAI Studio supports source review. Claude reviewed the wording of Aidan's committee decisions for consistency.")
     st.write("The analysis and committee decisions belong to Aidan Klebenow. Education, not investment advice.")
     st.subheader("Reproduce the studio")
-    st.code('"$HOME/.venvs/capstone/bin/python" -m streamlit run app.py', language="bash")
+    st.code("./run_app.sh", language="bash")
     st.markdown("[Launch instructions and sources](https://github.com/aidanklebenow/VISA-Research-NEW/tree/capstone-v2/Capstone) · [Data card](https://github.com/aidanklebenow/VISA-Research-NEW/blob/capstone-v2/Capstone/docs/data-card.md)")
