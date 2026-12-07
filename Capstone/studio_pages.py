@@ -13,6 +13,7 @@ from src.visa_model import run, scenario_inputs
 from studio_analysis import pro_forma, project_balance
 from studio_sources import source_rows, view_attribution
 from studio_tables import bridge_table, grid_flags, operating_table, portfolio_flags, projection_flags, valuation_signals
+from studio_validation import show_validation
 from studio_ui import FUNDS, PALETTES, chart, kpi, line, money, pct, share, status, table
 
 ROOT = Path(__file__).resolve().parent
@@ -299,6 +300,7 @@ def methods(result, inputs):
         st.markdown(card.removeprefix("# Data Card\n").replace("](../", f"]({base}"))
     st.write("OpenAI Codex assisted with implementation, validation and documentation. Purdue GenAI Studio supports source review. Claude reviewed the wording of Aidan's committee decisions for consistency.")
     st.write("The analysis and committee decisions belong to Aidan Klebenow. Education, not investment advice.")
+    show_validation()
     st.subheader("Reproduce the studio")
     st.code("./run_app.sh", language="bash")
     st.markdown("[Launch instructions and sources](https://github.com/aidanklebenow/VISA-Research-NEW/tree/capstone-v2/Capstone) · [Data card](https://github.com/aidanklebenow/VISA-Research-NEW/blob/capstone-v2/Capstone/docs/data-card.md)")

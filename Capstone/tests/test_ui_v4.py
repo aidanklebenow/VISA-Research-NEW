@@ -110,3 +110,31 @@ class StudioV4Tests(unittest.TestCase):
                 self.assertEqual(len(app.session_state["studio_chat"]), 2)
             next(button for button in app.button if button.label == "Clear chat").click().run(timeout=90)
             self.assertEqual(app.session_state["studio_chat"], [])
+
+    def test_methods_validation_handles_unfilled_and_completed_records(self):
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from studio_validation import locked_record_present, read_test_results
+
+        self.assertFalse(locked_record_present(""))
+        fixture = """Pre-run GitHub commit: published record
+
+## After Running With AI Off
+
+Execution evidence: linked run
+
+Actual results and decision effect: comparison complete
+
+Reconciliation: reviewed
+"""
+        self.assertTrue(locked_record_present(fixture))
+        self.assertFalse(locked_record_present(fixture.replace("linked run", "")))
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "test-results.json"
+            self.assertIsNone(read_test_results(path))
+            path.write_text("invalid")
+            self.assertIsNone(read_test_results(path))
+            evidence = {"passed": 3, "total": 3, "run_date": "2026-12-07"}
+            path.write_text(json.dumps(evidence))
+            self.assertEqual(read_test_results(path), evidence)
