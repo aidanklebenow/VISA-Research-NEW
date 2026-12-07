@@ -45,7 +45,7 @@ def clear_evidence_response():
 # REQ[CAP-01]: Streamlit is the README launch entry point.
 with st.sidebar:
     st.header("Model Inputs")
-    theme = st.radio("Appearance", ["Light", "Dark"], horizontal=True)
+    theme = st.radio("Appearance", ["Light", "Dark"], key="appearance", horizontal=True)
     st.button("Reset to Original Inputs", on_click=reset)
     price = st.number_input("Visa comparison price ($ per share)", min_value=.01,
                             value=defaults["price"], step=10., key="price")
@@ -70,6 +70,9 @@ with st.sidebar:
 
 if theme == "Dark":
     st.html("""<style>
+        .stApp {
+            color-scheme: dark;
+        }
         .stApp, [data-testid="stHeader"], [data-testid="stSidebar"] {
             background: #101925; color: #edf4f9;
         }
@@ -79,8 +82,17 @@ if theme == "Dark":
             background: #203044; color: #edf4f9;
         }
         .stApp [data-testid="stAlert"] {background: #263c52;}
+        .stApp :is([data-baseweb="input"], [data-baseweb="textarea"],
+                   [data-baseweb="select"] > div, [data-testid="stExpander"] details,
+                   [data-testid="stCodeBlock"] pre) {
+            background: #203044; color: #edf4f9; border-color: #526478;
+        }
+        .stApp [data-baseweb="popover"] [role="listbox"] {
+            background: #203044; color: #edf4f9;
+        }
     </style>""")
 st.title("Visa Portfolio Review")
+st.caption("Built by Aidan Klebenow · Purdue University · FIN 43900 Capstone")
 try:
     result = evaluate(price, maximum / 100, target / 100, overrides, minimum_discount=discount / 100)
     inputs = baseline | overrides
@@ -230,7 +242,12 @@ with st.expander("Saved AI Evidence Example"):
     st.write(example["challenge"])
 
 st.subheader("Ask The Analyst")
-provider = st.selectbox("AI provider", ["No AI", *PROVIDERS])
+purdue_available = bool(os.environ.get("GENAI_API_KEY") and os.environ.get("GENAI_MODEL"))
+provider_options = ["No AI", *PROVIDERS]
+provider = st.selectbox("AI provider", provider_options,
+                        index=provider_options.index("Purdue GenAI Studio") if purdue_available else 0)
+if purdue_available:
+    st.caption(f"Purdue GenAI Studio available · {os.environ['GENAI_MODEL']}")
 job = st.radio("Output", ["Question", "Committee report"], horizontal=True)
 question = st.text_input("Question about this case", max_chars=500) if job == "Question" else ""
 facts = {
@@ -249,7 +266,9 @@ allowed = ({"Answer": list(facts)} if job == "Question" else {
     "Weaknesses and risks": [key for key in facts if key.endswith(".risk") or key == "mandate.issuer"],
     "Mandate assessment": ["mandate.issuer"],
 })
-if provider == "No AI" or not os.environ.get(PROVIDERS[provider][1]):
+if provider == "No AI" and purdue_available:
+    st.caption("No AI selected.")
+elif provider == "No AI" or not os.environ.get(PROVIDERS[provider][1]):
     st.info("AI unavailable — add your own key in .env.")
 else:
     _, key_name, model_name, default_model = PROVIDERS[provider]
