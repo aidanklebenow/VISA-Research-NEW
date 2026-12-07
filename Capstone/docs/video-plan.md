@@ -2,9 +2,9 @@
 
 Open each video with AI use, personal ownership and the educational purpose. Show your face, use an unlisted or public link, enable transcripts and correct timestamps and terms.
 
-1. **Build with AI · 6:00.** Bottom Line → AI Evidence Review. Show the prompt, exact output, quote check, and unsupported inference about cash timing. Show the two relevant functions in evidence_review.py.
-2. **Technical overview · 10:00.** README → Visa Valuation → Portfolio Trust → Visa In The Portfolio → Ask The Analyst. Show decision.py evaluate, sleeve.py valuation_cap and allocation, and analyst.py select_facts. Demonstrate changing the comparison price and show the checks.
-3. **Committee presentation · 8:00.** Open on the live app. Show Bottom Line → combined portfolio → mandate checks. Present the investment action, system-use vote, conditions, risks, reversal trigger and committee ask.
+1. **Build with AI · 6:00.** Open **AI Analyst**. Show Evidence Review, the exact source quote, the guard, the saved example and the Gemma versus gpt-oss comparison. Explain why the excerpt did not establish cash timing or a market-share motive.
+2. **Technical overview · 10:00.** Show the README launch, **Overview** flow, **Valuation** pro forma and bridge, **Portfolio** checks and **Add a Stock**. Use the documented $165 trial and ETF veto. Show the historical assumptions in **Projections** and the output guard in **AI Analyst**. Open the relevant functions in `decision.py`, `sleeve.py`, `studio_analysis.py` and `evidence_review.py`.
+3. **Committee presentation · 8:00.** Open on the live **Overview**. Show **Portfolio** and **Add a Stock** for the reference case and a trial. Open **Committee Decision** for the approved wording, conditions, risks, reversal trigger and committee ask.
 
 Use Aidan’s exact opening decision sentences for Video 3:
 

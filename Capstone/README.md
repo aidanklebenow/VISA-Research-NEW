@@ -1,12 +1,12 @@
-# Visa Portfolio Review
+# Portfolio Trust — Valuation & Allocation Studio
 
 OpenAI Codex assisted with software, validation and documentation. Purdue GenAI Studio supports public-source evidence review when enabled.
 
 The analysis and committee decision belong to Aidan Klebenow. Education, not investment advice.
 
-**Built by Aidan Klebenow**
+**Built by Aidan Klebenow · Purdue University · FIN 43900 Capstone**
 
-Visa Portfolio Review helps an investment committee decide whether a direct Visa position warrants further portfolio work. It links Visa’s modeled value to Portfolio Trust’s five-fund allocation and risk checks. The same screen shows when a company looks inexpensive but the portfolio still fails its checks.
+The studio links a corporate valuation to an allocation ceiling and portfolio checks. **Single-Stock Sleeve: Visa (V)** is the supported worked example. The committee decisions address the reference case.
 
 ## Committee Decision
 
@@ -24,6 +24,8 @@ Install Git and Python 3.14. From any folder where you keep projects, enter:
 git clone --branch capstone-v2 https://github.com/aidanklebenow/VISA-Research-NEW.git
 cd VISA-Research-NEW/Capstone
 ```
+
+For a studio branch review, use `--branch capstone-ui` in the clone command.
 
 On Mac, keep the virtual environment outside iCloud Drive and other synced folders:
 
@@ -44,10 +46,27 @@ py -3.14 -m venv $capstoneVenv
 
 Open the Local URL that Streamlit prints, usually http://localhost:8501. Press Ctrl+C in the terminal to stop it. If the port is busy, append `--server.port 8511` to the launch command.
 
+## Studio pages
+
+| Page | What to find |
+| --- | --- |
+| Overview | Reference-case decision, four live metrics and the decision flow |
+| Valuation | Five-year operating pro forma, EV-to-equity bridge, DCF cases, sensitivity and reverse DCF |
+| Portfolio | ETF allocation and benchmark, live frontier, and Project 2 reference stresses |
+| Add a Stock | Proportionally funded Visa trial, allocation comparison, checks and correlations |
+| Projections | Five-year illustration using the selected portfolio size, historical return, volatility and withdrawals |
+| AI Analyst | Manual or live evidence review, saved example, model comparison and bounded analyst |
+| Committee Decision | Aidan’s seven verbatim decisions |
+| Data & Methods | Sources, as-of dates, limits and reproducibility |
+
+Dark is the default. Change the palette in **Display**. The shared sidebar lists changes above the tabs and **Reset to Original Inputs** restores the starting case, including display and AI form controls. The portfolio window can use 60, 48 or 36 aligned monthly returns. The projection uses constant illustrative returns, year-end withdrawals and a zero balance floor. Its upper and lower cases use the same return estimate plus or minus one historical annual standard deviation in every period.
+
+[Dark overview](evidence/ui/overview-dark.png) · [Light overview](evidence/ui/overview-light.png) · [All page captures](evidence/ui/)
+
 ## Try The Handoff
 
-1. In **Model Inputs**, enter **5** for trial maximum direct weight. This is a demonstration setting.
-2. Change the comparison price from **$402.61 to $220**. The **Valuation Review Ceiling** rises from **0.0% to 0.9%**. At **$165**, below the low valuation case, it rises to **5.0%**. The Visa valuation and ETF assumptions stay fixed.
+1. In **Stock Sleeve**, enter **5** for trial maximum direct weight. This is a demonstration setting.
+2. Change the comparison price from **$402.61 to $220**. The **Valuation Review Ceiling** rises from **0.0% to 0.9%**. At **$165**, below the low valuation case, it rises to **5.0%**. Open **Add a Stock** and set **Trial Visa weight** to **5.0%**. The conditional mix estimates 7.74% return and 7.10% volatility. The Visa valuation and ETF assumptions stay fixed.
 3. Change the ETF annual return target to **100%** to see the ETF screen veto the positive Visa case.
 4. Press **Reset to Original Inputs** to restore the original case.
 
@@ -65,14 +84,14 @@ Enter a dated public source and copy a short excerpt into **AI Evidence Review**
 
 - `app.py` displays the models. `decision.py` connects them. `evidence_review.py` requests and checks the AI review.
 - `src/`, `inputs/` and `data/processed/` hold the reused Project 1 model, assumption register and financial statement facts. The valuation anchor is October 19, 2026 and the Visa reference close is from October 16.
-- `portfolio.py`, `model.py` and `data/` carry the Project 2 research snapshot and its October 30, 2026 portfolio model date. The CSV contains historical data with source details in `data/price-sources.json`. The 7.50% return and 6.80% volatility are historical ETF-only estimates. `sleeve.py` estimates historical Visa-inclusive risk from 60 common months. Five-year compounded results and issuer overlap require additional evidence.
+- `portfolio.py`, `model.py` and `data/` carry the Project 2 research snapshot and its October 30, 2026 portfolio model date. The CSV contains historical data with source details in `data/price-sources.json`. The 7.50% return and 6.80% volatility are historical ETF-only estimates. `sleeve.py` estimates historical Visa-inclusive risk from 60 common months. The five-year balance page is illustrative. A forecast, withdrawal clearance and issuer overlap require additional evidence.
 - `evidence/base-case.json` shows the executed baseline. `docs/requirements-map.md` connects requirements to files and evidence.
 
 Run verification from this folder with `"$HOME/.venvs/capstone/bin/python" -m unittest discover -s tests -v` on Mac or `& "$capstoneVenv\Scripts\python.exe" -m unittest discover -s tests -v` on Windows.
 
 ## Combined Portfolio
 
-The original ETF allocation remains visible. Funding Visa proportionally from the ETFs lets you compare weights, dollars, historical return and volatility. The model uses 60 common monthly returns. Full corporate issuer clearance requires holdings data. Visa is the only stock with a linked valuation and bundled history. [Data card](docs/data-card.md)
+The original ETF allocation remains visible. Funding Visa proportionally from the ETFs lets you compare weights, dollars, historical return and volatility. The reference case uses 60 common monthly returns. Full corporate issuer clearance requires holdings data. Visa is the only stock with a linked valuation and bundled history. [Data card](docs/data-card.md)
 
 ## Optional AI
 

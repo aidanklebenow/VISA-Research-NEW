@@ -2,14 +2,29 @@
 
 | Marker | Requirement | Code and evidence |
 | --- | --- | --- |
-| REQ[CAP-01] | Start and operate the Python web app from the README | [README](../README.md), `app.py`, `requirements.txt`, December 6 clean-clone browser check in the [validation record](validation-and-ai-use.md) |
+| REQ[CAP-01] | Start and operate the Python web app from the README | [README](../README.md), `app.py`, `requirements.txt`, key-free studio captures under [UI evidence](../evidence/ui/) |
 | REQ[CAP-02] | Pass corporate value into a portfolio review rule | `decision.evaluate` calls `sleeve.valuation_cap`. The price-flow, screen and contradiction tests cover the same rule. |
 | REQ[CAP-03] | Refuse missing data and impossible inputs | `decision.evaluate`, missing-data and invalid-input tests |
 | REQ[CAP-04] | Use AI to interpret source evidence and guard the response | `evidence_review.request_studio_review` and `validate_response`, evidence guard test and validation record |
-| REQ[CAP-05] | Human-owned mandate, investment action and system-use vote | `app.py` and decision memo |
+| REQ[CAP-05] | Human-owned mandate, investment action and system-use vote | Committee Decision tab and [decision memo](decision-memo.md) |
 | Locked changed-input record | Write with AI off, freeze on GitHub before running, record actual results and reconcile | [Prediction template](../lab/prediction.md) and [validation record](validation-and-ai-use.md). Human record pending. |
 | Cross-component test | Show the ETF veto of a favorable Visa case | [Price-flow and contradiction tests](../tests/test_capstone.py) and [integrated tests](../tests/test_v2.py) |
 | Opening disclosures | Name AI and its purpose, establish ownership and educational use | [README](../README.md), [memo](decision-memo.md), [video plan](video-plan.md) and [launch-post scaffold](launch-post.md) |
+
+## Studio pages and verification
+
+| Page | Evidence |
+| --- | --- |
+| Overview | Live reference metrics and valuation-to-committee flow |
+| Valuation | [Five-year rows](../studio_analysis.py), DCF bridge, sensitivity and reverse DCF |
+| Portfolio | Allocations, fixed benchmark, frontier and Project 2 stress and sensitivity cases |
+| Add a Stock | Proportional funding, current numerical checks and aligned correlations |
+| Projections | [Five-year balance arithmetic](../studio_analysis.py) using annual historical estimates and year-end withdrawals |
+| AI Analyst | Evidence guard, saved example, current facts and [model comparison](validation-and-ai-use.md#model-comparison) |
+| Committee Decision | [Aidan’s exact seven decisions](decision-memo.md) |
+| Data & Methods | [Data card](data-card.md), as-of dates, sources and instructions |
+
+[Regression tests](../tests/test_studio.py) check the reference numbers, pro forma and bridge ties, projection arithmetic, key-free rendering and reset. The [browser evidence](../evidence/ui/) includes both themes across all eight pages.
 
 ## Rubric evidence
 
@@ -19,7 +34,7 @@
 | Data integrity and traceability | [Data card](data-card.md), [Visa source register](../inputs/source_register.csv), [ETF provenance](../data/price-sources.json), [validation](validation-and-ai-use.md). Dated holdings pending for issuer clearance. |
 | Financial soundness and judgment | [Sizing and risk](../sleeve.py), [baseline](../evidence/base-case.json), decision memo and Video 3. The memo records conditions, range, reversal triggers and final judgment. |
 | Technical execution and usability | [README](../README.md), [app](../app.py), [executed baseline](../evidence/base-case.json) and Video 2. Video 2 recording pending. |
-| Validation, sensitivity and reproducibility | [Validation](validation-and-ai-use.md), [AI challenge](where-i-caught-the-ai.md), tests, sensitivity grid, locked record and Videos 1 and 2. Locked record and live AI verification pending. |
+| Validation, sensitivity and reproducibility | [Validation](validation-and-ai-use.md), [AI challenge](where-i-caught-the-ai.md), tests, sensitivity grid, locked record and Videos 1 and 2. Locked record pending. The validation record includes the live Purdue comparison. |
 | Professional communication | [Memo](decision-memo.md), [launch-post outline](launch-post-draft.md), [video plan](video-plan.md) and [manifest](manifest.md). Final prose, recordings and transcripts pending. |
 
 ## Submission
