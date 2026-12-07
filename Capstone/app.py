@@ -45,7 +45,7 @@ def clear_evidence_response():
 # REQ[CAP-01]: Streamlit is the README launch entry point.
 with st.sidebar:
     st.header("Model Inputs")
-    theme = st.radio("Appearance", ["Light", "Dark"], key="appearance", horizontal=True)
+    theme = st.radio("Appearance", ["Light", "Dark"], index=1, key="appearance", horizontal=True)
     st.button("Reset to Original Inputs", on_click=reset)
     price = st.number_input("Visa comparison price ($ per share)", min_value=.01,
                             value=defaults["price"], step=10., key="price")
@@ -72,23 +72,47 @@ if theme == "Dark":
     st.html("""<style>
         .stApp {
             color-scheme: dark;
+            --capstone-ink: #181715;
+            --capstone-surface: #25221e;
+            --capstone-text: #f1eade;
+            --capstone-gold: #d6b36a;
+            --capstone-border: #605442;
         }
         .stApp, [data-testid="stHeader"], [data-testid="stSidebar"] {
-            background: #101925; color: #edf4f9;
+            background: var(--capstone-ink); color: var(--capstone-text);
+        }
+        .stApp [data-testid="stSidebar"] {
+            background: #1e1c19;
+            border-inline-end: 1px solid var(--capstone-border);
         }
         .stApp :is(h1,h2,h3,p,label,small,li,th,td),
-        .stApp [data-testid="stMetricValue"] {color: #edf4f9;}
-        .stApp :is(input,textarea,button,summary), .stApp code {
-            background: #203044; color: #edf4f9;
+        .stApp [data-testid="stMetricValue"] {color: var(--capstone-text);}
+        .stApp h1 {
+            color: var(--capstone-gold);
+            font-family: Georgia, "Times New Roman", serif;
+            font-weight: 500;
         }
-        .stApp [data-testid="stAlert"] {background: #263c52;}
+        .stApp [data-testid="stMetricValue"] {color: var(--capstone-gold);}
+        .stApp a {color: var(--capstone-gold);}
+        .stApp :is(input,textarea,button,summary), .stApp code {
+            background: var(--capstone-surface); color: var(--capstone-text);
+        }
+        .stApp [data-testid="stAlert"] {
+            background: #30291e;
+            border-inline-start: 2px solid var(--capstone-gold);
+        }
         .stApp :is([data-baseweb="input"], [data-baseweb="textarea"],
                    [data-baseweb="select"] > div, [data-testid="stExpander"] details,
                    [data-testid="stCodeBlock"] pre) {
-            background: #203044; color: #edf4f9; border-color: #526478;
+            background: var(--capstone-surface);
+            color: var(--capstone-text);
+            border-color: var(--capstone-border);
         }
-        .stApp [data-baseweb="popover"] [role="listbox"] {
-            background: #203044; color: #edf4f9;
+        .stApp [data-baseweb="popover"] :is([role="listbox"], [role="option"]) {
+            background: var(--capstone-surface); color: var(--capstone-text);
+        }
+        .stApp [data-baseweb="popover"] [role="option"]:hover {
+            background: #3c3224;
         }
     </style>""")
 st.title("Visa Portfolio Review")
