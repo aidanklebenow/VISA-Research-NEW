@@ -69,6 +69,11 @@ VIEWS = {
     "projection-ETF-only": ("Years and USD", ("prices", "projection")),
     "projection-With Visa": ("Years and USD", ("aligned", "projection")),
     "projection-chart": ("Years and USD", ("projection", "aligned")),
+    "benchmark": ("Annual return and volatility in %", ("prices", "p2")),
+    "sleeve-rule": ("% of portfolio", ("p1", "p2", "committee")),
+    "committee": ("Reference case", ("committee",)),
+    "glossary": ("Definitions", ("doc",)),
+    "ai-evidence": ("Case evidence", ("doc",)),
     "source-ledger": ("Source metadata and as-of dates", ("doc",)),
 }
 

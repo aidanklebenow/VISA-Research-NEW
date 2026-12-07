@@ -6,7 +6,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from analyst import BlockedAnswer, PROVIDERS, UNAVAILABLE, request_analysis, select_facts
+from analyst import UNAVAILABLE, select_facts
 from evidence_review import advancement, build_prompt, request_studio_review, validate_response
 from help_text import help_for
 from studio_ui import money, pct, share
@@ -119,91 +119,6 @@ def suggested_answer(question, facts):
     return None
 
 
-def ask_analyst(facts, *, scope, report=True):
-    with st.container(border=True, key=f"{scope}_analyst_card"):
-        st.subheader("Ask the Analyst", anchor=f"{scope}-analyst")
-        purdue_ready = bool(os.environ.get("GENAI_API_KEY") and os.environ.get("GENAI_MODEL"))
-        choices = ["No AI", *PROVIDERS]
-        provider = st.selectbox(
-            "AI provider", choices, index=choices.index("Purdue GenAI Studio") if purdue_ready else 0,
-            key=f"{scope}_provider", help=help_for("provider"),
-        )
-        if purdue_ready:
-            st.caption(f"Purdue GenAI Studio available · {os.environ['GENAI_MODEL']}")
-        elif provider != "OpenAI API" or not os.environ.get("OPENAI_API_KEY"):
-            st.info(KEY_HELP)
-
-        job = st.radio("Output", ["Question", "Committee report"], horizontal=True,
-                       key=f"{scope}_output", help=help_for("output")) if report else "Question"
-        question_key = f"{scope}_question"
-        question = ""
-        suggested = False
-        if job == "Question":
-            for index, title in enumerate(SUGGESTIONS):
-                if index % 2 == 0:
-                    columns = st.columns(2)
-                if columns[index % 2].button(title, key=f"{scope}_suggestion_{index}", width="stretch",
-                                             on_click=st.session_state.update, args=({question_key: title},)):
-                    suggested = True
-            question = st.text_input("Question about this case", key=question_key, max_chars=500,
-                                     help=help_for("question"))
-        cache_key = (provider, job, question, tuple(facts.items()))
-        result_key = f"{scope}_answer"
-        generate = st.button("Generate", key=f"{scope}_generate", disabled=job == "Question" and not question.strip())
-        if generate or suggested:
-            st.session_state.pop(result_key, None)
-            sections = None
-            label = "Pre-written fact summary (no AI)"
-            available = any(os.environ.get(config[1]) for config in PROVIDERS.values())
-            if not available:
-                sections = suggested_answer(question, facts) if job == "Question" else None
-                if sections is None:
-                    st.warning(UNAVAILABLE)
-            elif provider == "No AI":
-                st.info("Select Purdue GenAI Studio or OpenAI API to generate an answer.")
-            else:
-                _, key_name, model_name, default_model = PROVIDERS[provider]
-                key = os.environ.get(key_name)
-                if not key:
-                    st.warning(UNAVAILABLE if provider == "Purdue GenAI Studio"
-                               else "AI unavailable — add OPENAI_API_KEY to .env")
-                else:
-                    model = os.environ.get(model_name) or default_model
-                    if job == "Question":
-                        relevant, required = question_facts(question, facts)
-                        allowed = {"Answer": list(relevant)}
-                    else:
-                        relevant, required = facts, ()
-                        allowed = {
-                            "Strengths": ["etf.return", "benchmark.6040", "etf.weights"],
-                            "Weaknesses and risks": [item for item in ("etf.risk", "sleeve.risk", "risk.valuation")
-                                                    if item in facts],
-                            "Mandate assessment": ["mandate.issuer", "visa.ceiling", "etf.reserve"],
-                        }
-                    try:
-                        with st.spinner("Checking the current case facts…"):
-                            sections = request_analysis(provider, model, key, question, relevant, allowed,
-                                                        required=required)
-                    except BlockedAnswer as error:
-                        st.warning(str(error))
-                        with st.expander("Rejected AI reply"):
-                            for reply in error.replies:
-                                st.code(reply, language="text")
-                    except ValueError as error:
-                        st.warning(str(error))
-                    else:
-                        label = f"{provider} · {model} · {date.today().isoformat()} · AI-generated, not verified"
-            if sections:
-                st.session_state[result_key] = (cache_key, label, sections)
-        cached = st.session_state.get(result_key)
-        if cached and cached[0] == cache_key:
-            st.caption(cached[1])
-            for section, entries in cached[2].items():
-                if job == "Committee report":
-                    st.write(f"**{section}**")
-                st.write(" ".join(f"{claim} [{evidence_id}]" for evidence_id, claim in entries))
-
-
 def clear_evidence_verification():
     for key in ("verified", "review_model", "review_date"):
         st.session_state.pop(key, None)
@@ -220,7 +135,7 @@ def load_saved_example(source, excerpt):
 
 
 def evidence_review(result, current_portfolio_passes):
-    st.subheader("Evidence Review")
+    st.subheader("Evidence Review (guarded source check)", anchor="ai-evidence")
     example = json.loads((Path(__file__).parent / "evidence" / "ai-manual-review.json").read_text(encoding="utf-8"))
     _, source_line, excerpt_line = example["prompt"].splitlines()
     st.button("Load saved example", on_click=load_saved_example,

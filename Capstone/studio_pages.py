@@ -75,7 +75,7 @@ def valuation(result, theme):
     columns[1].caption(f"{share(result['high'])} high case")
     kpi("Downside case", share(downside), "Per-share value under the separate downside operating and discount-rate stress.", columns[2])
     kpi("WACC", f"{result['wacc']:.2%}", "Weighted average cost of capital. The rate discounts future operating cash flows.", columns[3])
-    st.subheader("DCF cases against comparison price")
+    st.subheader("DCF cases against comparison price", anchor="visa-cases")
     p = PALETTES[theme]
     series = [("Downside", downside), ("Low", result["low"]), ("Base", result["value"]), ("High", result["high"])]
     fig = go.Figure()
@@ -86,21 +86,21 @@ def valuation(result, theme):
     fig.add_vline(x=result["price"], line_dash="dot", line_color=p["gold"])
     chart(fig, theme, "visa-cases", x_title="USD per share · dotted line = comparison price", x_nonnegative=True)
 
-    st.subheader("Five-year operating pro forma")
+    st.subheader("Five-year operating pro forma", anchor="visa-pro-forma")
     st.caption("USD millions unless marked as a percentage or factor. Forecast periods are the five annual steps in the DCF.")
     rows = pro_forma(visa)
     formatted, flags = operating_table(rows)
     table(formatted, {}, key="visa-pro-forma", row_help=GLOSSARY, flags=flags)
     st.caption(f"Present value of years 1–5: {money(estimates['explicit_pv'])}m · Present value of terminal cash flows: {money(estimates['terminal_pv'])}m")
 
-    st.subheader("Enterprise-to-equity bridge")
+    st.subheader("Enterprise-to-equity bridge", anchor="visa-bridge")
     table(bridge_table(estimates), {}, key="visa-bridge", row_help=GLOSSARY, flags={})
 
-    st.subheader("Valuation signals")
+    st.subheader("Valuation signals", anchor="visa-signals")
     signals, notable = valuation_signals(result, rows, implied)
     table(signals, {}, key="visa-signals", row_help=GLOSSARY, flags=notable)
 
-    st.subheader("WACC × terminal growth")
+    st.subheader("WACC × terminal growth", anchor="visa-sensitivity")
     st.caption("The middle row and column meet at the current case. Invalid means the combination cannot support a DCF.")
     grid = sensitivity(inputs, history)
     table(grid, {}, key="visa-sensitivity", row_help={"*": GLOSSARY["WACC"]},
@@ -145,12 +145,12 @@ def portfolio(result, inputs, aligned, theme):
               key="portfolio-checks", flags=notable)
     else:
         st.warning("No ETF mix meets the return target with the selected fund caps and SGOV minimum.")
-    st.subheader("60/40 comparison")
+    st.subheader("60/40 comparison", anchor="benchmark")
     benchmark = result["benchmark"]
     st.write(f"60% VTI / 40% IEF · **{pct(benchmark['expected_return'])}** estimated return · **{pct(benchmark['volatility'])}** estimated volatility")
     st.caption(view_attribution("allocation-donut"))
     st.caption("The fixed benchmark uses the same history window as the ETF search. Scenario fund caps apply to the search.")
-    st.subheader("Efficient frontier")
+    st.subheader("Efficient frontier", anchor="frontier")
     if aligned:
         points = cached_frontier(aligned, result["cap"], inputs["reserve"]/100,
                                  inputs["volatility_limit"]/100, inputs["fund_limits"])
@@ -219,7 +219,7 @@ def sleeve_page(result, inputs, aligned, before, after, checks, theme):
         table(rows, {"Asset": "Asset whose monthly returns are compared.", **{
             name: f"Correlation with {name}. +1 moves together, −1 moves in opposite directions." for name in names}},
               key="correlation")
-    st.subheader("How valuation sets the ceiling")
+    st.subheader("How valuation sets the ceiling", anchor="sleeve-rule")
     st.write("The ETF screen must pass. The ceiling is zero when price reaches the high case or fails the required discount to base value. Below the low case, the trial maximum applies, capped at 7%. Within the eligible range, the ceiling scales by the discount to base value. Visa is funded proportionally from the ETFs.")
 
 
@@ -232,7 +232,7 @@ def mix_checks(mix, inputs):
 
 
 def projections(result, inputs, before, after, theme):
-    st.header("Projections")
+    st.header("Projections", anchor="projection-chart")
     st.caption("Illustration from historical estimates, not a forecast.")
     st.write(f"{money(inputs['size'])} starting value · {money(inputs['withdrawal'])} scheduled year-end withdrawal")
     candidate = result["candidate"]
@@ -275,7 +275,7 @@ def projections(result, inputs, before, after, theme):
 
 
 def committee(decisions):
-    st.header("Committee Decision")
+    st.header("Committee Decision", anchor="committee")
     st.write("Decisions 2 and 3 are the two required recommendations, so they are shown first.")
     st.caption("Aidan Klebenow’s decisions for the original reference case")
     for heading, decision in decisions:
@@ -289,7 +289,7 @@ def methods(result, inputs):
     table(source_rows(), {"Item": "Bundled input or observation.", "Source": "Provider or repo artifact.",
                           "Link": "Open the documented source.", "As-of date": "Date of the evidence or snapshot.",
                           "Used in": "How the studio uses this source."}, key="source-ledger", link_column="Link")
-    st.subheader("Assumptions and limits")
+    st.subheader("Assumptions and limits", anchor="glossary")
     st.write(f"This case uses {inputs['history_months']} monthly returns. The portfolio search is long-only, fully invested and uses five-percentage-point weight steps. The fixed 60/40 benchmark has its own weights.")
     st.write("DCF values are scenario estimates from dated inputs. The app does not establish future compounded growth, issuer look-through, or cash-flow sufficiency for withdrawals. Direct Visa exposure remains a research scenario.")
     st.write("Projection display: each after-withdrawal ending balance is the median. The shaded bounds multiply it by exp(±σ√t), where σ is the historical annual volatility used as a log-space proxy and t is the year. An exhausted balance stays at zero. The central path, portfolio estimates and decision rules are unaffected.")

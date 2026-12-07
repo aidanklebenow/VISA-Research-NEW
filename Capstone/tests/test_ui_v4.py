@@ -53,3 +53,60 @@ class StudioV4Tests(unittest.TestCase):
         self.assertIn("Base cell", flags["5.0%", "3.50%"])
         self.assertIn("exceeds", flags["5.0%", "4.00%"])
         self.assertNotIn(("6.0%", "2.00%"), flags)
+
+    def test_question_bank_glossary_scope_and_evidence_links(self):
+        from analyst import select_facts
+        from decision import evaluate
+        from studio_ai import analyst_facts
+        from studio_catalog import build_catalog
+        from studio_chat import COMMON_QUESTIONS, QUESTION_OPTIONS, context_for, evidence_cards, scoped_reply
+        from json import dumps
+
+        result = evaluate()
+        inputs = {"discount": 0., "maximum": 0., "target": 7.5, "volatility_limit": 10.,
+                  "reserve": 10., "size": 100000., "withdrawal": 4000.,
+                  "history_months": 60, "fund_limits": None}
+        catalog = build_catalog(result, inputs, None, None, [], analyst_facts(result, inputs, None))
+        self.assertGreaterEqual(len(QUESTION_OPTIONS), 20)
+        self.assertEqual(len(COMMON_QUESTIONS), 8)
+        for category, question in QUESTION_OPTIONS:
+            with self.subTest(category=category, question=question):
+                self.assertTrue(set(COMMON_QUESTIONS[category][question]).issubset(catalog.facts))
+        facts, required = context_for("What does WACC stand for?", catalog)
+        self.assertIn("glossary.wacc", required)
+        reply = select_facts(dumps({"Answer": list(facts)}), facts, {"Answer": list(facts)})
+        cards = evidence_cards(reply, catalog)
+        self.assertEqual(len(cards), len(reply["Answer"]))
+        self.assertIn("Weighted average cost of capital", cards[0][1].text)
+        self.assertIn("glossary.wacc", [identifier for identifier, _ in cards])
+        self.assertTrue(all(fact.tab and fact.view for _, fact in cards))
+        facts, _ = context_for("Give me stock tips for AAPL", catalog)
+        self.assertFalse(facts)
+        self.assertTrue(any("cannot provide stock tips" in text for _, text in scoped_reply(catalog)["Answer"]))
+        with self.assertRaises(ValueError):
+            select_facts('{"Answer":["$123.45"]}', {"a": "Case fact."}, {"Answer": ["a"]})
+
+    def test_chat_mocked_provider_scoping_and_history(self):
+        import os
+        from pathlib import Path
+        from unittest.mock import patch
+        from streamlit.testing.v1 import AppTest
+
+        path = Path(__file__).resolve().parents[1] / "app.py"
+        with patch.dict(os.environ, {"GENAI_API_KEY": "fixture", "GENAI_MODEL": "fixture-model"}):
+            app = AppTest.from_file(str(path)).run(timeout=90)
+            with patch("studio_chat.request_analysis") as provider:
+                def choose(*args, **kwargs):
+                    facts = args[4]
+                    return {"Answer": [(key, facts[key]) for key in facts]}
+                provider.side_effect = choose
+                app.chat_input(key="analyst_chat_input").set_value("What does WACC stand for?").run(timeout=90)
+                self.assertFalse(app.exception)
+                self.assertIn("glossary.wacc", provider.call_args.kwargs["required"])
+                self.assertTrue(any("Evidence · glossary.wacc" in row.value for row in app.caption))
+                app.chat_input(key="analyst_chat_input").set_value("Give me stock tips for AAPL").run(timeout=90)
+                self.assertEqual(provider.call_count, 1)
+                self.assertTrue(any("cannot provide stock tips" in row.value for row in app.markdown))
+                self.assertEqual(len(app.session_state["studio_chat"]), 2)
+            next(button for button in app.button if button.label == "Clear chat").click().run(timeout=90)
+            self.assertEqual(app.session_state["studio_chat"], [])

@@ -19,9 +19,10 @@ def reset():
     st.session_state["studio_revision"] = revision + 1
 
 
-def jump_to_analyst():
+def go_to_tab(tab, anchor=None):
     st.session_state["studio_revision"] = st.session_state.get("studio_revision", 0) + 1
-    st.session_state["jump_to_analyst"] = True
+    st.session_state["studio_tab_target"] = tab
+    st.session_state["studio_scroll_target"] = anchor
 
 
 def controls(visa):
@@ -46,7 +47,7 @@ def controls(visa):
         st.caption("These inputs drive every page. Reset restores the original case.")
         st.button("Reset to Original Inputs", on_click=reset,
                   help="Restore the published valuation, allocation, presentation and AI form defaults.")
-        st.button("Ask the Analyst", on_click=jump_to_analyst)
+        st.button("Ask the AI", on_click=go_to_tab, args=("Ask the AI",))
         with st.expander("Original case"):
             st.write(f"{money(original['portfolio_size'])} starting portfolio · {money(original['withdrawal'])}/year withdrawals")
             st.write("55% SGOV / 30% VTI / 15% VXUS · 60 monthly returns")

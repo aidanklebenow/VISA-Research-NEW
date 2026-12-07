@@ -1,4 +1,5 @@
 """Portfolio Trust — Valuation & Allocation Studio."""
+import json
 from pathlib import Path
 
 import streamlit as st
@@ -7,8 +8,10 @@ from decision import evaluate
 from help_text import help_for
 from sleeve import aligned_estimates, allocation
 from src.visa_model import run as run_visa
-from studio_ai import analyst_facts, ask_analyst, ceiling_reasons, evidence_review
-from studio_controls import ORIGINAL, controls
+from studio_ai import analyst_facts, ceiling_reasons, evidence_review
+from studio_catalog import build_catalog
+from studio_chat import show_chat
+from studio_controls import ORIGINAL, controls, go_to_tab
 from studio_pages import committee, methods, mix_checks, overview, portfolio, projections, sleeve_page, valuation
 from studio_ui import PAGES, TITLE, hero, pct, style
 
@@ -44,7 +47,7 @@ decisions = [entry.strip().split("\n\n", 1) for entry in section.split("### ")[1
 
 banner = st.empty()
 overview_tab, value_tab, portfolio_tab, sleeve_tab, projection_tab, ai_tab, committee_tab, methods_tab = st.tabs(
-    PAGES, default="Overview", key=f"studio_page_{st.session_state.get('studio_revision', 0)}"
+    PAGES, default=st.session_state.pop("studio_tab_target", "Overview"), key=f"studio_page_{st.session_state.get('studio_revision', 0)}"
 )
 before = after = None
 checks = {}
@@ -90,22 +93,9 @@ with sleeve_tab:
 if inputs["changes"]:
     banner.info("Modified case · " + " · ".join(inputs["changes"]))
 
-facts = analyst_facts(result, inputs, after)
 with overview_tab:
     overview(result, decisions)
-    ask_analyst(facts, scope="overview", report=False)
-    if st.session_state.pop("jump_to_analyst", False):
-        st.html("""<script>
-        function revealAnalyst(attempts) {
-            const card = document.getElementById("overview-analyst");
-            if (card && card.getClientRects().length) {
-                card.scrollIntoView({block: "start", behavior: "smooth"});
-            } else if (attempts) {
-                requestAnimationFrame(() => revealAnalyst(attempts - 1));
-            }
-        }
-        revealAnalyst(90);
-        </script>""", unsafe_allow_javascript=True)
+    st.button("Ask the AI →", on_click=go_to_tab, args=("Ask the AI",))
 with value_tab:
     try:
         valuation(result, inputs["theme"])
@@ -117,9 +107,24 @@ with projection_tab:
     projections(result, inputs, before, after, inputs["theme"])
 with ai_tab:
     st.header("Ask the AI")
-    ask_analyst(facts, scope="ai")
+    st.markdown("[Ask the Analyst](#ask-the-analyst) · [Evidence Review (guarded source check)](#ai-evidence)")
+    catalog = build_catalog(result, inputs, after, aligned, decisions, analyst_facts(result, inputs, after), before=before)
+    show_chat(catalog, inputs["theme"])
+    st.divider()
     evidence_review(result, bool(checks) and all(checks.values()))
 with committee_tab:
     committee(decisions)
 with methods_tab:
     methods(result, inputs)
+
+
+if anchor := st.session_state.pop("studio_scroll_target", None):
+    target = json.dumps(anchor)
+    st.html(f"""<script>
+    function revealEvidence(attempts) {{
+        const heading = document.getElementById({target});
+        if (heading && heading.getClientRects().length) heading.scrollIntoView({{block: "start"}});
+        else if (attempts) requestAnimationFrame(() => revealEvidence(attempts - 1));
+    }}
+    revealEvidence(90);
+    </script>""", unsafe_allow_javascript=True)

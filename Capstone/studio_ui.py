@@ -205,13 +205,13 @@ def table_markup(rows, help_by_column, *, key, link_column=None, row_help=None, 
             f"<table><thead>{headers}</thead><tbody>{body}</tbody></table></div>")
 
 
-def table(rows, help_by_column, *, key, link_column=None, row_help=None, flags=None, group_title=None):
+def table(rows, help_by_column, *, key, link_column=None, row_help=None, flags=None, group_title=None, source_key=None):
     if not rows:
         st.caption("No rows for this case.")
         return
     st.html(table_markup(rows, help_by_column, key=key, link_column=link_column, row_help=row_help,
                          flags=flags, group_title=group_title))
-    st.caption(view_attribution(key))
+    st.caption(view_attribution(source_key or key))
     if flags is not None:
         st.caption("Gold outline = notable value — hover for why.")
 
@@ -222,7 +222,7 @@ def status(label, passed):
 
 
 def chart(figure, theme, key, *, height=275, x_title=None, y_title=None,
-          x_nonnegative=False, y_nonnegative=False):
+          x_nonnegative=False, y_nonnegative=False, source_key=None):
     p = PALETTES[theme]
     figure.update_layout(
         template="none", height=height, margin=dict(l=8, r=12, b=16, t=16),
@@ -237,7 +237,7 @@ def chart(figure, theme, key, *, height=275, x_title=None, y_title=None,
                         tickfont_color=p["muted"], rangemode="tozero" if y_nonnegative else "normal")
     st.plotly_chart(figure, theme=None, width="stretch", key=key,
                     config={"displayModeBar": False, "responsive": True, "scrollZoom": False})
-    st.caption(view_attribution(key))
+    st.caption(view_attribution(source_key or key))
 
 
 def line(x, y, name, theme, *, secondary=False, hovertemplate=None):
