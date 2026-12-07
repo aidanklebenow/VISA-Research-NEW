@@ -13,12 +13,10 @@ from studio_ui import PAGES, TITLE, hero, pct, style
 
 st.set_page_config(page_title=TITLE, page_icon="◈", layout="wide")
 
-original_valuation = st.cache_data(show_spinner=False)(run_visa)
-evaluate_case = st.cache_data(show_spinner=False)(evaluate)
 estimate_aligned = st.cache_data(show_spinner=False)(aligned_estimates)
 
 try:
-    inputs = controls(original_valuation())
+    inputs = controls(run_visa())
 except (OSError, ValueError) as error:
     st.error(f"The original valuation could not be loaded. {error}")
     st.stop()
@@ -26,10 +24,10 @@ except (OSError, ValueError) as error:
 style(inputs["theme"])
 hero()
 try:
-    result = evaluate_case(inputs["price"], inputs["maximum"] / 100, inputs["target"] / 100,
-                           inputs["overrides"], inputs["discount"] / 100,
-                           reserve=inputs["reserve"] / 100, volatility_limit=inputs["volatility_limit"] / 100,
-                           history_months=inputs["history_months"], fund_limits=inputs["fund_limits"])
+    result = evaluate(inputs["price"], inputs["maximum"] / 100, inputs["target"] / 100,
+                      inputs["overrides"], inputs["discount"] / 100,
+                      reserve=inputs["reserve"] / 100, volatility_limit=inputs["volatility_limit"] / 100,
+                      history_months=inputs["history_months"], fund_limits=inputs["fund_limits"])
 except (ValueError, ArithmeticError) as error:
     st.error(f"This case could not be evaluated. {error}")
     st.stop()
