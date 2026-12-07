@@ -44,7 +44,7 @@ py -3.14 -m venv $capstoneVenv
 & "$capstoneVenv\Scripts\python.exe" -m streamlit run app.py
 ```
 
-On Mac, after installation, run `./run_app.sh` from `Capstone/`. It loads the ignored `.env` if present and launches the same app. Without credentials, the app still runs and the four suggested analyst questions use studio facts.
+On Mac, after installation, run `./run_app.sh` from `Capstone/`. It loads the ignored `.env` if present and launches the same app. Suggested questions run immediately through the selected provider when credentials are available. Without credentials, the app still runs and labels the suggested answers as pre-written fact summaries.
 
 Open the Local URL that Streamlit prints, usually http://localhost:8501. Press Ctrl+C in the terminal to stop it. If the port is busy, append `--server.port 8511` to the launch command.
 
@@ -61,16 +61,16 @@ Open the Local URL that Streamlit prints, usually http://localhost:8501. Press C
 | Committee Decision | Aidan’s seven verbatim decisions |
 | Data & Methods | Sources, as-of dates, limits and reproducibility |
 
-Dark is the default. Change the palette in **Display**. The shared sidebar lists changes above the tabs and **Reset to Original Inputs** restores the starting case, including display and AI form controls. The portfolio window can use 60, 48 or 36 aligned monthly returns. The projection uses constant illustrative returns, year-end withdrawals and a zero balance floor. Its lognormal display band uses the after-withdrawal balance as the median and widens with historical annual volatility times the square root of elapsed years.
+Dark is the default. Change the palette in **Display**. Clearing a number uses its original value and shows an inline note. The shared sidebar lists changes above the tabs and **Reset to Original Inputs** restores the starting case, including display and AI form controls. The portfolio window can use 60, 48 or 36 aligned monthly returns. The projection uses constant illustrative returns, year-end withdrawals and a zero balance floor. Its lognormal display band uses the after-withdrawal balance as the median and widens with historical annual volatility times the square root of elapsed years.
 
 [Dark overview](evidence/screenshots/ui-v3/overview-dark.png) · [Light overview](evidence/screenshots/ui-v3/overview-light.png) · [All page captures](evidence/screenshots/ui-v3/)
 
 ## Try The Handoff
 
-1. In **Stock Sleeve**, enter **5** for trial maximum direct weight. This is a demonstration setting.
-2. Change the comparison price from **$402.61 to $220**. The **Valuation Review Ceiling** rises from **0.0% to 0.9%**. At **$165**, below the low valuation case, it rises to **5.0%**. Open **Add a Stock** and set **Trial Visa weight** to **5.0%**. The conditional mix estimates 7.74% return and 7.10% volatility. The Visa valuation and ETF assumptions stay fixed.
-3. Change the ETF annual return target to **100%** to see the ETF screen veto the positive Visa case.
-4. Press **Reset to Original Inputs** to restore the original case.
+1. In **Add a Stock**, click **Preview at $165 comparison price**. The preview sets the trial maximum to **5%** and applies the model's allowed trial weight. Under the original ETF and valuation inputs, the Visa ceiling and trial weight both reach **5.0%**. The conditional mix estimates **7.74%** return and **7.10%** volatility.
+2. To check the scaled ceiling, keep the trial maximum at **5%** and set the comparison price to **$220**. The ceiling falls to **0.9%**.
+3. Set the ETF annual return target to **100%** to see the ETF screen veto the positive Visa case.
+4. **Back to original** restores the comparison price and trial maximum. **Reset to Original Inputs** restores the full case.
 
 The comparison price changes the valuation-to-portfolio gate and the reverse calculation. The financing assumption used in the source valuation stays fixed. The maximum weight sets an upper bound for further investigation. The combined comparison estimates historical risk for a trial Visa weight. Trade authorization and issuer look-through clearance remain committee decisions.
 

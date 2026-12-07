@@ -111,15 +111,17 @@ def hero():
 
 
 def pct(value):
-    return f"{value:.1%}"
+    return f"{value:.1%}" if value is not None else "—"
 
 
 def money(value):
+    if value is None:
+        return "—"
     return ("−" if value < 0 else "") + f"${abs(value):,.0f}"
 
 
 def share(value):
-    return f"${value:,.2f}"
+    return f"${value:,.2f}" if value is not None else "—"
 
 
 def kpi(label, value, help_text, column=st):

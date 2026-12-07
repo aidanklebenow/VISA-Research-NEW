@@ -6,19 +6,19 @@ from pathlib import Path
 
 import streamlit as st
 
-from analyst import PROVIDERS, request_analysis, select_facts
+from analyst import BlockedAnswer, PROVIDERS, UNAVAILABLE, request_analysis, select_facts
 from evidence_review import advancement, build_prompt, request_studio_review, validate_response
 from help_text import help_for
-from studio_ui import pct, share
+from studio_ui import money, pct, share
 
 
 SUGGESTIONS = {
     "Why is the Visa ceiling 0% today?": ("visa.price_cases", "visa.ceiling", "visa.rule"),
     "What price would make Visa worth reviewing?": ("visa.discount", "visa.review_trigger", "visa.rule"),
     "How does the portfolio compare to 60/40?": ("etf.return", "etf.risk", "benchmark.6040"),
-    "What are the biggest risks?": ("visa.price_cases", "etf.risk", "mandate.issuer"),
+    "What are the biggest risks?": ("risk.valuation", "etf.return", "mandate.issuer"),
 }
-KEY_HELP = "AI unavailable. To enable live Purdue answers, add GENAI_API_KEY to .env, set GENAI_MODEL, and reload the app."
+KEY_HELP = UNAVAILABLE + ". Set GENAI_MODEL and reload for live Purdue answers."
 
 
 def ceiling_reasons(result, inputs):
@@ -53,15 +53,26 @@ def analyst_facts(result, inputs, after):
         "visa.ceiling": f"The calculated Visa ceiling is {pct(result['cap'])}, and the selected trial maximum is {pct(inputs['maximum'] / 100)}.",
         "visa.rule": "The ETF screen and price hurdles must pass, then the modeled discount scales the trial maximum unless the price is below the low case, where the full trial maximum applies up to 7.0%.",
         "visa.review_trigger": "Aidan's committee decision calls for renewed research at $267.00 or below, subject to refreshed analysis and portfolio evidence.",
+        "committee.action": "The committee recommendation is to retain the ETF allocation, keep Visa on the watchlist, and approve the app for research and screening only.",
+        "committee.reversal": "Changing the decision requires updated valuation evidence, verified holdings and portfolio checks, and a separate mandate amendment before any direct Visa purchase.",
+        "risk.valuation": "Visa's valuation is uncertain because its cash flows and discount rate are modeled, so the price-to-value gap does not establish that the price will fall.",
         "mandate.issuer": "Direct Visa ownership requires a mandate change, and checking the 7.0% issuer exposure limit requires dated ETF holdings.",
         "benchmark.6040": f"The fixed 60/40 VTI–IEF benchmark estimates {pct(result['benchmark']['expected_return'])} return and {pct(result['benchmark']['volatility'])} volatility.",
     }
     candidate = result["candidate"]
     if not candidate:
+        facts["etf.weights"] = "There is no candidate ETF allocation under the current inputs."
+        facts["etf.reserve"] = f"The SGOV minimum is {pct(inputs.get('reserve', 10.) / 100)}, and the current search has no candidate reserve to compare."
         facts["etf.return"] = "The current ETF search has no candidate that meets the return hurdle and allocation constraints."
         facts["etf.risk"] = "The volatility test is unavailable without a candidate ETF allocation."
         return facts
 
+    weights = ", ".join(f"{ticker} {pct(weight)}" for ticker, weight in zip(result["tickers"], candidate["weights"]))
+    facts["etf.weights"] = f"The current model allocation is {weights}."
+    reserve, minimum = candidate["reserve_weight"], inputs.get("reserve", 10.) / 100
+    reserve_amount = f" ({money(reserve * inputs['size'])})" if "size" in inputs else ""
+    verdict = "passes" if candidate["rules"]["SGOV reserve meets minimum"] else "fails"
+    facts["etf.reserve"] = f"The SGOV reserve is {pct(reserve)}{reserve_amount} vs the {pct(minimum)} minimum — {verdict} {_margin(reserve - minimum)}."
     # The report uses the same rule verdicts as the portfolio screen.
     for key, value_key, setting_key, setting_label, rule, higher_is_better in (
         ("return", "expected_return", "target", "target", "Return estimate proxy meets target", True),
@@ -81,13 +92,30 @@ def analyst_facts(result, inputs, after):
     return facts
 
 
+def question_facts(question, facts):
+    """Limit common questions to relevant facts and require their direct answer."""
+    query = question.strip().rstrip("?").casefold()
+    topics = (
+        (("sgov", "reserve", "treasury bill"), ("etf.reserve", "etf.weights"), ("etf.return",)),
+        (("60/40", "benchmark"), ("benchmark.6040", "etf.return", "etf.risk"), ("etf.weights",)),
+        (("biggest risks", "main risks", "key risks"), ("risk.valuation", "etf.return", "mandate.issuer"), ("etf.risk",)),
+        (("what would change", "reversal", "reverse the decision"), ("visa.review_trigger", "committee.reversal"), ("visa.rule", "mandate.issuer")),
+        (("buy", "purchase", "initiate"), ("committee.action", "visa.ceiling", "visa.rule"), ("mandate.issuer", "visa.price_cases")),
+        (("what price", "worth reviewing"), ("visa.review_trigger", "visa.discount"), ("visa.rule", "mandate.issuer")),
+        (("why is the ceiling", "why is the visa ceiling"), ("visa.price_cases", "visa.ceiling"), ("visa.rule", "visa.discount")),
+        (("weights", "allocation"), ("etf.weights", "etf.reserve"), ("etf.return", "etf.risk")),
+    )
+    for keywords, required, supporting in topics:
+        if any(keyword in query for keyword in keywords):
+            return {key: facts[key] for key in (*required, *supporting)}, required
+    return facts, ()
+
+
 def suggested_answer(question, facts):
-    question = question.strip().rstrip("?").casefold()
-    if question == "why is the ceiling 0%":
-        question = "why is the visa ceiling 0% today"
-    ids = next((ids for title, ids in SUGGESTIONS.items() if title.rstrip("?").casefold() == question), None)
-    if ids:
-        return select_facts(json.dumps({"Answer": ids}), facts, {"Answer": list(facts)}, answer_minimum=2)
+    relevant, required = question_facts(question, facts)
+    if required:
+        ids = tuple(relevant)[:4]
+        return select_facts(json.dumps({"Answer": ids}), facts, {"Answer": list(relevant)}, answer_minimum=2)
     return None
 
 
@@ -109,44 +137,62 @@ def ask_analyst(facts, *, scope, report=True):
                        key=f"{scope}_output", help=help_for("output")) if report else "Question"
         question_key = f"{scope}_question"
         question = ""
+        suggested = False
         if job == "Question":
             for index, title in enumerate(SUGGESTIONS):
                 if index % 2 == 0:
                     columns = st.columns(2)
-                columns[index % 2].button(title, key=f"{scope}_suggestion_{index}", width="stretch",
-                                          on_click=st.session_state.update, args=({question_key: title},))
+                if columns[index % 2].button(title, key=f"{scope}_suggestion_{index}", width="stretch",
+                                             on_click=st.session_state.update, args=({question_key: title},)):
+                    suggested = True
             question = st.text_input("Question about this case", key=question_key, max_chars=500,
                                      help=help_for("question"))
         cache_key = (provider, job, question, tuple(facts.items()))
         result_key = f"{scope}_answer"
-        if st.button("Generate", key=f"{scope}_generate", disabled=job == "Question" and not question.strip()):
+        generate = st.button("Generate", key=f"{scope}_generate", disabled=job == "Question" and not question.strip())
+        if generate or suggested:
             st.session_state.pop(result_key, None)
-            sections = suggested_answer(question, facts) if job == "Question" else None
-            label = f"Studio facts · {date.today().isoformat()}"
-            if sections is None:
-                if provider == "No AI":
-                    st.info("Choose a configured provider for a custom answer, or try a suggested question.")
+            sections = None
+            label = "Pre-written fact summary (no AI)"
+            available = any(os.environ.get(config[1]) for config in PROVIDERS.values())
+            if not available:
+                sections = suggested_answer(question, facts) if job == "Question" else None
+                if sections is None:
+                    st.warning(UNAVAILABLE)
+            elif provider == "No AI":
+                st.info("Select Purdue GenAI Studio or OpenAI API to generate an answer.")
+            else:
+                _, key_name, model_name, default_model = PROVIDERS[provider]
+                key = os.environ.get(key_name)
+                if not key:
+                    st.warning(UNAVAILABLE if provider == "Purdue GenAI Studio"
+                               else "AI unavailable — add OPENAI_API_KEY to .env")
                 else:
-                    _, key_name, model_name, default_model = PROVIDERS[provider]
-                    key = os.environ.get(key_name)
-                    if not key:
-                        st.warning(KEY_HELP if provider == "Purdue GenAI Studio"
-                                   else "AI unavailable. Add OPENAI_API_KEY to .env or select another provider.")
+                    model = os.environ.get(model_name) or default_model
+                    if job == "Question":
+                        relevant, required = question_facts(question, facts)
+                        allowed = {"Answer": list(relevant)}
                     else:
-                        model = os.environ.get(model_name) or default_model
-                        allowed = ({"Answer": list(facts)} if job == "Question" else {
-                            "Strengths": ["etf.return", "benchmark.6040"],
-                            "Weaknesses and risks": [item for item in ("etf.risk", "sleeve.risk", "visa.price_cases")
+                        relevant, required = facts, ()
+                        allowed = {
+                            "Strengths": ["etf.return", "benchmark.6040", "etf.weights"],
+                            "Weaknesses and risks": [item for item in ("etf.risk", "sleeve.risk", "risk.valuation")
                                                     if item in facts],
-                            "Mandate assessment": ["mandate.issuer", "visa.rule", "visa.ceiling"],
-                        })
-                        try:
-                            with st.spinner("Checking the current case facts…"):
-                                sections = request_analysis(provider, model, key, question, facts, allowed)
-                        except ValueError as error:
-                            st.warning(str(error))
-                        else:
-                            label = f"{provider} · {model} · {date.today().isoformat()} · AI-generated, not verified"
+                            "Mandate assessment": ["mandate.issuer", "visa.ceiling", "etf.reserve"],
+                        }
+                    try:
+                        with st.spinner("Checking the current case facts…"):
+                            sections = request_analysis(provider, model, key, question, relevant, allowed,
+                                                        required=required)
+                    except BlockedAnswer as error:
+                        st.warning(str(error))
+                        with st.expander("Rejected AI reply"):
+                            for reply in error.replies:
+                                st.code(reply, language="text")
+                    except ValueError as error:
+                        st.warning(str(error))
+                    else:
+                        label = f"{provider} · {model} · {date.today().isoformat()} · AI-generated, not verified"
             if sections:
                 st.session_state[result_key] = (cache_key, label, sections)
         cached = st.session_state.get(result_key)

@@ -30,26 +30,72 @@ def select_facts(raw, facts, allowed, *, answer_minimum=1):
     return {section: [(item, facts[item]) for item in ids] for section, ids in selected.items()}
 
 
-def request_analysis(provider, model, key, question, facts, allowed):
+UNAVAILABLE = "AI unavailable — add GENAI_API_KEY to .env"
+RATE_LIMIT = "Rate limit reached (20/min) — wait a minute"
+BLOCKED = "The AI's answer was blocked because it used facts not in this case. Try rephrasing."
+SELECTION_PROMPT = (
+    "Answer the question actually asked. Select the most relevant facts, putting the direct answer first. "
+    "A buy or sell question asks about the committee's existing decision and its conditions. "
+    "Return JSON with exactly the requested section names and arrays of fact IDs, with no prose. "
+    "Answer needs 2–4 IDs. Report sections need 1–3 IDs each. Use each ID at most once. "
+    "Include every required fact ID in Answer."
+)
+
+
+class BlockedAnswer(ValueError):
+    def __init__(self, replies):
+        super().__init__(BLOCKED)
+        self.replies = replies
+
+
+def request_analysis(provider, model, key, question, facts, allowed, *, required=()):
+    if not key:
+        raise ValueError(UNAVAILABLE)
     endpoint = PROVIDERS[provider][0]
-    request = Request(endpoint, headers={"Authorization": f"Bearer {key}",
-                                         "Content-Type": "application/json"},
-                      data=json.dumps({
-                          "model": model,
-                          ("max_completion_tokens" if provider == "OpenAI API" else "max_tokens"): 500,
-                          "messages": [
-                              {"role": "system", "content": "Return JSON with exactly the requested section names. Answer must select 2–4 allowed fact IDs that best explain the question. For reports, select 1–3 allowed IDs per section. Include applicable limits in risk coverage by choosing the provided risk facts. Use each ID at most once across the entire response. Add no prose."},
-                              {"role": "user", "content": json.dumps({"question": question[:500],
-                                                                       "facts": facts, "sections": allowed})},
-                          ],
-                      }).encode())
-    try:
-        with urlopen(request, timeout=35) as response:
-            raw = json.loads(response.read(100000))["choices"][0]["message"]["content"]
-    except HTTPError as error:
-        rate_limit = " (" + ("20 requests per minute" if provider == "Purdue GenAI Studio" else "provider limit") + ")"
-        raise ValueError(f"AI rate limit reached{rate_limit}. Wait a minute and try again." if error.code == 429
-                         else "AI unavailable — check provider access and model configuration.") from None
-    except (URLError, TimeoutError, ValueError, KeyError, IndexError, TypeError):
-        raise ValueError("AI unavailable — the provider did not return a usable response.") from None
-    return select_facts(raw, facts, allowed, answer_minimum=2)
+    rejected = []
+    for retry in (False, True):
+        prompt = SELECTION_PROMPT
+        if retry:
+            prompt += (
+                " The previous response failed validation. Copy only exact IDs from the allowed list "
+                "for each section. Do not invent IDs, duplicate them, or add Markdown. "
+                "For Answer, start with the required IDs and add only relevant allowed IDs."
+            )
+        request = Request(endpoint, headers={"Authorization": f"Bearer {key}",
+                                             "Content-Type": "application/json"},
+                          data=json.dumps({
+                              "model": model,
+                              ("max_completion_tokens" if provider == "OpenAI API" else "max_tokens"): 900,
+                              "messages": [
+                                  {"role": "system", "content": prompt},
+                                  {"role": "user", "content": json.dumps({"question": question[:500], "facts": facts,
+                                                                           "sections": allowed, "required": required})},
+                              ],
+                          }).encode())
+        try:
+            with urlopen(request, timeout=35) as response:
+                payload = response.read(100000)
+        except HTTPError as error:
+            status = error.code
+            error.close()
+            if status == 429:
+                raise ValueError(RATE_LIMIT if provider == "Purdue GenAI Studio"
+                                 else "Provider rate limit reached — wait a minute") from None
+            raise ValueError(f"The AI provider returned HTTP {status}. Check provider access and model configuration.") from None
+        except (OSError, URLError, TimeoutError):
+            raise ValueError(UNAVAILABLE) from None
+
+        try:
+            raw = json.loads(payload)["choices"][0]["message"]["content"]
+        except (ValueError, KeyError, IndexError, TypeError):
+            raw = payload.decode("utf-8", errors="replace")
+        try:
+            selected = select_facts(raw, facts, allowed, answer_minimum=2)
+            if required and not set(required).issubset(identifier for identifier, _ in selected["Answer"]):
+                raise ValueError("The answer did not cite the facts required by this question.")
+        except ValueError:
+            # Display rejected candidate text only after removing the credential.
+            rejected.append(str(raw).replace(key, "[redacted]")[:12000])
+        else:
+            return selected
+    raise BlockedAnswer(rejected)

@@ -48,20 +48,30 @@ overview_tab, value_tab, portfolio_tab, sleeve_tab, projection_tab, ai_tab, comm
 )
 before = after = None
 checks = {}
+
+
+def set_preview(active):
+    st.session_state.update(price=165. if active else ORIGINAL["price"],
+                            maximum=5. if active else ORIGINAL["maximum"],
+                            select_preview_weight=active)
+    st.session_state.pop("sleeve", None)
+
+
 with sleeve_tab:
     st.header("Add a Stock")
     st.caption("Single-Stock Sleeve: Visa (V)")
     candidate = result["candidate"]
     if result["cap"] == 0:
         st.info("Visa ceiling is 0.0%. " + " ".join(ceiling_reasons(result, inputs)))
-        if inputs["maximum"] == 0:
-            st.caption("To try a position, set a positive trial maximum in Stock Sleeve. The price preview leaves that setting as entered.")
     if result["cap"] == 0 or result["price"] != ORIGINAL["price"]:
         preview, restore = st.columns(2)
-        preview.button("Preview at $165 comparison price", on_click=st.session_state.update, args=({"price": 165.},))
-        restore.button("Back to original", on_click=st.session_state.update, args=({"price": ORIGINAL["price"]},))
+        preview.button("Preview at $165 comparison price", on_click=set_preview, args=(True,))
+        restore.button("Back to original", on_click=set_preview, args=(False,))
+    select_preview_weight = st.session_state.pop("select_preview_weight", False)
     if candidate and aligned:
         maximum = round(result["cap"] * 100, 6)
+        if select_preview_weight:
+            st.session_state["sleeve"] = maximum
         selected = st.slider(
             "Trial Visa weight (%)", 0., maximum or 7., step=min(.1, maximum) if maximum else .1,
             key="sleeve", disabled=not maximum,

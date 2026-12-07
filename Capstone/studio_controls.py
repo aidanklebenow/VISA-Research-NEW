@@ -27,14 +27,16 @@ def jump_to_analyst():
 def controls(visa):
     original = ORIGINAL
     changes = []
-    st.session_state.setdefault("price", original["price"])
-
     def number(label, key, *, help_key=None, low=0., high=None, step=1., default=None,
                format_string=None, formatter=str):
         initial = float(original[key] if default is None else default)
+        st.session_state.setdefault(key, initial)
         current = st.number_input(label, min_value=low, max_value=high,
-                                  value=None if key == "price" else initial, step=step,
+                                  value=None, step=step,
                                   format=format_string, key=key, help=help_for(help_key or key, f"{initial:.2f}%"))
+        if current is None:
+            st.caption(f"Blank — using original value {formatter(initial)}")
+            return initial
         if current != initial:
             changes.append(f"{label}: {formatter(current)}")
         return current
@@ -56,7 +58,7 @@ def controls(visa):
             withdrawal = number("Annual withdrawal ($)", "withdrawal",
                                 step=100., format_string="%.0f", formatter=money)
         def as_pct(value):
-            return pct(value / 100)
+            return pct(value / 100 if value is not None else None)
 
         with st.expander("Visa Valuation"):
             price = number("Visa comparison price ($ per share)", "price",
