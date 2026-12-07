@@ -79,6 +79,18 @@ Each year's deterministic after-withdrawal ending balance is the median of the d
 
 This is a display-only change. It preserves the central projection and does not change valuation, optimization, covariance, or position sizing.
 
+## Studio v4 verification
+
+- Controls use one even outline and theme-matched clear and chip controls.
+- Tables, charts and KPIs display their units and links to documented sources. Methods lists the source, date and use.
+- The pro forma, equity bridge and sensitivity grid use shared row definitions. The highlights are conditional readings of the computed results. At the reference price, Visa is above the high case. The bridge groups non-operating adjustments so the reserved input is not shown as its own line.
+- **Ask the AI** contains the common-question menu, chat history and guarded source review. Responses cite existing facts, and evidence cards preserve the data used for their inline views. Mocked-provider tests cover glossary routing, out-of-case handling, evidence links and rejection of invented values.
+- The Methods validation panel reads [the generated key-free test result](../evidence/test-results.json). It links the cross-component test and the saved quotation guard demo, and reads the locked-record status from `lab/prediction.md`.
+
+The December 7 key-free run passed all 34 tests. Chrome verified all eight tabs in both themes at 1280 and 1440 pixels and followed a chat evidence card to the valuation chart. [32 browser captures](../evidence/screenshots/ui-v4/)
+
+These changes concern presentation, evidence access and the analyst workflow. The valuation, optimizer, covariance, sizing and projection calculations are unchanged. All seven committee decisions remain verbatim. The reserved inputs and locked prediction record were left untouched.
+
 ## Locked Changed-Input Record
 
 - Pending human record — Timestamp and starting code commit

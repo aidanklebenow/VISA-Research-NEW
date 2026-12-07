@@ -44,7 +44,7 @@ py -3.14 -m venv $capstoneVenv
 & "$capstoneVenv\Scripts\python.exe" -m streamlit run app.py
 ```
 
-On Mac, after installation, run `./run_app.sh` from `Capstone/`. It loads the ignored `.env` if present and launches the same app. Suggested questions run immediately through the selected provider when credentials are available. Without credentials, the app still runs and labels the suggested answers as pre-written fact summaries.
+On Mac, after installation, run `./run_app.sh` from `Capstone/`. It loads the ignored `.env` if present and launches the same app. Open **Ask the AI** for the common-question menu or free-text chat. Questions use the selected provider when credentials are available. The key-free app labels local answers as pre-written fact summaries. Cited evidence cards link to the corresponding views.
 
 Open the Local URL that Streamlit prints, usually http://localhost:8501. Press Ctrl+C in the terminal to stop it. If the port is busy, append `--server.port 8511` to the launch command.
 
@@ -57,13 +57,13 @@ Open the Local URL that Streamlit prints, usually http://localhost:8501. Press C
 | Portfolio | ETF allocation and benchmark, live frontier, and Project 2 stresses applied to the selected case |
 | Add a Stock | Proportionally funded Visa trial, allocation comparison, checks and correlations |
 | Projections | Five-year illustration using the selected portfolio size, historical return, volatility and withdrawals |
-| Ask the AI | Manual or live evidence review, saved example, model comparison and bounded analyst |
+| Ask the AI | Grouped questions, session chat, cited evidence with inline previews, and the guarded source check |
 | Committee Decision | Aidan’s seven verbatim decisions |
-| Data & Methods | Sources, as-of dates, limits and reproducibility |
+| Data & Methods | Sources, as-of dates, limits, current test evidence and the locked-record status |
 
 Dark is the default. Change the palette in **Display**. Clearing a number uses its original value and shows an inline note. The shared sidebar lists changes above the tabs and **Reset to Original Inputs** restores the starting case, including display and AI form controls. The portfolio window can use 60, 48 or 36 aligned monthly returns. The projection uses constant illustrative returns, year-end withdrawals and a zero balance floor. Its lognormal display band uses the after-withdrawal balance as the median and widens with historical annual volatility times the square root of elapsed years.
 
-[Dark overview](evidence/screenshots/ui-v3/overview-dark.png) · [Light overview](evidence/screenshots/ui-v3/overview-light.png) · [All page captures](evidence/screenshots/ui-v3/)
+[Dark overview](evidence/screenshots/ui-v4/overview-dark-1440.png) · [Light overview](evidence/screenshots/ui-v4/overview-light-1440.png) · [All page captures](evidence/screenshots/ui-v4/)
 
 ## Try The Handoff
 
@@ -89,7 +89,9 @@ Enter a dated public source and copy a short excerpt into **AI Evidence Review**
 - `portfolio.py`, `model.py` and `data/` carry the Project 2 research snapshot and its October 30, 2026 portfolio model date. The CSV contains historical data with source details in `data/price-sources.json`. The 7.50% return and 6.80% volatility are historical ETF-only estimates. `sleeve.py` estimates historical Visa-inclusive risk from 60 common months. The five-year balance page is illustrative. A forecast, withdrawal clearance and issuer overlap require additional evidence.
 - `evidence/base-case.json` shows the executed baseline. `docs/requirements-map.md` connects requirements to files and evidence.
 
-Run verification from this folder with `"$HOME/.venvs/capstone/bin/python" -m unittest discover -s tests -v` on Mac or `& "$capstoneVenv\Scripts\python.exe" -m unittest discover -s tests -v` on Windows.
+Run verification from this folder with `"$HOME/.venvs/capstone/bin/python" verify.py` on Mac or `& "$capstoneVenv\Scripts\python.exe" verify.py` on Windows. It runs the key-free suite and refreshes [the test record shown in Methods](evidence/test-results.json).
+
+The v4 pass standardizes control borders in both themes, adds verified source links and units, and marks notable output cells without changing the model. The valuation tables keep definitions on their rows. The dedicated analyst workspace uses fact IDs, evidence cards and a retry guard. The Methods validation section links the actual suite, saved AI guard example and locked-record location. Valuation, optimization, covariance, sizing and projection calculations are unchanged.
 
 ## Combined Portfolio
 

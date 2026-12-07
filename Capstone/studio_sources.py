@@ -78,9 +78,9 @@ VIEWS = {
 }
 
 
-def view_attribution(key):
+def view_attribution(key, *, limit=None):
     units, ids = VIEWS.get(key, ("", ()))
-    links = " · ".join(f"[{SOURCES[item][1]}]({SOURCES[item][2]})" for item in ids)
+    links = " · ".join(f"[{SOURCES[item][1]}]({SOURCES[item][2]})" for item in ids[:limit])
     return (f"{units} · " if units else "") + "Source: " + (links or "model assumption (see Methods)")
 
 

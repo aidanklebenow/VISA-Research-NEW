@@ -88,6 +88,44 @@ def style(theme):
     .stApp [data-testid="stNumberInput"] [data-baseweb="input"] button[aria-label*="clear" i] {
         color:var(--studio-muted);background:transparent;border:0
     }
+    /* Streamlit's current fields use React Aria. Style the frame once and leave its controls clear. */
+    .stApp :is([data-testid="stNumberInputContainer"],
+        [data-testid="stTextInputRootElement"],[data-testid="stTextAreaRootElement"],
+        [data-testid="stTextInput"] .react-aria-TextField > div:has(> input),
+        [data-testid="stSelectbox"] .react-aria-ComboBox > div:has(> input),
+        [data-testid="stMultiSelect"] .react-aria-ComboBox > [role="group"],
+        [data-testid="stChatInput"] > div:has(textarea)) {
+        background:var(--studio-surface);color:var(--studio-text);
+        border:1px solid var(--studio-line);border-radius:8px;min-height:40px;box-shadow:none
+    }
+    .stApp :is([data-testid="stNumberInputContainer"],[data-testid="stTextInputRootElement"],
+        [data-testid="stTextAreaRootElement"],[data-testid="stTextInput"] .react-aria-TextField > div:has(> input),
+        [data-testid="stSelectbox"] .react-aria-ComboBox > div:has(> input),
+        [data-testid="stMultiSelect"] .react-aria-ComboBox > [role="group"],
+        [data-testid="stChatInput"] > div:has(textarea)):focus-within {
+        border-color:var(--studio-gold)
+    }
+    .stApp :is([data-testid="stNumberInputContainer"],[data-testid="stTextInput"],
+        [data-testid="stTextArea"],[data-testid="stSelectbox"],[data-testid="stMultiSelect"],
+        [data-testid="stChatInput"]) :is(input,textarea) {
+        background:transparent;color:var(--studio-text);border:0;box-shadow:none
+    }
+    .stApp :is(input,textarea)::placeholder {color:var(--studio-muted)}
+    .stApp :is([data-testid="stNumberInputContainer"],[data-testid="stTextInputRootElement"],
+        [data-testid="stSelectbox"] .react-aria-ComboBox,
+        [data-testid="stMultiSelect"] .react-aria-ComboBox,
+        [data-testid="stChatInput"] > div) button {
+        background:transparent;color:var(--studio-muted);border:0;box-shadow:none
+    }
+    .stApp :is([data-testid="stNumberInputContainer"],[data-testid="stTextInputRootElement"],
+        [data-testid="stSelectbox"] .react-aria-ComboBox,
+        [data-testid="stMultiSelect"] .react-aria-ComboBox,
+        [data-testid="stChatInput"] > div) button:hover {color:var(--studio-gold);background:transparent}
+    .stApp [data-testid="stMultiSelectTagsContainer"] > [role="group"] > span {
+        background:var(--studio-soft);color:var(--studio-text)
+    }
+    .react-aria-Popover :is([role="listbox"],[role="option"]) {background:var(--studio-surface);color:var(--studio-text)}
+    .react-aria-Popover [role="option"]:is(:hover,[data-focused]) {background:var(--studio-soft);color:var(--studio-gold)}
     .stApp [data-baseweb="popover"] :is([role="listbox"],[role="option"]) {
         background:var(--studio-surface);color:var(--studio-text)
     }
@@ -162,7 +200,7 @@ def share(value):
 
 def kpi(label, value, help_text, column=st):
     column.metric(label, value, help=help_text)
-    column.caption(view_attribution(label))
+    column.caption(view_attribution(label, limit=1))
 
 
 def table_markup(rows, help_by_column, *, key, link_column=None, row_help=None, flags=None, group_title=None):
