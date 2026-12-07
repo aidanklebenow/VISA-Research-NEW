@@ -54,6 +54,8 @@ VIEWS = {
     "visa-cases": ("USD per share", ("quarter", "p1", "close")),
     "visa-pro-forma": ("USD millions, %, and discount factor", ("annual", "quarter", "p1")),
     "visa-bridge": ("USD millions, millions of shares, and USD per share", ("quarter", "p1")),
+    "visa-signals": ("Percentages of value and annual growth", ("p1", "quarter", "close")),
+    "portfolio-checks": ("% of portfolio and % per year", ("prices", "p2")),
     "visa-sensitivity": ("USD per share, with WACC and g in %", ("quarter", "p1", "fred_market")),
     "etf-allocation": ("% of portfolio and USD", ("prices", "p2")),
     "allocation-donut": ("% of portfolio", ("prices", "p2")),

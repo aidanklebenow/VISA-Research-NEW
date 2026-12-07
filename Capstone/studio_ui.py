@@ -127,6 +127,10 @@ def style(theme):
     .studio-table td:not(:first-child) {font-variant-numeric:tabular-nums}
     .studio-table abbr {text-decoration:none;color:var(--studio-gold);cursor:help;margin-left:.2rem}
     .studio-table abbr:focus-visible {outline:1px solid var(--studio-gold)}
+    .studio-table td.studio-notable {box-shadow:inset 0 0 0 1px var(--studio-gold)}
+    .studio-table .studio-flag {color:var(--studio-gold);margin-left:.3rem;white-space:nowrap}
+    .studio-table .studio-row-help {margin:0 .35rem 0 0}
+    .studio-table .studio-group {text-align:center}
     .stApp footer {display:none}
     @media(max-width:640px) {
         .stApp [data-testid="stMainBlockContainer"] {padding:3.15rem 1rem 2rem}
@@ -161,25 +165,55 @@ def kpi(label, value, help_text, column=st):
     column.caption(view_attribution(label))
 
 
-def table(rows, help_by_column, *, key, link_column=None):
-    if not rows:
-        st.caption("No rows for this case.")
-        return
-    columns = rows[0]
-    headers = "".join(
-        f"<th scope='col'>{escape(name)} <abbr title='{escape(help_by_column[name])}' "
-        f"aria-label='{escape(help_by_column[name])}' tabindex='0'>ⓘ</abbr></th>"
-        for name in columns
-    )
+def table_markup(rows, help_by_column, *, key, link_column=None, row_help=None, flags=None, group_title=None):
+    columns = tuple(rows[0])
+    escaped_group = escape(group_title) if group_title else None
+
+    def tooltip(description, symbol="ⓘ", css_class=""):
+        note = escape(description)
+        return f'<abbr class="{css_class}" title="{note}" aria-label="{note}" tabindex="0">{symbol}</abbr>'
+
+    def header(name):
+        note = "" if row_help is not None else " " + tooltip(help_by_column[name])
+        return f'<th scope="col">{escape(name)}{note}</th>'
+
+    headers = "".join(header(name) for name in columns)
+    if escaped_group:
+        headers = (f'<tr><th></th><th class="studio-group" colspan="{len(columns)-1}" '
+                   f'scope="colgroup">{escaped_group}</th></tr><tr>{headers}</tr>')
+    else:
+        headers = f"<tr>{headers}</tr>"
+
     def cell(row, name):
-        value = escape(str(row[name]))
-        return f'<td><a href="{value}" target="_blank" rel="noopener">Open source</a></td>' if name == link_column else f"<td>{value}</td>"
+        raw = row[name]
+        value = escape(str(raw))
+        if name == link_column:
+            value = f'<a href="{value}" target="_blank" rel="noopener">Open source</a>'
+        if name == columns[0] and row_help is not None:
+            description = row_help.get(raw, row_help.get("*", ""))
+            icon = tooltip(description, css_class="studio-row-help") if description else ""
+            return f'<th scope="row">{icon}{value}</th>'
+        flag = (flags or {}).get((row[columns[0]], name))
+        if flag:
+            value += tooltip(flag, symbol="◇", css_class="studio-flag")
+            return f'<td class="studio-notable" title="{escape(flag)}">{value}</td>'
+        return f"<td>{value}</td>"
 
     body = "".join("<tr>" + "".join(cell(row, name) for name in columns) + "</tr>" for row in rows)
     label = escape(key.replace("-", " "))
-    st.html(f"<div class='studio-table' tabindex='0' role='region' aria-label='{label}'>"
-            f"<table><thead><tr>{headers}</tr></thead><tbody>{body}</tbody></table></div>")
+    return (f"<div class='studio-table' tabindex='0' role='region' aria-label='{label}'>"
+            f"<table><thead>{headers}</thead><tbody>{body}</tbody></table></div>")
+
+
+def table(rows, help_by_column, *, key, link_column=None, row_help=None, flags=None, group_title=None):
+    if not rows:
+        st.caption("No rows for this case.")
+        return
+    st.html(table_markup(rows, help_by_column, key=key, link_column=link_column, row_help=row_help,
+                         flags=flags, group_title=group_title))
     st.caption(view_attribution(key))
+    if flags is not None:
+        st.caption("Gold outline = notable value — hover for why.")
 
 
 def status(label, passed):

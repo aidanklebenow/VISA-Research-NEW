@@ -33,3 +33,36 @@ HELP = {
 def help_for(key, default=None):
     what, raise_it, lower_it, source = HELP[key]
     return f"What it is: {what}. Raise it: {raise_it}. Lower it: {lower_it}. Default: {source.format(default=default)}."
+
+# The valuation tables and analyst use the same glossary.
+GLOSSARY = {
+    "Revenue": "Net revenue equals payments and service revenues less incentives. It is the starting point for operating profit and the cash flows valued in the DCF.",
+    "Growth": "Year-over-year change in modeled net revenue. It changes the revenue base for future cash flows.",
+    "Operating income": "Revenue less operating expenses, before interest and tax. It is the starting point for unlevered after-tax operating profit.",
+    "Margin": "Operating income divided by net revenue. Higher margin at the same revenue raises NOPAT and can lift the DCF.",
+    "Taxes": "Modeled unlevered cash tax on operating income. It reduces NOPAT.",
+    "NOPAT": "Operating income less modeled unlevered tax. It is the after-tax operating profit used to calculate FCFF.",
+    "D&A": "Depreciation and amortization recognized in operating income. The DCF adds it back because it is noncash in the period.",
+    "Capex": "Capital expenditures. Cash reinvestment is deducted when calculating FCFF.",
+    "Change in NWC": "Change in net working capital from the prior period. It is subtracted from FCFF, so a negative value releases cash.",
+    "FCFF": "Free cash flow to the firm equals NOPAT plus D&A minus Capex minus the change in NWC. It is discounted at WACC to calculate enterprise value.",
+    "Discount factor": "One divided by (1 + WACC) to the power of the period. It converts that year's FCFF into today's dollars.",
+    "PV": "FCFF multiplied by the discount factor. Explicit-period PV plus terminal PV equals enterprise value.",
+    "Enterprise value": "Present value of the explicit operating cash flows and terminal value. It is the starting point for the equity bridge.",
+    "Net non-operating adjustments": "The combined effect of excess cash and eligible securities less debt and other claims. It converts enterprise value to equity value.",
+    "Equity value": "Enterprise value plus net non-operating adjustments. This is the amount attributable to equity holders.",
+    "Diluted economic shares": "The economic share count used as the denominator in the per-share calculation.",
+    "Value per share": "Equity value divided by diluted economic shares. It is the price comparison point in the sleeve screen.",
+    "WACC": "Weighted average cost of capital. It discounts the firm's cash flows to present value. A higher WACC generally reduces the value of positive cash flows.",
+    "Terminal growth (g)": "The cash flow growth assumption after Year 5. It must be below WACC for the perpetuity formula to be valid.",
+    "Terminal PV share": "Present value of terminal cash flows divided by enterprise value. It measures how much of the valuation depends on the years after the explicit forecast.",
+    "Price premium to base": "Comparison price divided by base DCF value, less one. It shows how far price sits above or below base value.",
+    "Reverse DCF growth": "Annual net revenue growth implied by the comparison price when the other modeled assumptions stay fixed.",
+    "Average modeled growth": "Arithmetic mean of the five annual pro forma revenue growth rates. It provides context for the growth implied by price.",
+    "Volatility": "Annualized standard deviation of modeled portfolio returns from the selected historical window. It measures the size of typical swings in the input history.",
+    "Correlation": "A unitless measure of how monthly returns move together. It is used with volatility to estimate covariance and portfolio risk.",
+    "60/40": "The fixed benchmark holds 60% VTI and 40% IEF and uses the same historical window as the ETF search.",
+    "ETF": "An exchange-traded fund holds a basket of investments. Portfolio weights describe allocations to the funds.",
+    "Lognormal range": "The projected ending balance multiplied by exp(± historical annual volatility × square root of the elapsed years). It is an illustration under a distribution assumption.",
+    "Issuer look-through": "Adds direct exposure to the same issuer’s exposure inside funds. The studio requires dated ETF holdings to verify this constraint.",
+}

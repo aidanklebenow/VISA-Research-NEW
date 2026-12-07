@@ -5,12 +5,14 @@ from pathlib import Path
 import plotly.graph_objects as go
 import streamlit as st
 
+from help_text import GLOSSARY
 from model import Settings, sensitivity_grid, stress_suite
 from sleeve import allocation, frontier, sensitivity
 from src.analysis import reverse_dcf
 from src.visa_model import run, scenario_inputs
 from studio_analysis import pro_forma, project_balance
 from studio_sources import source_rows, view_attribution
+from studio_tables import bridge_table, grid_flags, operating_table, portfolio_flags, projection_flags, valuation_signals
 from studio_ui import FUNDS, PALETTES, chart, kpi, line, money, pct, share, status, table
 
 ROOT = Path(__file__).resolve().parent
@@ -86,53 +88,23 @@ def valuation(result, theme):
 
     st.subheader("Five-year operating pro forma")
     st.caption("USD millions unless marked as a percentage or factor. Forecast periods are the five annual steps in the DCF.")
-    help_text = {
-        "Period": "End date of each twelve-month modeled period.", "Revenue": "Net revenue after client incentives.",
-        "Growth": "Net revenue change versus the preceding annual run rate.", "Operating income": "Earnings before interest and taxes.",
-        "Margin": "Operating income divided by net revenue.", "Taxes": "Unlevered cash tax on operating income used by the DCF.",
-        "NOPAT": "Net operating profit after the modeled unlevered tax.", "D&A": "Depreciation and amortization added back to cash flow.",
-        "Capex": "Capital spending deducted from cash flow.", "Change in NWC": "Change in net working capital deducted from cash flow.",
-        "FCFF": "Free cash flow available to all capital providers.", "Discount factor": "Multiplier converting period cash flow to present value.",
-        "PV": "Present value of that period’s free cash flow.",
-    }
     rows = pro_forma(visa)
-    # Periods run across the table so all twelve metrics can be read without a wide spreadsheet.
-    rotated = [{"Metric": name, **{
-        row["Period"]: pct(row[name]) if name in ("Growth", "Margin") else
-        f"{row[name]:.4f}" if name == "Discount factor" else money(row[name])
-        for row in rows}}
-        for name in help_text if name != "Period"]
-    table(rotated, {"Metric": "Operating or DCF line and its definition.",
-                    **{row["Period"]: help_text["Period"] for row in rows}}, key="visa-pro-forma")
-    with st.expander("Operating and cash-flow definitions"):
-        for label, description in help_text.items():
-            st.write(f"**{label}** · {description}")
+    formatted, flags = operating_table(rows)
+    table(formatted, {}, key="visa-pro-forma", row_help=GLOSSARY, flags=flags)
     st.caption(f"Present value of years 1–5: {money(estimates['explicit_pv'])}m · Present value of terminal cash flows: {money(estimates['terminal_pv'])}m")
 
     st.subheader("Enterprise-to-equity bridge")
-    bridge = (
-        ("Enterprise value", estimates["enterprise_value"], "Value of operations including the terminal period."),
-        ("Less debt", -estimates["debt"], "Principal deducted from enterprise value."),
-        ("Plus excess cash", estimates["excess_cash"], "Cash available above the modeled operating floor."),
-        ("Plus eligible liquid securities", estimates["liquid_securities"], "Eligible investments outside operating value."),
-        ("Less other claims", -estimates["other_claims"], "Other modeled claims deducted before equity."),
-        ("Equity value", estimates["equity_value"], "Residual value available to shareholders."),
-        ("Diluted economic shares", estimates["economic_shares"], "Share count in millions."),
-        ("Value per share", estimates["per_share"], "Equity value divided by diluted economic shares."),
-    )
-    table([{"Bridge item": label, "Value": share(value) if label == "Value per share" else
-            f"{value:,.0f}m shares" if label == "Diluted economic shares" else f"{money(value)}m",
-            "Meaning": meaning} for label, value, meaning in bridge],
-          {"Bridge item": "Step from operating value to the shareholder residual.",
-           "Value": "USD millions except where shown per share or as a share count.",
-           "Meaning": "How this line enters the DCF bridge."}, key="visa-bridge")
+    table(bridge_table(estimates), {}, key="visa-bridge", row_help=GLOSSARY, flags={})
+
+    st.subheader("Valuation signals")
+    signals, notable = valuation_signals(result, rows, implied)
+    table(signals, {}, key="visa-signals", row_help=GLOSSARY, flags=notable)
 
     st.subheader("WACC × terminal growth")
     st.caption("The middle row and column meet at the current case. Invalid means the combination cannot support a DCF.")
     grid = sensitivity(inputs, history)
-    table(grid, {name: "Discount rates in grid rows." if name == "WACC"
-                 else "Value per share at this terminal growth rate and the row’s WACC."
-                 for name in grid[0]}, key="visa-sensitivity")
+    table(grid, {}, key="visa-sensitivity", row_help={"*": GLOSSARY["WACC"]},
+          flags=grid_flags(grid, result["price"]), group_title="Terminal growth (g)")
     st.subheader("Reverse DCF")
     if implied["status"] == "solved":
         kpi("Implied annual net revenue growth", f"{implied['implied_net_revenue_cagr']:.2%}",
@@ -167,6 +139,10 @@ def portfolio(result, inputs, aligned, theme):
                   {"Fund": "Ticker for the exchange-traded fund.", "Weight": WEIGHT_HELP,
                    "Allocation": DOLLAR_HELP, "What it holds": "Summary of the assets the fund owns."}, key="etf-allocation")
         status("ETF model checks", result["portfolio_passes"])
+        checks_table, notable = portfolio_flags(candidate, inputs)
+        table(checks_table, {"Check": "Portfolio assumption tested.", "Estimate": "Current modeled percentage.",
+                             "Threshold": "Minimum for reserve and return, maximum for volatility."},
+              key="portfolio-checks", flags=notable)
     else:
         st.warning("No ETF mix meets the return target with the selected fund caps and SGOV minimum.")
     st.subheader("60/40 comparison")
@@ -290,7 +266,8 @@ def projections(result, inputs, before, after, theme):
                "Withdrawals": "Cash paid at year end, limited to the remaining balance.",
                "Ending balance": "Balance after the illustrated return and withdrawal.",
                "Low": "Illustrated balance at the lower lognormal bound for this year.",
-               "High": "Illustrated balance at the upper lognormal bound for this year."}, key=f"projection-{name}")
+               "High": "Illustrated balance at the upper lognormal bound for this year."}, key=f"projection-{name}",
+              flags=projection_flags(rows, inputs["size"], inputs["withdrawal"]))
     fig.update_yaxes(range=[0, upper * 1.04], tickprefix="$", tickformat=",.0f")
     chart(fig, theme, "projection-chart", x_title="Year", y_title="Ending balance (USD)", y_nonnegative=True, height=300)
     st.caption("Likely range (about 2 in 3 outcomes) — not a forecast.")
