@@ -1,0 +1,155 @@
+"""Shared presentation primitives for the studio."""
+from html import escape
+
+import plotly.graph_objects as go
+import streamlit as st
+
+TITLE = "Portfolio Trust — Valuation & Allocation Studio"
+SUBTITLE = "Built by Aidan Klebenow · Purdue University · FIN 43900 Capstone"
+PAGES = ("Overview", "Valuation", "Portfolio", "Add a Stock", "Projections",
+         "AI Analyst", "Committee Decision", "Data & Methods")
+FUNDS = {
+    "SGOV": "Short-term U.S. Treasury bills",
+    "IEF": "Intermediate U.S. Treasuries",
+    "LQD": "Investment-grade corporate bonds",
+    "VTI": "Broad U.S. stocks",
+    "VXUS": "Broad international stocks",
+    "V": "Visa common stock",
+}
+PALETTES = {
+    "Dark": dict(bg="#171715", surface="#22211e", text="#f4eee2",
+                 muted="#bdb4a4", gold="#d1ad64", line="#454037", soft="#30291d",
+                 good="#a5c5a8", bad="#eba7a0"),
+    "Light": dict(bg="#fbf8ef", surface="#fffdf6", text="#27241f",
+                  muted="#61594d", gold="#89601e", line="#dfd5c2", soft="#f3ead7",
+                  good="#306642", bad="#9b362e"),
+}
+
+
+def style(theme):
+    p = PALETTES[theme]
+    variables = ";".join(f"--studio-{name}:{value}" for name, value in p.items())
+    st.html(f"<style>:root {{{variables}; color-scheme:{theme.lower()}}}</style>")
+    st.html("""<style>
+    .stApp,[data-testid="stHeader"] {background:var(--studio-bg);color:var(--studio-text)}
+    .stApp [data-testid="stSidebar"] {background:var(--studio-surface);border-right:1px solid var(--studio-line)}
+    .stApp :is(h1,h2,h3,p,li,label,small,summary,th,td,input,textarea) {color:var(--studio-text)}
+    .stApp :is(h1,h2,h3) {font-family:Georgia,"Times New Roman",serif;font-weight:500;letter-spacing:-.025em}
+    .stApp h1 {font-size:clamp(2.05rem,4vw,3.45rem);line-height:1.08;padding:0}
+    .stApp h2 {font-size:clamp(1.55rem,2.5vw,2.15rem);padding:0}
+    .stApp h3 {font-size:1.35rem;padding:0}
+    .stApp, .stApp [data-testid="stSidebar"] {font-family:Inter,"Segoe UI",system-ui,sans-serif}
+    .stApp [data-testid="stCaptionContainer"] p {color:var(--studio-muted);font-size:.84rem}
+    .stApp a {color:var(--studio-gold)}
+    .stApp :is([data-testid="stMainBlockContainer"],[data-testid="stSidebarContent"]) {min-width:0}
+    .stApp [data-testid="stMainBlockContainer"] {max-width:1440px;padding-top:3.3rem;padding-bottom:3rem}
+    .stApp :is([data-testid="stMetric"],[data-testid="stExpander"] details) {
+        background:var(--studio-surface);border:1px solid var(--studio-line);border-radius:12px
+    }
+    .stApp [data-testid="stMetric"] {padding:1rem 1.1rem;min-height:110px}
+    .stApp [data-testid="stMetricValue"] {color:var(--studio-gold);font-size:clamp(1.35rem,2vw,2rem);font-variant-numeric:tabular-nums}
+    .stApp [data-testid="stMetricLabel"] p {font-size:.83rem;font-weight:600}
+    .stApp :is(button,summary,input,textarea,[data-baseweb="input"],[data-baseweb="textarea"],
+        [data-baseweb="select"] > div,[data-testid="stCodeBlock"] pre) {
+        background:var(--studio-surface);color:var(--studio-text);border-color:var(--studio-line)
+    }
+    .stApp [data-baseweb="popover"] :is([role="listbox"],[role="option"]) {
+        background:var(--studio-surface);color:var(--studio-text)
+    }
+    .stApp button:hover, .stApp [data-baseweb="popover"] [role="option"]:hover {background:var(--studio-soft);color:var(--studio-gold)}
+    .stApp [data-testid="stAlert"] {background:var(--studio-soft);border-left:2px solid var(--studio-gold)}
+    .stApp [role="tablist"] {gap:.3rem;overflow-x:auto;border-bottom:1px solid var(--studio-line)}
+    .stApp [role="tab"] {background:transparent;padding:.55rem .7rem;white-space:nowrap}
+    .stApp [role="tab"][aria-selected="true"] p {color:var(--studio-gold);font-weight:700}
+    .stApp [data-testid="stTabContent"] {padding-top:1rem}
+    .studio-hero {border-bottom:1px solid var(--studio-line);padding:.35rem 0 .85rem;margin-bottom:.15rem}
+    .studio-hero p {margin:.65rem 0 0;color:var(--studio-muted);font-size:.88rem}
+    .studio-hero h1 {max-width:950px}
+    .studio-flow {display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.65rem;margin:.5rem 0}
+    .studio-flow div {padding:.85rem;border:1px solid var(--studio-line);border-radius:10px;background:var(--studio-surface)}
+    .studio-flow strong {color:var(--studio-gold);display:block;font-size:.88rem}
+    .studio-flow span {font-size:.8rem;color:var(--studio-muted)}
+    .studio-status {margin:.2rem 0;font-size:.86rem;color:var(--studio-muted)}
+    .studio-status .pass {color:var(--studio-good)} .studio-status .fail {color:var(--studio-bad)}
+    .studio-table {border:1px solid var(--studio-line);border-radius:10px;overflow-x:auto}
+    .studio-table table {width:100%;border-collapse:collapse;background:var(--studio-surface);font-size:.86rem}
+    .studio-table th,.studio-table td {text-align:left;padding:.55rem .7rem;border-bottom:1px solid var(--studio-line)}
+    .studio-table th {background:var(--studio-soft);font-weight:650}
+    .studio-table tr:last-child td {border-bottom:0}
+    .studio-table td:not(:first-child) {font-variant-numeric:tabular-nums}
+    .studio-table abbr {text-decoration:none;color:var(--studio-gold);cursor:help;margin-left:.2rem}
+    .studio-table abbr:focus-visible {outline:1px solid var(--studio-gold)}
+    .stApp footer {display:none}
+    @media(max-width:640px) {
+        .stApp [data-testid="stMainBlockContainer"] {padding:3.15rem 1rem 2rem}
+        .stApp [data-testid="stMetric"] {min-height:90px;padding:.75rem}
+    }
+    </style>""")
+
+
+def hero():
+    st.html(f'<header class="studio-hero"><h1>{escape(TITLE)}</h1><p>{escape(SUBTITLE)}</p></header>')
+
+
+def pct(value):
+    return f"{value:.1%}"
+
+
+def money(value):
+    return f"${value:,.0f}"
+
+
+def share(value):
+    return f"${value:,.2f}"
+
+
+def kpi(label, value, help_text, column=st):
+    column.metric(label, value, help=help_text)
+
+
+def table(rows, help_by_column, *, key):
+    if not rows:
+        st.caption("No rows for this case.")
+        return
+    columns = rows[0]
+    headers = "".join(
+        f"<th scope='col'>{escape(name)} <abbr title='{escape(help_by_column[name])}' "
+        f"aria-label='{escape(help_by_column[name])}' tabindex='0'>ⓘ</abbr></th>"
+        for name in columns
+    )
+    body = "".join("<tr>" + "".join(f"<td>{escape(str(row[name]))}</td>" for name in columns) + "</tr>"
+                   for row in rows)
+    label = escape(key.replace("-", " "))
+    st.html(f"<div class='studio-table' tabindex='0' role='region' aria-label='{label}'>"
+            f"<table><thead><tr>{headers}</tr></thead><tbody>{body}</tbody></table></div>")
+
+
+def status(label, passed):
+    state = "Pass" if passed else "Fail"
+    st.html(f'<div class="studio-status"><strong class="{state.lower()}">{state}</strong> · {escape(label)}</div>')
+
+
+def chart(figure, theme, key, *, height=275, x_title=None, y_title=None,
+          x_nonnegative=False, y_nonnegative=False):
+    p = PALETTES[theme]
+    figure.update_layout(
+        template="none", height=height, margin=dict(l=8, r=12, b=16, t=16),
+        paper_bgcolor=p["surface"], plot_bgcolor=p["surface"],
+        font=dict(family="Inter, Segoe UI, sans-serif", size=12, color=p["text"]),
+        hoverlabel=dict(bgcolor=p["surface"], bordercolor=p["line"], font_color=p["text"]),
+        legend=dict(orientation="h", x=0, y=1.05), autosize=True,
+    )
+    figure.update_xaxes(title_text=x_title, showgrid=False, zeroline=False, automargin=True,
+                        tickfont_color=p["muted"], rangemode="tozero" if x_nonnegative else "normal")
+    figure.update_yaxes(title_text=y_title, showgrid=False, zeroline=False, automargin=True,
+                        tickfont_color=p["muted"], rangemode="tozero" if y_nonnegative else "normal")
+    st.plotly_chart(figure, theme=None, width="stretch", key=key,
+                    config={"displayModeBar": False, "responsive": True, "scrollZoom": False})
+
+
+def line(x, y, name, theme, *, secondary=False, hovertemplate=None):
+    p = PALETTES[theme]
+    return go.Scatter(x=x, y=y, name=name, mode="lines+markers", marker_size=5,
+                      line=dict(color=p["muted"] if secondary else p["gold"],
+                                width=2, dash="dash" if secondary else "solid"),
+                      hovertemplate=hovertemplate)
