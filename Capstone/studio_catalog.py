@@ -9,6 +9,7 @@ from src.analysis import reverse_dcf
 from src.visa_model import run, scenario_inputs
 from studio_analysis import pro_forma, project_balance
 from studio_pages import cached_frontier, cached_grid, cached_stresses
+from studio_provenance import operating_provenance, valuation_provenance
 from studio_tables import bridge_table, grid_flags, operating_table, portfolio_flags, projection_flags, valuation_signals
 from studio_ui import money, pct, share
 
@@ -40,6 +41,7 @@ def build_catalog(result, inputs, after, aligned, decisions, base_facts, *, befo
     visuals = catalog.visuals
     visa = result["visa"]
     estimate = visa["valuation"]
+    formulas = valuation_provenance(visa)
     dcf_inputs, history = visa["inputs"], visa["history"]
     candidate = result["candidate"]
     valuations = [
@@ -54,26 +56,28 @@ def build_catalog(result, inputs, after, aligned, decisions, base_facts, *, befo
         name = row["Case"]
         add("valuation." + slug(name), f"{name} is {share(row['USD per share'])} USD per share.",
             "Valuation", "visa-cases", "DCF cases against comparison price")
-    add("valuation.wacc", f"WACC is {result['wacc']:.2%}.", "Valuation", "visa-sensitivity", "WACC × terminal growth")
+    add("valuation.wacc", formulas["WACC"], "Valuation", "visa-sensitivity", "WACC × terminal growth")
     add("valuation.terminal-growth", f"Terminal growth is {dcf_inputs['terminal_growth']:.2%}.",
         "Valuation", "visa-sensitivity", "WACC × terminal growth")
     metrics = pro_forma(visa)
     display, flags = operating_table(metrics)
     visuals["visa-pro-forma"] = display
+    operating = operating_provenance(visa, list(display[0])[1:])
     for row in display:
         metric = row["Metric"]
         for index, (period, value) in enumerate(list(row.items())[1:], 1):
             flag = flags.get((metric, period), "")
-            units = "USD millions" if metric not in ("Growth", "Margin", "Discount factor") else ""
-            add(f"proforma.{slug(metric)}.year-{index}", f"{period} {metric}: {value} {units}.".replace(" .", ".") + (f" {flag}" if flag else ""),
+            add(f"proforma.{slug(metric)}.year-{index}", f"{period}. {operating[metric, period]}" + (f" {flag}" if flag else ""),
                 "Valuation", "visa-pro-forma", "Five-year operating pro forma")
 
+    add("bridge.net-non-operating-adjustments",
+        f"Net non-operating adjustments = equity value − enterprise value = {money(estimate['equity_value'] - estimate['enterprise_value'])} million. See the bridge for each adjustment.",
+        "Valuation", "visa-bridge", "Enterprise-to-equity bridge")
     bridge = bridge_table(estimate)
     visuals["visa-bridge"] = bridge
     for row in bridge:
         item = row["Bridge item"]
-        units = " USD millions" if item not in ("Diluted economic shares", "Value per share") else ""
-        add("bridge." + slug(item), f"{item}: {row['Value']}{units}.",
+        add("bridge." + slug(item), formulas[item],
             "Valuation", "visa-bridge", "Enterprise-to-equity bridge")
 
     implied = reverse_dcf(dcf_inputs, history, price=result["price"])

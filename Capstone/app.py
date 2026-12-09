@@ -8,6 +8,7 @@ from decision import evaluate
 from help_text import help_for
 from sleeve import aligned_estimates, allocation
 from src.visa_model import run as run_visa
+from studio_provenance import POPOVER_SCRIPT
 from studio_ai import analyst_facts, ceiling_reasons, evidence_review
 from studio_catalog import build_catalog
 from studio_chat import show_chat
@@ -53,6 +54,8 @@ before = after = None
 checks = {}
 
 
+st.html(POPOVER_SCRIPT, unsafe_allow_javascript=True)
+
 def set_preview(active):
     st.session_state.update(price=165. if active else ORIGINAL["price"],
                             maximum=5. if active else ORIGINAL["maximum"],
@@ -94,7 +97,7 @@ if inputs["changes"]:
     banner.info("Modified case · " + " · ".join(inputs["changes"]))
 
 with overview_tab:
-    overview(result, decisions)
+    overview(result, decisions, inputs)
     st.button("Ask the AI →", on_click=go_to_tab, args=("Ask the AI",))
 with value_tab:
     try:
@@ -102,7 +105,7 @@ with value_tab:
     except (ValueError, ArithmeticError) as error:
         st.warning(f"A valuation scenario is unavailable. {error}")
 with portfolio_tab:
-    portfolio(result, inputs, aligned, inputs["theme"])
+    portfolio(result, inputs, aligned, inputs["theme"], trial=after)
 with projection_tab:
     projections(result, inputs, before, after, inputs["theme"])
 with ai_tab:

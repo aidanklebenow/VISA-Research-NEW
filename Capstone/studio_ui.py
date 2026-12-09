@@ -1,10 +1,11 @@
 """Shared presentation primitives for the studio."""
 from html import escape
 
+import re
 import plotly.graph_objects as go
 import streamlit as st
 
-from studio_sources import view_attribution
+from studio_sources import SOURCES, VIEWS, view_attribution
 
 TITLE = "Portfolio Trust — Valuation & Allocation Studio"
 SUBTITLE = "Built by Aidan Klebenow · Purdue University · FIN 43900 Capstone"
@@ -198,12 +199,26 @@ def share(value):
     return f"${value:,.2f}" if value is not None else "—"
 
 
-def kpi(label, value, help_text, column=st):
-    column.metric(label, value, help=help_text)
+def number_note(value, formula, source_key):
+    sources = VIEWS.get(source_key, ("", ()))[1]
+    if sources:
+        _, provider, url, date, _ = SOURCES[sources[0]]
+        source = f"{provider} · {date}"
+    else:
+        url = ""
+        source = "Model assumption — see Methods"
+    return (f'<button type="button" class="number-note" data-formula="{escape(formula)}" '
+            f'data-source="{escape(source)}" data-source-url="{escape(url)}">{escape(str(value))}</button>')
+
+
+def kpi(label, value, help_text, column=st, *, formula=None):
+    column.metric(label, value, help=formula or help_text)
+    if formula:
+        column.html(number_note("Calculation", formula, label))
     column.caption(view_attribution(label, limit=1))
 
 
-def table_markup(rows, help_by_column, *, key, link_column=None, row_help=None, flags=None, group_title=None):
+def table_markup(rows, help_by_column, *, key, link_column=None, row_help=None, flags=None, group_title=None, formulas=None):
     columns = tuple(rows[0])
     escaped_group = escape(group_title) if group_title else None
 
@@ -225,16 +240,26 @@ def table_markup(rows, help_by_column, *, key, link_column=None, row_help=None, 
     def cell(row, name):
         raw = row[name]
         value = escape(str(raw))
+        formula = (formulas or {}).get((row[columns[0]], name))
         if name == link_column:
             value = f'<a href="{value}" target="_blank" rel="noopener">Open source</a>'
         if name == columns[0] and row_help is not None:
             description = row_help.get(raw, row_help.get("*", ""))
             icon = tooltip(description, css_class="studio-row-help") if description else ""
+            if formula:
+                value = number_note(raw, formula, key)
             return f'<th scope="row">{icon}{value}</th>'
         flag = (flags or {}).get((row[columns[0]], name))
+        if formula or re.fullmatch(r"[+−-]?\$?[+−-]?[0-9,.]+(?:%|m shares)?", str(raw)):
+            label = row[columns[0]] if name != columns[0] and row_help is not None else name
+            description = (row_help or {}).get(label, help_by_column.get(name, ""))
+            note = formula or f"{label} = {raw}. {description}"
+            source = label if label in VIEWS else key
+            value = number_note(raw, f"{note} {flag or ''}".strip(), source)
         if flag:
-            value += tooltip(flag, symbol="◇", css_class="studio-flag")
-            return f'<td class="studio-notable" title="{escape(flag)}">{value}</td>'
+            value += tooltip(flag, symbol="◇" if raw != "Invalid" else "×", css_class="studio-flag")
+            css = "studio-notable" if raw != "Invalid" else "studio-invalid"
+            return f'<td class="{css}" title="{escape(flag)}">{value}</td>'
         return f"<td>{value}</td>"
 
     body = "".join("<tr>" + "".join(cell(row, name) for name in columns) + "</tr>" for row in rows)
@@ -243,12 +268,12 @@ def table_markup(rows, help_by_column, *, key, link_column=None, row_help=None, 
             f"<table><thead>{headers}</thead><tbody>{body}</tbody></table></div>")
 
 
-def table(rows, help_by_column, *, key, link_column=None, row_help=None, flags=None, group_title=None, source_key=None):
+def table(rows, help_by_column, *, key, link_column=None, row_help=None, flags=None, group_title=None, source_key=None, formulas=None):
     if not rows:
         st.caption("No rows for this case.")
         return
     st.html(table_markup(rows, help_by_column, key=key, link_column=link_column, row_help=row_help,
-                         flags=flags, group_title=group_title))
+                         flags=flags, group_title=group_title, formulas=formulas))
     st.caption(view_attribution(source_key or key))
     if flags is not None:
         st.caption("Gold outline = notable value — hover for why.")

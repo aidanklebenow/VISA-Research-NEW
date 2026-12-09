@@ -16,7 +16,7 @@ def valuation_cap(price, base, low, high, ceiling, minimum_discount, eligible):
     return ceiling * min(1.0, max(0.0, 1 - price / base))
 
 
-def sensitivity(inputs, history):
+def sensitivity(inputs, history, *, details=None):
     wacc = cost_of_capital(inputs)["wacc"]
     growth = inputs["terminal_growth"]
     rows = []
@@ -33,7 +33,13 @@ def sensitivity(inputs, history):
                     value = f"${result['valuation']['per_share']:,.2f}"
                 except ValueError:
                     pass
-            row[f"{terminal:.2%}"] = value
+            label = f"{terminal:.2%}"
+            row[label] = value
+            if details is not None:
+                details[row["WACC"], label] = {
+                    "wacc": rate, "growth": terminal,
+                    "valuation": result["valuation"] if value != "Invalid" else None,
+                }
         rows.append(row)
     return rows
 

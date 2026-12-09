@@ -40,3 +40,9 @@ Work in the sibling v3 worktree on `capstone-v3`. Resume at the first unchecked 
 | Visible executed output | [Base case](../evidence/base-case.json), live studio and [existing browser captures](../evidence/screenshots/ui-v4/). |
 | Key-free operation | AppTest coverage in the existing suite and the verification command in the README. Repeat with a new clone in Phase 8. |
 | README-only run | [Setup and launch](../README.md#start-the-app). |
+
+## Phase 1 checkpoint
+
+The full bridge, terminal schedule, financing assumptions, pro forma arithmetic, projection arithmetic, sensitivity cell calculations and major portfolio formulas are in the live app. Chrome checked 15 hover samples across Valuation, Portfolio, Add a Stock and Projections, and checked focus, Escape and click. Screenshots and the reproducible Playwright check are under `evidence/`.
+
+Remaining before Phase 1 can be checked off. Extend calculation-level provenance beyond glossary or raw value disclosures to every remaining KPI, chart point, check, portfolio weight and source-table value. Verify coverage across every tab and confirm touch interactions and viewport bounds. Keep consistent source date and override attribution.

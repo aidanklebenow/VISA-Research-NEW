@@ -18,22 +18,18 @@ def operating_table(rows):
     flags = {}
     if rows[0]["Growth"] == max(row["Growth"] for row in rows):
         flags["Growth", columns[0]] = "Year 1 has the highest growth rate in the five-year forecast."
-    for column, row in zip(columns, rows):
-        if row["Margin"] >= .60:
-            flags["Margin", column] = f"The modeled margin is {pct(row['Margin'])}. Visa's network model has a high operating margin, so even small margin changes can move FCFF substantially."
-        if row["Change in NWC"] < 0:
-            flags["Change in NWC", column] = "Working capital releases cash in this year, adding to FCFF."
-        if row["Capex"] > row["D&A"]:
-            flags["Capex", column] = "Capex exceeds D&A in this year, consistent with a growing asset base."
     return display, flags
 
 
 def bridge_table(estimates):
     rows = (
         ("Enterprise value", money(estimates["enterprise_value"])),
-        ("Net non-operating adjustments", money(estimates["equity_value"] - estimates["enterprise_value"])),
+        ("Less debt principal", money(-estimates["debt"])),
+        ("Plus excess cash", money(estimates["excess_cash"])),
+        ("Plus eligible liquid securities", money(estimates["liquid_securities"])),
+        ("Less other claims", money(-estimates["other_claims"])),
         ("Equity value", money(estimates["equity_value"])),
-        ("Diluted economic shares", f"{estimates['economic_shares']:,.0f}m shares"),
+        ("Diluted economic shares", f"{estimates['economic_shares']:,.1f}m shares"),
         ("Value per share", share(estimates["per_share"])),
     )
     return [{"Bridge item": name, "Value": value} for name, value in rows]
@@ -97,12 +93,10 @@ def portfolio_flags(candidate, inputs):
     rows = [{"Check": name, "Estimate": pct(value), "Threshold": pct(limit)}
             for name, (value, limit) in estimates.items()]
     flags = {}
-    reserve, floor = estimates["SGOV reserve"]
-    if reserve - floor >= .20:
-        flags["SGOV reserve", "Estimate"] = f"The modeled reserve is {(reserve - floor) * 100:.1f} percentage points above the minimum."
     annual, target = estimates["Annual return"]
-    if abs(annual - target) < .001:
-        flags["Annual return", "Estimate"] = "The modeled annual return is within 0.1 percentage points of the target, leaving little room for estimation error."
+    if 0 <= annual - target < .001:
+        flags["Annual return", "Estimate"] = (f"{annual:.5%} − {target:.5%} = {(annual - target) * 100:.5f} percentage points. "
+                                              "Thin cushion, one of the committee’s three risks.")
     return rows, flags
 
 
