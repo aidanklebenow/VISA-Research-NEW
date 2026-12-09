@@ -14,7 +14,7 @@ from studio_analysis import pro_forma, project_balance
 from studio_provenance import allocation_provenance, ceiling_provenance, correlation_provenance, operating_provenance, projection_provenance, valuation_provenance
 from studio_sources import CAPSTONE, reconciliation_rows, source_rows, view_attribution
 from studio_tables import bridge_table, grid_flags, operating_table, portfolio_flags, projection_flags, valuation_signals
-from studio_validation import show_validation
+from studio_validation import read_test_results, show_validation
 from studio_ui import FUNDS, PALETTES, chart, kpi, line, money, number_note, pct, share, status, table
 
 ROOT = Path(__file__).resolve().parent
@@ -31,6 +31,43 @@ WEIGHT_HELP = "Percentage of portfolio capital assigned to this holding."
 DOLLAR_HELP = "Starting portfolio size multiplied by the holding weight."
 
 
+def client_context_cards(tab, result, inputs, *, analyst_view):
+    if analyst_view:
+        return
+    candidate = result["candidate"]
+    ceiling = ("Client Visa ceiling", pct(result["cap"]), "Maximum direct Visa weight the current case can research.",
+               ceiling_provenance(result, inputs))
+    value = ("Client model value", share(result["value"]), "Estimated value of one Visa share.",
+             valuation_provenance(result["visa"])["Value per share"])
+    starting = ("Client starting balance", money(inputs["size"]), "Starting amount for dollar allocations and projections.",
+                f"Starting account balance = {money(inputs['size'])}, supplied by the active scenario.")
+    cards = []
+    if tab == "Committee":
+        cards = [value, ceiling, ("Comparison price", share(result["price"]),
+                 "Active scenario price used by the research screen.",
+                 f"Comparison price = {share(result['price'])} per Visa share from the active scenario.")]
+    elif tab == "Methods":
+        sources = source_rows()
+        cards = [("Client history window", str(inputs["history_months"]), "Monthly returns used by the portfolio model.",
+                  f"Selected window = {inputs['history_months']} monthly returns."),
+                 ("Client filing sources", str(len(sources)), "Entries in the source register below.",
+                  f"Number of listed sources = {len(sources)}.")]
+        if record := read_test_results(ROOT / "evidence" / "test-results.json"):
+            cards.append(("Client checks passed", f"{record['passed']}/{record['total']}",
+                          f"Results from the key-free verification run on {record['run_date']}.",
+                          f"Pass rate = {record['passed']} ÷ {record['total']} = {record['passed'] / (record['total'] or 1):.0%}."))
+    elif tab in ("Ask the AI", "Add an Investment"):
+        cards = [starting, value if tab == "Ask the AI" else ceiling]
+        if candidate:
+            provenance = allocation_provenance(candidate, result["estimates"], inputs["size"])
+            metric = "Annual return" if tab == "Ask the AI" else "Annual volatility"
+            field = "expected_return" if tab == "Ask the AI" else "volatility"
+            meaning = "Annualized historical return estimate for the active allocation." if tab == "Ask the AI" else "Historical estimate of how much the existing allocation fluctuates."
+            cards.append((f"Client {metric.lower()}", pct(candidate[field]), meaning, provenance[metric, "Estimate"]))
+    for column, (label, value, meaning, formula) in zip(st.columns(len(cards)), cards):
+        kpi(label, value, meaning, column, formula=formula)
+
+
 def overview(result, decisions, inputs):
     st.header("Your portfolio in one minute")
     st.caption("Single-Stock Sleeve: Visa (V)")
@@ -44,22 +81,30 @@ def overview(result, decisions, inputs):
     kpi("Visa value", share(result["value"]),
         f"Modeled value per Visa share against {share(result['price'])} comparison price. Their gap drives trial eligibility.", first,
         formula=formulas["Value per share"])
-    first.caption(f"{share(result['price'])} comparison price")
+    first.html(number_note(share(result["price"]),
+                           f"Comparison price = {share(result['price'])} per Visa share from the active scenario.",
+                           "Comparison price") + " comparison price")
     kpi("Visa ceiling", pct(result["cap"]), CEILING_HELP, second, formula=ceiling_provenance(result, inputs))
     kpi("Est. return", pct(candidate["expected_return"]) if candidate else "—", RETURN_HELP, third,
         formula=allocation_formulas.get(("Annual return", "Estimate")))
     kpi("Est. volatility", pct(candidate["volatility"]) if candidate else "—", RISK_HELP, fourth,
         formula=allocation_formulas.get(("Annual volatility", "Estimate")))
     if candidate:
-        invested = [f"{money(inputs['size'] * weight)} in {ticker}" for ticker, weight in
-                    zip(result["tickers"], candidate["weights"]) if weight]
+        invested = [number_note(money(inputs["size"] * weight), allocation_formulas[ticker, "Allocation"],
+                                "etf-allocation") + f" in {ticker}"
+                    for ticker, weight in zip(result["tickers"], candidate["weights"]) if weight]
         year = project_balance(inputs["size"], candidate["expected_return"],
                                candidate["volatility"], inputs["withdrawal"])[0]
-        st.markdown("**Allocation in dollars**  \n" + " · ".join(invested))
+        st.html("<strong>Allocation in dollars</strong><br>" + " · ".join(invested))
         st.markdown("**Annual return and withdrawal**")
-        st.write(f"The first year illustrates {money(year['Return dollars'])} of growth before "
-                 f"the {money(inputs['withdrawal'])} scheduled withdrawal. The illustrated ending balance "
-                 f"ranges from {money(year['Low'])} to {money(year['High'])}.")
+        formulas = projection_provenance([year], candidate, inputs)
+        annotated = {field: number_note(money(year[field]), formulas[1, field], "projection-chart")
+                     for field in ("Return dollars", "Low", "High")}
+        withdrawal = number_note(money(inputs["withdrawal"]),
+                                 f"Scheduled withdrawal = {money(inputs['withdrawal'])} per year, supplied by the active scenario.",
+                                 "projection-chart")
+        st.html(f"The first year illustrates {annotated['Return dollars']} of growth before the {withdrawal} "
+                f"scheduled withdrawal. The illustrated ending balance ranges from {annotated['Low']} to {annotated['High']}.")
         covers = year["Return dollars"] >= inputs["withdrawal"]
         st.write(f"The central year's growth {'covers' if covers else 'falls short of'} that withdrawal. "
                  "The committee calls for a separate review of withdrawal sustainability.")
@@ -115,8 +160,11 @@ def valuation(result, theme, *, analyst_view=False):
                                 line=dict(color=p["gold"] if label == "Base" else p["muted"], width=3),
                                 text=["", share(value)], textposition="top center",
                                 showlegend=False, name=label, hovertemplate=formula + "<extra>%{fullData.name}</extra>"))
-    fig.add_vline(x=result["price"], line_dash="dot", line_color=p["gold"],
-                  annotation_text=f"Comparison price {share(result['price'])}", annotation_position="top left")
+    fig.add_vline(x=result["price"], line_dash="dot", line_color=p["gold"])
+    comparison = number_note(share(result["price"]),
+                             f"Comparison price = {share(result['price'])} per share. The dotted line marks the active scenario input.",
+                             "Comparison price")
+    st.html(f'<div class="studio-chart-price">Comparison price {comparison}</div>')
     fig.update_xaxes(range=[0, max(result["price"], result["high"], result["value"]) * 1.17])
     chart(fig, theme, "visa-cases", x_title="Value (USD per share)", y_title="Valuation case", x_nonnegative=True)
 
@@ -247,7 +295,14 @@ def portfolio(result, inputs, aligned, theme, trial=None, *, analyst_view=False)
         st.warning("No ETF mix meets the return target with the selected fund caps and SGOV minimum.")
     st.subheader("60/40 comparison", anchor="benchmark")
     benchmark = result["benchmark"]
-    st.write(f"60% VTI / 40% IEF · **{pct(benchmark['expected_return'])}** estimated return · **{pct(benchmark['volatility'])}** estimated volatility")
+    benchmark_formulas = allocation_provenance(benchmark, result["estimates"], inputs["size"])
+    benchmark_weights = [number_note(pct(weight), benchmark_formulas[ticker, "Weight"], "benchmark") + f" {ticker}"
+                         for ticker, weight in zip(result["tickers"], benchmark["weights"]) if weight]
+    benchmark_return = number_note(f"{benchmark['expected_return']:.2%}",
+                                   benchmark_formulas["Annual return", "Estimate"], "benchmark")
+    benchmark_risk = number_note(f"{benchmark['volatility']:.2%}",
+                                 benchmark_formulas["Annual volatility", "Estimate"], "benchmark")
+    st.html(" / ".join(benchmark_weights) + f" · {benchmark_return} estimated return · {benchmark_risk} estimated volatility")
     st.caption(view_attribution("allocation-donut"))
     st.caption("The fixed benchmark uses the same history window as the ETF search. Scenario fund caps apply to the search.")
     with st.expander("Show the detailed numbers · efficient frontier", expanded=analyst_view):
@@ -264,12 +319,15 @@ def portfolio(result, inputs, aligned, theme, trial=None, *, analyst_view=False)
                     trace = line([p["Volatility (%)"] for p in series], [p["Return (%)"] for p in series],
                                  name, theme, secondary=name == "Visa Permitted",
                                  hovertemplate="%{customdata}<br>Annual volatility = %{x:.3f}%<extra>%{fullData.name}</extra>")
-                    trace.customdata = [
-                        "Annual return = " +
-                        " + ".join(f"{ticker} {weight:.0%} × {annual:.3%}"
-                                   for weight, (ticker, annual, _) in zip(point["Weights"], aligned["vehicles"]) if weight)
-                        + f" = {point['Return (%)']:.3f}%" for point in series
-                    ]
+                    trace.hovertemplate = "%{customdata}<extra>%{fullData.name}</extra>"
+                    details = []
+                    for point in series:
+                        scenario = dict(weights=point["Weights"], expected_return=point["Return (%)"] / 100,
+                                        volatility=point["Volatility (%)"] / 100, reserve_weight=point["Weights"][0])
+                        formula = allocation_provenance(scenario, aligned, inputs["size"])
+                        details.append(formula["Annual return", "Estimate"] + "<br>" +
+                                       formula["Annual volatility", "Estimate"])
+                    trace.customdata = details
                     fig.add_trace(trace)
                 markers = [("Current ETF portfolio", candidate, result["tickers"]),
                            ("60/40 benchmark", benchmark, result["tickers"])]
@@ -279,11 +337,14 @@ def portfolio(result, inputs, aligned, theme, trial=None, *, analyst_view=False)
                     if mix:
                         weights = " · ".join(f"{ticker} {weight:.1%}"
                                              for ticker, weight in zip(names, mix["weights"]) if weight)
+                        estimates = aligned if len(names) > len(result["tickers"]) else result["estimates"]
+                        detail = allocation_provenance(mix, estimates, inputs["size"])
                         fig.add_trace(go.Scatter(
                             x=[mix["volatility"] * 100], y=[mix["expected_return"] * 100],
                             mode="markers+text", text=[label], textposition="top center", name=label,
                             marker=dict(size=10, symbol="diamond"),
-                            hovertemplate=f"{weights}<br>" + "Volatility %{x:.2f}% · Return %{y:.2f}%<extra></extra>",
+                            hovertemplate=f"{weights}<br>{detail['Annual volatility', 'Estimate']}<br>"
+                                          f"{detail['Annual return', 'Estimate']}<extra></extra>",
                         ))
                 chart(fig, theme, "frontier", x_title="Annual volatility (%)", y_title="Annual return (%)")
                 st.caption("Best return at each risk level on the five-point grid within the reserve, fund and volatility rules. The Visa grid matches the ETF-only grid below a 5% ceiling.")
@@ -353,8 +414,11 @@ def sleeve_page(result, inputs, aligned, before, after, checks, theme, *, analys
             path = [allocation(result["candidate"]["weights"], weight, aligned) for weight in weights]
             fig = go.Figure()
             for label, field, secondary in (("Return", "expected_return", False), ("Volatility", "volatility", True)):
-                fig.add_trace(line([w * 100 for w in weights], [row[field] * 100 for row in path],
-                                   label, theme, secondary=secondary, hovertemplate="%{x:.1f}% Visa · %{y:.1f}%"))
+                trace = line([w * 100 for w in weights], [row[field] * 100 for row in path],
+                             label, theme, secondary=secondary, hovertemplate="Visa weight %{x:.2f}%<br>%{customdata}<extra></extra>")
+                key = ("Annual return" if field == "expected_return" else "Annual volatility", "Estimate")
+                trace.customdata = [allocation_provenance(row, aligned, inputs["size"])[key] for row in path]
+                fig.add_trace(trace)
             chart(fig, theme, "sleeve-path", x_title="Visa weight (%)", y_title="Annual estimate (%)", x_nonnegative=True)
         with st.expander("Show the detailed numbers · correlations", expanded=analyst_view):
             st.subheader("Return correlations")
@@ -398,13 +462,15 @@ def projections(result, inputs, before, after, theme, *, analyst_view=False, add
         upper = max(upper, *(row["High"] for row in rows))
         x = [0] + [row["Year"] for row in rows]
         start = inputs["size"]
-        fig.add_trace(go.Scatter(x=x, y=[start]+[r["Low"] for r in rows], mode="lines",
-                                 line_width=0, showlegend=False, hoverinfo="skip"))
-        fig.add_trace(go.Scatter(x=x, y=[start]+[r["High"] for r in rows], mode="lines",
-                                 line_width=0, fill="tonexty",
-                                 fillcolor="rgba(139,132,118,.16)" if secondary else "rgba(173,131,52,.17)",
-                                 showlegend=False, hoverinfo="skip"))
         formulas = projection_provenance(rows, mix, inputs)
+        for bound in ("Low", "High"):
+            shade = {"fill": "tonexty", "fillcolor": "rgba(139,132,118,.16)" if secondary else "rgba(173,131,52,.17)"} if bound == "High" else {}
+            fig.add_trace(go.Scatter(
+                x=x, y=[start] + [row[bound] for row in rows], mode="lines", line_width=0,
+                showlegend=False, name=f"{name} {bound.lower()} estimate",
+                customdata=[f"Starting balance = {money(start)}"] + [formulas[row["Year"], bound] for row in rows],
+                hovertemplate="Year %{x} · %{customdata}<extra>%{fullData.name}</extra>", **shade,
+            ))
         if name == cases[0][0]:
             cards = st.columns(3)
             last = rows[-1]

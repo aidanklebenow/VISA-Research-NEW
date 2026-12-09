@@ -104,7 +104,7 @@ def guide(tab, result, inputs, *, trial=None):
                     f"**Try this**  \n{suggestion}")
         with st.expander("How to read each section"):
             st.markdown("\n".join(f"- **{section}** · {instruction}" for section, instruction in sections.items()))
-        ask, glossary = st.columns([1, 5])
+        ask, glossary = st.columns([1, 3])
         ask.button("Ask about this tab", key=f"ask_{tab}", on_click=open_agent, args=(tab,))
         if tab != "Methods":
             glossary.button("Open glossary", key=f"glossary_link_{tab}",

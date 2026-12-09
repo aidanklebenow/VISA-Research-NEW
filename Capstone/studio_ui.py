@@ -34,6 +34,24 @@ def style(theme):
     variables = ";".join(f"--studio-{name}:{value}" for name, value in p.items())
     st.html(f"<style>:root {{{variables}; color-scheme:{theme.lower()}}}</style>")
     st.html("""<style>
+    [data-testid="stDialog"] [role="dialog"] {
+        background:var(--studio-bg)!important;color:var(--studio-text);
+        border:1px solid var(--studio-line);box-shadow:0 16px 48px #0005;
+        max-width:calc(100vw - 24px);max-height:100dvh;overflow-y:auto
+    }
+    [data-testid="stDialog"] [role="dialog"] > div {background:var(--studio-bg)}
+    [data-testid="stDialog"] :is(p, label, h2, h3, textarea, input, summary) {color:var(--studio-text)}
+    [data-testid="stDialog"] :is(button, [data-baseweb="select"] > div,
+      [data-baseweb="textarea"], [data-testid="stTextAreaRootElement"], details,
+      [data-testid="stChatMessage"]) {
+        background:var(--studio-surface);color:var(--studio-text);border-color:var(--studio-line)
+    }
+    [data-testid="stDialog"] :is(p, pre, code) {overflow-wrap:anywhere;white-space:pre-wrap}
+    [data-testid="stDialog"] a {color:var(--studio-gold)}
+    [data-testid="stDialog"] [data-testid="stAlert"] [data-baseweb="notification"],
+    .agent-key-notice {background:var(--studio-surface);color:var(--studio-text);
+        border:1px solid var(--studio-line);border-radius:8px;padding:.7rem 1rem}
+    .studio-chart-price {text-align:right;margin:.15rem .55rem .35rem;color:var(--studio-muted)}
     .stApp,[data-testid="stHeader"] {background:var(--studio-bg);color:var(--studio-text)}
     .stApp [data-testid="stSidebar"] {background:var(--studio-surface);border-right:1px solid var(--studio-line)}
     .stApp :is(h1,h2,h3,p,li,label,small,summary,th,td,input,textarea) {color:var(--studio-text)}
@@ -212,8 +230,10 @@ def share(value):
 
 
 def number_note(value, formula, source_key):
-    sources = VIEWS.get(source_key, ("", ()))[1]
-    if sources:
+    sources = () if isinstance(source_key, tuple) else VIEWS.get(source_key, ("", ()))[1]
+    if isinstance(source_key, tuple):
+        source, url = source_key
+    elif sources:
         _, provider, url, date, _ = SOURCES[sources[0]]
         source = f"{provider} · {date}"
     else:
@@ -223,15 +243,18 @@ def number_note(value, formula, source_key):
             f'data-source="{escape(source)}" data-source-url="{escape(url)}">{escape(str(value))}</button>')
 
 
-def kpi(label, value, help_text, column=st, *, formula=None):
+def kpi(label, value, help_text, column=st, *, formula=None, source=None):
     if formula and value != "—":
         panel = column.container()
         panel.metric(label, value, help=formula)
         panel.html(f'<div class="number-kpi"><strong>{escape(label)}</strong>'
-                   f'{number_note(value, formula, label)}<span>{escape(help_text)}</span></div>')
+                   f'{number_note(value, formula, source or label)}<span>{escape(help_text)}</span></div>')
     else:
         column.metric(label, value, help=help_text)
-    column.caption(view_attribution(label, limit=1))
+    if source:
+        column.caption(f"Source: [{source[0]}]({source[1]})")
+    else:
+        column.caption(view_attribution(label, limit=1))
 
 
 def table_markup(rows, help_by_column, *, key, link_column=None, row_help=None, flags=None, group_title=None, formulas=None, source_key=None):
@@ -290,7 +313,8 @@ def table(rows, help_by_column, *, key, link_column=None, row_help=None, flags=N
         return
     st.html(table_markup(rows, help_by_column, key=key, link_column=link_column, row_help=row_help,
                          flags=flags, group_title=group_title, formulas=formulas, source_key=source_key))
-    st.caption(view_attribution(source_key or key))
+    st.caption(f"Source: [{source_key[0]}]({source_key[1]})" if isinstance(source_key, tuple)
+               else view_attribution(source_key or key))
     if flags is not None:
         st.caption("Gold outline = notable value — hover for why.")
 
@@ -325,6 +349,16 @@ def chart(figure, theme, key, *, height=275, x_title=None, y_title=None,
                         tickfont_color=p["muted"], rangemode="tozero" if y_nonnegative else "normal")
     if key in CHART_GUIDES:
         st.caption("How to read this chart. " + CHART_GUIDES[key])
+    _, ids = VIEWS.get(source_key or key, ("", ()))
+    if ids:
+        _, provider, _, as_of, _ = SOURCES[ids[0]]
+        for trace in figure.data:
+            if trace.hovertemplate:
+                detail = f"<br>Source: {provider} · {as_of}"
+                template = trace.hovertemplate
+                marker = template.find("<extra>")
+                trace.hovertemplate = (template[:marker] + detail + template[marker:]
+                                       if marker >= 0 else template + detail)
     st.plotly_chart(figure, theme=None, width="stretch", key=key,
                     config={"displayModeBar": False, "responsive": True, "scrollZoom": False})
     st.caption(view_attribution(source_key or key))

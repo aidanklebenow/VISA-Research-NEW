@@ -142,10 +142,13 @@ def research_metrics(record, *, history_months=60):
     estimates = estimate_from_csv(csv_data, history_months=history_months)
     _, annual, volatility = estimates["vehicles"][-1]
     peak, drawdown = prices[-history_months - 1], 0.
+    drawdown_prices = (peak, peak)
     for price in prices[-history_months:]:
         peak = max(peak, price)
-        drawdown = min(drawdown, price / peak - 1)
-    return dict(annual_return=annual, volatility=volatility, max_drawdown=drawdown,
+        decline = price / peak - 1
+        if decline < drawdown:
+            drawdown, drawdown_prices = decline, (peak, price)
+    return dict(annual_return=annual, volatility=volatility, max_drawdown=drawdown, drawdown_prices=drawdown_prices,
                 correlations=dict(zip(rows[0][1:], estimates["correlations"][-1])),
                 estimates=estimates)
 

@@ -59,7 +59,7 @@ def main():
             assert bounds and width / 2 < bounds["x"] < width and bounds["x"] + bounds["width"] <= width
             records.append({"viewport": width, "header_agent": "visible", "x": round(bounds["x"])})
         page.get_by_text("Compare scenarios", exact=True).click()
-        expect(page.get_by_test_id("stDataFrame").first).to_be_visible()
+        expect(page.get_by_role("region", name="scenario comparison").first).to_be_visible()
         page.screenshot(path=OUTPUT / "scenario-comparison.png")
         page.get_by_text("Compare scenarios", exact=True).click()
         page.set_viewport_size({"width": 1440, "height": 1050})

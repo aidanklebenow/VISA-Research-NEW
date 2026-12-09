@@ -43,6 +43,16 @@ SOURCES = {
 }
 
 VIEWS = {
+    "Comparison price": ("USD per Visa share", ("close",)),
+    "Client Visa ceiling": ("Research weight", ("committee", "p1")),
+    "Client starting balance": ("USD", ("p2",)),
+    "Client annual return": ("Return estimate", ("prices",)),
+    "Client annual volatility": ("Volatility estimate", ("prices",)),
+    "Client model value": ("USD per Visa share", ("p1", "annual", "quarter")),
+    "Client history window": ("Months", ("prices",)),
+    "Client checks passed": ("Tests", ("doc",)),
+    "Client filing sources": ("Sources", ("doc",)),
+
     "Visa value": ("USD per share", ("quarter", "p1", "close")),
     "Visa ceiling": ("% of portfolio", ("p1", "p2", "committee")),
     "Est. return": ("% per year", ("prices", "p2")),

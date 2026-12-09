@@ -124,3 +124,22 @@ def comparison_rows(cases):
             row[name] = shown
         rows.append(row)
     return rows
+
+
+def scenario_table(cases):
+    from studio_ui import table
+
+    methods = {
+        "Visa value": "Modeled equity value ÷ diluted share count",
+        "Visa ceiling": "Eligible Visa trial weight after price, mandate and fund checks",
+        "Annual return": "Sum of fund weights × annualized fund returns",
+        "Annual volatility": "Square root of weighted portfolio covariance",
+        "Year 5 low": "Year-five ending balance × exp(−annual volatility × √5)",
+        "Year 5 high": "Year-five ending balance × exp(annual volatility × √5)",
+        "Allocation": "Selected eligible weights, each equal to holding dollars ÷ account balance",
+    }
+    rows = comparison_rows(cases)
+    formulas = {(row["Measure"], name): f"{methods[row['Measure']]} = {row[name]}."
+                for row in rows for name in cases if row["Measure"] in methods and row[name] != "—"}
+    table(rows, {"Measure": "Modeled output.", **{name: "Output for the named case." for name in cases}},
+          key="scenario-comparison", formulas=formulas)

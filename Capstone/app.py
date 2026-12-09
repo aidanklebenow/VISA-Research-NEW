@@ -16,9 +16,8 @@ from studio_chat import show_chat
 from studio_controls import ORIGINAL, apply_preset, controls, go_to_tab
 from studio_guides import guide
 from studio_investments import comparison_view, investment_panel
-from studio_sources import view_attribution
-from studio_scenarios import PRESETS, comparison_rows, preset_case, summarize
-from studio_pages import committee, methods, mix_checks, overview, portfolio, projections, sleeve_page, valuation
+from studio_scenarios import PRESETS, preset_case, scenario_table, summarize
+from studio_pages import client_context_cards, committee, methods, mix_checks, overview, portfolio, projections, sleeve_page, valuation
 from studio_ui import PAGES, TITLE, hero, pct, style
 
 st.set_page_config(page_title=TITLE, page_icon="◈", layout="wide")
@@ -66,8 +65,7 @@ with st.expander("Compare scenarios"):
                                 default=(original_scenario, "Visa on sale"),
                                 max_selections=3, key="scenario_comparison")
     if len(comparison) >= 2:
-        st.dataframe(comparison_rows({name: cached_preset(name) for name in comparison}), hide_index=True)
-        st.caption(view_attribution("scenario-comparison"))
+        scenario_table({name: cached_preset(name) for name in comparison})
     else:
         st.caption("Select at least two scenarios to compare.")
 tab_key = f"studio_page_{st.session_state.get('studio_revision', 0)}"
@@ -91,6 +89,7 @@ def set_preview(active):
 
 with sleeve_tab:
     guide("Add an Investment", result, inputs)
+    client_context_cards("Add an Investment", result, inputs, analyst_view=analyst_view)
     st.header("Add an Investment")
     active_investment = investment_panel(result, inputs)
     st.subheader("Single-Stock Sleeve: Visa (V)")
@@ -127,9 +126,7 @@ if inputs["changes"] or inputs["scenario"] != original_scenario:
         st.button("Back to original case", on_click=apply_preset, args=(original_scenario,))
         with st.expander("Current case compared with the original"):
             case = summarize(result, inputs["size"], inputs["withdrawal"])
-            st.dataframe(comparison_rows({original_scenario: cached_preset(original_scenario),
-                                          "Current case": case}), hide_index=True)
-            st.caption(view_attribution("scenario-comparison"))
+            scenario_table({original_scenario: cached_preset(original_scenario), "Current case": case})
 
 with overview_tab:
     guide("Overview", result, inputs)
@@ -151,6 +148,7 @@ with projection_tab:
                 added=active_investment)
 with ai_tab:
     guide("Ask the AI", result, inputs)
+    client_context_cards("Ask the AI", result, inputs, analyst_view=analyst_view)
     st.header("Ask the AI")
     st.markdown("[Evidence Review (guarded source check)](#ai-evidence)")
     catalog = build_catalog(result, inputs, after, aligned, decisions, analyst_facts(result, inputs, after), before=before)
@@ -161,9 +159,11 @@ with ai_tab:
     evidence_review(result, bool(checks) and all(checks.values()))
 with committee_tab:
     guide("Committee", result, inputs)
+    client_context_cards("Committee", result, inputs, analyst_view=analyst_view)
     committee(decisions)
 with methods_tab:
     guide("Methods", result, inputs)
+    client_context_cards("Methods", result, inputs, analyst_view=analyst_view)
     methods(result, inputs)
 
 

@@ -1,16 +1,20 @@
 """Research and session-only allocation comparison."""
+from math import sqrt
+
 import streamlit as st
 
 from investment_research import (
     add_investment, added_candidate, remove_investment, research_metrics, research_ticker, reset_investments,
 )
 from studio_sources import view_attribution
-from studio_ui import kpi, money, pct, status
+from studio_provenance import allocation_provenance
+from studio_ui import kpi, money, number_note, pct, status, table
 
 cached_candidate = st.cache_data(show_spinner=False)(added_candidate)
 
 
 def investment_panel(result, inputs):
+    st.caption("One added investment at a time. Adding another replaces the current research investment.")
     with st.expander("Research a stock or fund", expanded=True):
         with st.form("lookup_investment"):
             ticker = st.text_input("Yahoo Finance ticker", placeholder="SCHD or AAPL")
@@ -53,6 +57,10 @@ def investment_panel(result, inputs):
     return None
 
 
+def dated_source(record):
+    return f"Yahoo Finance · {record['fetched_at'][:10]}", record["source"]
+
+
 def research_card(record, inputs):
     profile = record["profile"]
     is_stock = profile["type"] == "EQUITY"
@@ -65,12 +73,15 @@ def research_card(record, inputs):
     st.write(f"Sector or largest reported sector · {profile.get('sector') or 'Unavailable'}")
     if not is_stock:
         ratio, aum = profile.get("expense_ratio"), profile.get("aum")
-        st.write(f"Expense ratio · {f'{ratio:.3%}' if isinstance(ratio, (int, float)) else 'Unavailable'}")
-        st.write(f"Assets under management · {money(aum) if aum is not None else 'Unavailable'} "
-                 f"{profile.get('currency') or ''}")
+        source = dated_source(record)
+        if isinstance(ratio, (int, float)):
+            st.html("Expense ratio · " + number_note(f"{ratio:.3%}", f"Reported annual expense ratio = {ratio:.3%} of fund assets.", source))
+        if aum is not None:
+            st.html("Assets under management · " + number_note(money(aum), f"Reported assets under management = {money(aum)}.", source))
         if profile.get("holdings"):
-            st.dataframe(profile["holdings"], hide_index=True)
-            st.caption(f"Source: [Yahoo Finance holdings]({record['source']}) · Retrieved {record['fetched_at'][:10]}")
+            rows = [{"Holding": item["ticker"], "Weight": f"{item['weight']:.2%}"} for item in profile["holdings"]]
+            table(rows, {"Holding": "Published holding ticker.", "Weight": "Share of the source fund."},
+                  key="research-holdings", source_key=source)
         else:
             st.caption("Top holdings unavailable from this source.")
     try:
@@ -81,12 +92,20 @@ def research_card(record, inputs):
     estimates = metrics["estimates"]
     st.caption(f"Adjusted monthly closes from {estimates['price_start']} through {estimates['price_end']}.")
     cols = st.columns(3)
-    kpi("Estimated annual return", f"{metrics['annual_return']:.2%}", "Mean monthly return times 12.", cols[0])
-    kpi("Annual volatility", f"{metrics['volatility']:.2%}", "Sample monthly volatility times the square root of 12.", cols[1])
-    kpi("Largest monthly drawdown", pct(metrics["max_drawdown"]), "Largest peak-to-trough loss measured at monthly closes.", cols[2])
-    st.dataframe([{"Fund": ticker, "Return correlation": f"{correlation:.3f}"}
-                  for ticker, correlation in metrics["correlations"].items()], hide_index=True)
-    st.caption(f"Source: [Yahoo Finance history]({record['source']}) · " + view_attribution("etf-allocation"))
+    source = dated_source(record)
+    annual, volatility, drawdown = (metrics[key] for key in ("annual_return", "volatility", "max_drawdown"))
+    kpi("Estimated annual return", f"{annual:.2%}", "Mean monthly return scaled to one year.", cols[0],
+        formula=f"Annual return = mean monthly return × 12 = {annual / 12:.5%} × 12 = {annual:.2%}.", source=source)
+    kpi("Annual volatility", f"{volatility:.2%}", "Historical variation scaled to one year.", cols[1],
+        formula=f"Annual volatility = monthly sample standard deviation × √12 = {volatility / sqrt(12):.5%} × √12 = {volatility:.2%}.", source=source)
+    peak, trough = metrics["drawdown_prices"]
+    kpi("Largest monthly drawdown", pct(drawdown), "Largest peak-to-trough loss measured at monthly closes.", cols[2],
+        formula=f"Drawdown = trough ÷ prior peak − 1 = ${trough:,.2f} ÷ ${peak:,.2f} − 1 = {drawdown:.3%}.", source=source)
+    rows = [{"Fund": ticker, "Return correlation": f"{correlation:.3f}"}
+            for ticker, correlation in metrics["correlations"].items()]
+    table(rows, {"Fund": "Fund from the active ETF universe.",
+                 "Return correlation": "Pearson correlation of aligned monthly returns."},
+          key="research-correlations", source_key=source)
 
 
 def comparison_view(record, comparison, result, inputs):
@@ -101,18 +120,26 @@ def comparison_view(record, comparison, result, inputs):
     size = inputs["size"]
     before = result["candidate"]
     original = dict(zip(result["tickers"], before["weights"])) if before else {}
-    rows = []
+    rows, formulas = [], {}
     for name, weight in zip(comparison["tickers"], candidate["weights"]):
         prior = original.get(name, 0)
         rows.append({"Investment": name, "Before": money(prior * size) if before else "—",
                      "After": money(weight * size), "Change": money((weight - prior) * size) if before else "—"})
-    st.dataframe(rows, hide_index=True)
-    st.caption(f"Source: [Yahoo Finance history]({record['source']}) · " + view_attribution("etf-allocation"))
+        formulas[name, "Before"] = f"Before allocation = {prior:.2%} × {money(size)} = {money(prior * size)}." if before else None
+        formulas[name, "After"] = f"After allocation = {weight:.2%} × {money(size)} = {money(weight * size)}."
+        if before:
+            formulas[name, "Change"] = f"Allocation change = {money(weight * size)} − {money(prior * size)} = {money((weight - prior) * size)}."
+    table(rows, {"Investment": "Eligible holding.", "Before": "Base-case allocation.", "After": "Expanded-set allocation.",
+                 "Change": "After less before."}, key="research-comparison", formulas=formulas, source_key=dated_source(record))
+    st.caption(view_attribution("etf-allocation"))
     if before:
         risk_diff = 100 * (candidate["volatility"] - before["volatility"])
         weight = candidate["weights"][-1]
         change = f"Annual volatility changes by {risk_diff:+.2f} percentage points."
         st.write(f"The screen assigns {ticker} {pct(weight)} of the account, or {money(weight * size)}. {change}")
-    st.write(f"Estimated return is {candidate['expected_return']:.2%} and volatility is {candidate['volatility']:.2%}.")
+    provenance = allocation_provenance(candidate, comparison["metrics"]["estimates"], size)
+    st.html("Estimated annual return · " + number_note(f"{candidate['expected_return']:.2%}",
+            provenance["Annual return", "Estimate"], dated_source(record)) + " · Volatility · " +
+            number_note(f"{candidate['volatility']:.2%}", provenance["Annual volatility", "Estimate"], dated_source(record)))
     for rule, passed in candidate["rules"].items():
         status(rule, passed)
