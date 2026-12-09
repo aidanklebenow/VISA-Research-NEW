@@ -62,3 +62,9 @@ All eleven presets use session controls. The market stress uses the existing 5% 
 Add an Investment researches the bundled window using adjusted Yahoo Finance data, with an explicit cache-only option and an atomic dated cache. Live SCHD research returned 60 aligned returns. Mock tests cover ETF and stock allocation, removal, reset and offline fallback. The added candidate uses the existing grid and caps a single stock by the lower of the trial maximum and the issuer ceiling.
 
 The existing optimizer supports up to six investments. The current research screen compares one new USD investment alongside the five original funds. The resulting comparison appears on Add an Investment. Propagating an approved added allocation into the portfolio and projection displays and supporting a larger eligible universe remain open.
+
+## Phase 5 checkpoint
+
+Ask AI opens a shared research dialog from the header or any tab guide. The full-page agent shares its history with the dialog. The existing guarded Evidence Review and original evidence browser are still available. Mock tests cover tool dispatch, numerical rejection and retry, in-memory valuation changes and dated-cache research. The fund screen has 40 dated Yahoo Finance price series. Missing expense data is excluded from fee screens.
+
+The bounded Purdue smoke run used 15 requests. The initial seven questions were blocked or returned nonconforming responses. A targeted WACC retry returned a JSON array with supported numbers. The updated parser accepts that shape, and the same evidence guard verified the saved answer on replay. See `evidence/agent-smoke/purdue-transcript.json`. Live end-to-end answers for all seven prompts, broader financial-input overrides, and agent screenshots across three tabs remain open. SEC research needs a configured contact and was not exercised live.

@@ -9,6 +9,7 @@ from help_text import help_for
 from sleeve import aligned_estimates, allocation
 from src.visa_model import run as run_visa
 from studio_provenance import POPOVER_SCRIPT
+from studio_agent import agent_dialog, open_agent, show_agent
 from studio_ai import analyst_facts, ceiling_reasons, evidence_review
 from studio_catalog import build_catalog
 from studio_chat import show_chat
@@ -34,6 +35,7 @@ left, right = st.columns([4, 1], vertical_alignment="center")
 with left:
     hero()
 with right:
+    header_ask = st.button("Ask AI", key="top_ask_ai", type="primary")
     view = st.radio("Detail level", ("Client view", "Analyst view"), horizontal=True,
                     key="detail_level", label_visibility="collapsed")
 analyst_view = view == "Analyst view"
@@ -66,9 +68,12 @@ with st.expander("Compare scenarios"):
         st.dataframe(comparison_rows({name: cached_preset(name) for name in comparison}), hide_index=True)
     else:
         st.caption("Select at least two scenarios to compare.")
+tab_key = f"studio_page_{st.session_state.get('studio_revision', 0)}"
 overview_tab, value_tab, portfolio_tab, sleeve_tab, projection_tab, ai_tab, committee_tab, methods_tab = st.tabs(
-    PAGES, default=st.session_state.pop("studio_tab_target", "Overview"), key=f"studio_page_{st.session_state.get('studio_revision', 0)}"
+    PAGES, default=st.session_state.pop("studio_tab_target", "Overview"), key=tab_key, on_change="rerun"
 )
+if header_ask:
+    open_agent(st.session_state.get(tab_key, "Overview"), prefill=False)
 before = after = None
 checks = {}
 
@@ -126,7 +131,6 @@ if inputs["changes"] or inputs["scenario"] != original_scenario:
 with overview_tab:
     guide("Overview", result, inputs)
     overview(result, decisions, inputs)
-    st.button("Ask the AI →", on_click=go_to_tab, args=("Ask the AI",))
 with value_tab:
     guide("Valuation", result, inputs)
     try:
@@ -142,9 +146,11 @@ with projection_tab:
 with ai_tab:
     guide("Ask the AI", result, inputs)
     st.header("Ask the AI")
-    st.markdown("[Ask the Analyst](#ask-the-analyst) · [Evidence Review (guarded source check)](#ai-evidence)")
+    st.markdown("[Evidence Review (guarded source check)](#ai-evidence)")
     catalog = build_catalog(result, inputs, after, aligned, decisions, analyst_facts(result, inputs, after), before=before)
-    show_chat(catalog, inputs["theme"])
+    show_agent(result, inputs, catalog, tab="Ask the AI", surface="page")
+    with st.expander("Reference-case evidence browser"):
+        show_chat(catalog, inputs["theme"])
     st.divider()
     evidence_review(result, bool(checks) and all(checks.values()))
 with committee_tab:
@@ -154,6 +160,9 @@ with methods_tab:
     guide("Methods", result, inputs)
     methods(result, inputs)
 
+
+if agent_context := st.session_state.pop("open_agent_context", None):
+    agent_dialog(result, inputs, catalog, agent_context)
 
 if anchor := st.session_state.pop("studio_scroll_target", None):
     target = json.dumps(anchor)

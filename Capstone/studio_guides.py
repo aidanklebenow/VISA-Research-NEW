@@ -73,6 +73,7 @@ GUIDES = {
 
 
 def guide(tab, result, inputs, *, trial=None):
+    from studio_agent import open_agent
     question, sections, suggestion = GUIDES[tab]
     candidate = result["candidate"]
     mix = trial if trial and trial["weights"][-1] else candidate
@@ -104,6 +105,7 @@ def guide(tab, result, inputs, *, trial=None):
             for section, instruction in sections.items():
                 st.markdown(f"**{section}**  \n{instruction}")
         st.markdown("**Try this**  \n" + suggestion)
+        st.button("Ask about this tab", key=f"ask_{tab}", on_click=open_agent, args=(tab,))
         if tab != "Methods":
             st.button("Open glossary", key=f"glossary_link_{tab}",
                       on_click=go_to_tab, args=("Methods", "glossary"))

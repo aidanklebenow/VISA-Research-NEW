@@ -66,7 +66,6 @@ def controls(visa):
         st.caption("These inputs drive every page. Reset restores the original case.")
         st.button("Reset to Original Inputs", on_click=reset,
                   help="Restore the published valuation, allocation, presentation and AI form defaults.")
-        st.button("Ask the AI", on_click=go_to_tab, args=("Ask the AI",))
         with st.expander("Original case"):
             st.write(f"{money(original['portfolio_size'])} starting portfolio · {money(original['withdrawal'])}/year withdrawals")
             st.write("55% SGOV / 30% VTI / 15% VXUS · 60 monthly returns")
