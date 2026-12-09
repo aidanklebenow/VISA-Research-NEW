@@ -1,0 +1,42 @@
+# Capstone client experience rebuild
+
+Work in the sibling v3 worktree on `capstone-v3`. Resume at the first unchecked phase. Test, commit and push each completed phase independently. Preserve the locked input file, prediction, changed-input record and seven committee decisions.
+
+## Phase checklist
+
+- [x] 0. Inventory the studio and lock the published outputs.
+- [ ] 1. Explain numbers, expose the full bridge and terminal math, and verify browser interactions.
+- [ ] 2. Add client and analyst views, tab guides, chart captions and the glossary.
+- [ ] 3. Add sidebar presets, comparisons and reset.
+- [ ] 4. Research, cache, add and remove investments in session.
+- [ ] 5. Add the shared tool-using assistant and retain guarded Evidence Review.
+- [ ] 6. Independently recalculate and reconcile to filings.
+- [ ] 7. Map rubric evidence and update the README, manifest and video paths.
+- [ ] 8. Verify a key-free clone, collect browser evidence and leave the app on port 8503.
+
+## Existing number inventory
+
+| Tab | Display and producer |
+| --- | --- |
+| Overview | Visa value, comparison price and ceiling from `decision.evaluate` → `src.visa_model.value` and `sleeve.valuation_cap`. ETF return and volatility from `model.run` → `portfolio.evaluate_mix`. |
+| Valuation | Base, low, high and downside values and football field endpoints from `src.visa_model.run` with `scenario_inputs`. Comparison price from `studio_controls.controls`. WACC from `cost_of_capital`. Dates and year indices from model periods. Revenue, growth, EBIT, margin, taxes, NOPAT, D&A, capex, change in working capital, FCFF, discount factor, and PV from `studio_analysis.pro_forma` and `src.visa_model.advance`. Explicit PV, terminal PV, EV, equity, diluted shares and value per share from `discount`, `value` and `cost_of_capital`. The collapsed bridge is equity minus EV in `studio_tables.bridge_table`. Terminal PV share, price premium and mean annual growth from `valuation_signals`. Implied growth from `src.analysis.reverse_dcf`. WACC and terminal growth grid from `sleeve.sensitivity`. |
+| Portfolio | Number of aligned months from controls and `portfolio.estimate_from_csv`. Weights from `lowest_risk_mix`. Dollars are weight times account size. Donut uses the same weights. Estimates and checks come from `model.evaluate` and `studio_tables.portfolio_flags` with active thresholds. The fixed VTI/IEF 60/40 mix is evaluated in `decision.evaluate`. Frontier coordinates come from `sleeve.frontier`. Stress returns, volatilities, return targets and volatility limits come from `model.stress_suite` and `sensitivity_grid`. |
+| Add a Stock | Visa ceiling from `valuation_cap`, slider from the ceiling and preview from `app.set_preview`. Before/after weights, returns, volatility, reserve and sleeve chart from `sleeve.allocation`. Dollars are weight times account size. Threshold comparisons from `studio_pages.mix_checks`. Correlations from `sleeve.aligned_estimates`. The issuer limit is a committee rule. |
+| Projections | Starting account, scheduled withdrawal and selected mix from controls and the allocation. Year, starting balance, return dollars, withdrawal, ending balance, low/high and plotted paths from `studio_analysis.project_balance`. The band uses the assumed lognormal spread. |
+| Ask the AI | Live valuation, allocation, projection, check and glossary evidence from `studio_ai.analyst_facts` and `studio_catalog.build_catalog`. Guarded source review figures are from the excerpt and current rule checks. |
+| Committee Decision | Fixed decision numbering and figures from `docs/decision-memo.md`. |
+| Data & Methods | Dated evidence from `studio_sources.source_rows`. Window and allocation grid step from controls and `portfolio.grid_allocations`. Suite counts and run date from `verify.py` and `studio_validation.show_validation`. |
+| Shared controls | Baseline account, withdrawal, thresholds, price, ceiling limit and history from `studio_controls.ORIGINAL`. Annual baseline assumptions from `pro_forma`. Fund inclusion, caps and scenario overrides are session inputs. |
+
+## Existing capstone requirements
+
+| Requirement | Where to verify |
+| --- | --- |
+| Guarded GenAI with a challenged response | Ask the AI → Evidence Review, `evidence_review.validate_response`, [saved challenge](where-i-caught-the-ai.md), [manual review](../evidence/ai-manual-review.json). |
+| Locked Changed-Input Record | [Prediction and reconciliation](../lab/prediction.md), [validation record](validation-and-ai-use.md#locked-changed-input-record), and `tests/test_rebuild_reference.py`. |
+| Cross-component test | `tests/test_capstone.py` checks that the ETF screen vetoes a favorable valuation. |
+| Investment action and system-use vote | Committee Decision and [the seven committee decisions](decision-memo.md). |
+| Two opening disclosures | [README](../README.md), [decision memo](decision-memo.md), [video plan](video-plan.md), [launch post](launch-post.md). |
+| Visible executed output | [Base case](../evidence/base-case.json), live studio and [existing browser captures](../evidence/screenshots/ui-v4/). |
+| Key-free operation | AppTest coverage in the existing suite and the verification command in the README. Repeat with a new clone in Phase 8. |
+| README-only run | [Setup and launch](../README.md#start-the-app). |
