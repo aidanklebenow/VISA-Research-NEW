@@ -152,3 +152,12 @@ I self-report that I completed my initial prediction thinking without external A
 The original committee case and the changed risk-free-rate run are covered by the rebuild regression. A separate test independently reconstructs five-year operating cash flows from the valuation-date opening balances and computes terminal reinvestment, WACC, the equity bridge, portfolio risk and year-one balance. Methods displays the saved test count and the filing reconciliation. [Reference regression](../tests/test_rebuild_reference.py) · [Independent recalculation](../tests/test_independent_recalc.py) · [Test record](../evidence/test-results.json)
 
 The new portfolio agent calls bounded tools before returning cited claims. It distinguishes a simulated input change from an action the user applies. The Purdue smoke transcript preserves blocked outputs and a verified offline replay of the recorded WACC answer. The guarded filing excerpt review and original challenged output remain available from the Ask the AI tab. [Agent smoke transcript](../evidence/agent-smoke/purdue-transcript.json) · [Original AI challenge](where-i-caught-the-ai.md)
+
+
+## December 9 live evaluation and retest
+
+Purdue GenAI Studio gpt-oss:120b answered the twelve acceptance questions using the app’s labeled outputs and research tools. The final run sent sixteen requests with at least four seconds between request starts. All twelve responses passed automated coverage checks. Manual review scored eleven as correct and cited. The committee response combined the threshold for renewed research with the requirements for considering a purchase. [Live evaluation](../evidence/agent-live-eval.md)
+
+The app checks that each number appears in its cited evidence with compatible units and context. It supports equivalent precision and explicitly approximate rounding. The repair loop sends the failed sentence, number, and reason back to the model. Verified sentences survive an unsuccessful repair. The redacted rejection log records examples for review. [Guard log](../evidence/agent-guard-log.jsonl) · [Regression tests](../tests/test_agent_evidence_repair.py)
+
+A key-free clone passed all 51 tests and rendered all eight tabs in both views using headless Chrome. The protected valuation inputs, prediction, committee memo, and pre-existing validation record were checked against the previous branch state. [Test results](../evidence/test-results.json) · [Browser checks](../evidence/screenshots/ui-v5/dec09/browser-checks.json)

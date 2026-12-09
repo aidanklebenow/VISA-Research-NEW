@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-09",
+  "browser": "Chrome (headless)",
+  "provider_mode": "key-free",
+  "source_commit": "aeb42483280666cc5d514fc0a89249ca7eaa35a9",
+  "checks": [
+    {
+      "view": "Client view",
+      "tab": "Overview",
+      "status": "rendered",
+      "header_agent": "opened"
+    },
+    {
+      "view": "Client view",
+      "tab": "Valuation",
+      "status": "rendered",
+      "header_agent": "opened"
+    },
+    {
+      "view": "Client view",
+      "tab": "Portfolio",
+      "status": "rendered",
+      "header_agent": "opened"
+    },
+    {
+      "view": "Client view",
+      "tab": "Add an Investment",
+      "status": "rendered",
+      "header_agent": "opened"
+    },
+    {
+      "view": "Client view",
+      "tab": "Projections",
+      "status": "rendered",
+      "header_agent": "opened"
+    },
+    {
+      "view": "Client view",
+      "tab": "Ask the AI",
+      "status": "rendered",
+      "header_agent": "opened"
+    },
+    {
+      "view": "Client view",
+      "tab": "Committee",
+      "status": "rendered",
+      "header_agent": "opened"
+    },
+    {
+      "view": "Client view",
+      "tab": "Methods",
+      "status": "rendered",
+      "header_agent": "opened"
+    },
+    {
+      "view": "Analyst view",
+      "tab": "Overview",
+      "status": "rendered"
+    },
+    {
+      "view": "Analyst view",
+      "tab": "Valuation",
+      "status": "rendered"
+    },
+    {
+      "view": "Analyst view",
+      "tab": "Portfolio",
+      "status": "rendered"
+    },
+    {
+      "view": "Analyst view",
+      "tab": "Add an Investment",
+      "status": "rendered"
+    },
+    {
+      "view": "Analyst view",
+      "tab": "Projections",
+      "status": "rendered"
+    },
+    {
+      "view": "Analyst view",
+      "tab": "Ask the AI",
+      "status": "rendered"
+    },
+    {
+      "view": "Analyst view",
+      "tab": "Committee",
+      "status": "rendered"
+    },
+    {
+      "view": "Analyst view",
+      "tab": "Methods",
+      "status": "rendered"
+    },
+    {
+      "viewport": 1280,
+      "header_agent": "visible",
+      "x": 1195
+    },
+    {
+      "viewport": 1440,
+      "header_agent": "visible",
+      "x": 1355
+    },
+    {
+      "viewport": 1920,
+      "header_agent": "visible",
+      "x": 1835
+    },
+    {
+      "theme": "Light",
+      "viewport": 1280,
+      "header_agent": "visible"
+    },
+    {
+      "theme": "Light",
+      "viewport": 1440,
+      "header_agent": "visible"
+    },
+    {
+      "theme": "Light",
+      "viewport": 1920,
+      "header_agent": "visible"
+    }
+  ]
+}

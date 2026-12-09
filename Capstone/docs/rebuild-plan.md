@@ -6,13 +6,13 @@ Work in the sibling v3 worktree on `capstone-v3`. Resume at the first unchecked 
 
 - [x] 0. Inventory the studio and lock the published outputs.
 - [ ] 1. Explain numbers, expose the full bridge and terminal math, and verify browser interactions.
-- [ ] 2. Add client and analyst views, tab guides, chart captions and the glossary.
+- [x] 2. Add client and analyst views, tab guides, chart captions and the glossary.
 - [x] 3. Add sidebar presets, comparisons and reset.
-- [ ] 4. Research, cache, add and remove investments in session.
-- [ ] 5. Add the shared tool-using assistant and retain guarded Evidence Review.
+- [x] 4. Research, cache, add and remove investments in session.
+- [x] 5. Add the shared tool-using assistant and retain guarded Evidence Review.
 - [x] 6. Independently recalculate and reconcile to filings.
 - [ ] 7. Map rubric evidence and update the README, manifest and video paths.
-- [ ] 8. Verify a key-free clone, collect browser evidence and leave the app on port 8503.
+- [x] 8. Verify a key-free clone, collect browser evidence and leave the app on port 8503.
 
 ## Existing number inventory
 
@@ -100,3 +100,14 @@ The three agent UI captures demonstrate the same dialog across tabs. Valuation r
 1. Finish the provenance inventory for the remaining numeric labels, charts, and tables. Preserve the decision text verbatim.
 2. Finish layout coverage for each tab and support more than one added investment if the eligible-set rules permit it.
 3. Recheck the live Purdue tool loop with a fresh authorized call budget. Confirm SEC contact configuration and verify provider behavior before treating an agent demo as a live recording.
+
+
+## December 9 follow-up and merge verification
+
+- Part A · Question-specific evidence separates portfolio balances and Visa share values. The guard checks rounded figures, metric and case attribution, retries failed sentences, and preserves verified sentences. The final Purdue gpt-oss:120b evaluation scored 11/12 on manual review across 16 paced requests. The committee answer combined the price threshold for reopening research with conditions for a purchase. [Full evaluation](../evidence/agent-live-eval.md) · [Guard rejection log](../evidence/agent-guard-log.jsonl)
+- Part B · The Ask AI drawer follows both palettes. Chrome verified it at 1280 pixels and confirmed that the comparison-price label sits above the plot at both 1280 and 1440 pixels. Every tab has Client-view cards in the reference case. Scenario comparisons, the projection band, frontier and sleeve point hovers, and added-investment amounts gained calculation disclosures. The six-asset search allows one addition at a time with the reference funds, and the Add an Investment screen says so. [Browser captures](../evidence/screenshots/ui-v5/)
+- Part C · The published branch passed all 51 tests, including the original 49 and both independent recalculations, in a fresh clone without .env. Chrome rendered all eight tabs in both modes and opened Ask AI on every tab. The worktree app was restarted on port 8503. [Test results](../evidence/test-results.json) · [Chrome record](../evidence/screenshots/ui-v5/dec09/browser-checks.json)
+
+### Remaining coverage
+
+Phase 1 remains open. Some numeric references in narrative guides and fixed decision text lack individual interactive notes. Some source metadata, research correlations, and scenario comparison cells describe the method without showing every intermediate operand. The committee phrasing test remains a useful check of semantic accuracy beyond numeric attribution.
