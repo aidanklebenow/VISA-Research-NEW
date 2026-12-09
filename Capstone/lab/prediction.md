@@ -47,4 +47,4 @@ Base value fell $40.55 per share, $5.09 more than the predicted $35.46 decline. 
 
 ### AI-Off attestation
 
-I self-report that I completed my initial prediction thinking without external AI assistance. Codex assistance was limited to transcribing and formatting text, running the local Streamlit and audit commands, verifying and documenting the audit results, and managing Git commits and pushes. This attestation covers my initial prediction thinking. The available evidence does not independently verify the AI state during the original run.
+I self-report that I completed my initial prediction thinking without external AI assistance. Codex was used only to transcribe and format text, run local Streamlit and audit commands, document audit results, and manage Git commits and pushes. The original run itself is not independently verified by system logs beyond those recorded outputs.
