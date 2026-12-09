@@ -43,7 +43,7 @@ Work in the sibling v3 worktree on `capstone-v3`. Resume at the first unchecked 
 
 ## Phase 1 checkpoint
 
-The full bridge, terminal schedule, financing assumptions, pro forma arithmetic, projection arithmetic, sensitivity cell calculations and major portfolio formulas are in the live app. Chrome checked 15 hover samples across Valuation, Portfolio, Add a Stock and Projections, and checked focus, Escape and click. Screenshots and the reproducible Playwright check are under `evidence/`.
+The full bridge, terminal schedule, financing assumptions, pro forma arithmetic, projection arithmetic, sensitivity cell calculations and major portfolio formulas are in the live app. Chrome checked 19 hover samples across Overview, Valuation, Portfolio, Add an Investment and Projections, and checked focus, Escape, click, touch and viewport bounds. Screenshots and the reproducible Playwright check are under `evidence/`.
 
 Remaining before Phase 1 can be checked off. Extend calculation-level provenance beyond glossary or raw value disclosures to every remaining KPI, chart point, check, portfolio weight and source-table value. Verify coverage across every tab and confirm touch interactions and viewport bounds. Keep consistent source date and override attribution.
 
@@ -51,7 +51,7 @@ Remaining before Phase 1 can be checked off. Extend calculation-level provenance
 
 Client view is the default. Analyst view expands the valuation schedules, frontier, historical stresses, correlations and projection rows. All eight tabs have a current-case reading guide and a suggested action. Methods has a searchable glossary shared with the evidence catalog. Overview now shows allocation dollars, first-year growth, withdrawals and the illustrative range.
 
-Remaining before Phase 2 can be checked off. Finish consistent card layouts for all tabs, verify the two views in Chrome, and review the guides against sections added in later phases.
+Both views are verified in Chrome. Finish consistent card layouts across tabs and review the guides against sections added in later phases before checking off Phase 2.
 
 ## Phase 3 verification
 
@@ -67,7 +67,7 @@ The existing optimizer supports up to six investments. The current research scre
 
 Ask AI opens a shared research dialog from the header or any tab guide. The full-page agent shares its history with the dialog. The existing guarded Evidence Review and original evidence browser are still available. Mock tests cover tool dispatch, numerical rejection and retry, in-memory valuation changes and dated-cache research. The fund screen has 40 dated Yahoo Finance price series. Missing expense data is excluded from fee screens.
 
-The bounded Purdue smoke run used 15 requests. The initial seven questions were blocked or returned nonconforming responses. A targeted WACC retry returned a JSON array with supported numbers. The updated parser accepts that shape, and the same evidence guard verified the saved answer on replay. See `evidence/agent-smoke/purdue-transcript.json`. Live end-to-end answers for all seven prompts, broader financial-input overrides, and agent screenshots across three tabs remain open. SEC research needs a configured contact and was not exercised live.
+The bounded Purdue smoke run used 15 requests. The initial seven questions were blocked or returned nonconforming responses. A targeted WACC retry returned a JSON array with supported numbers. The updated parser accepts that shape, and the same evidence guard verified the saved answer on replay. See `evidence/agent-smoke/purdue-transcript.json`. Live end-to-end answers for all seven prompts remain open. The app now accepts annual assumptions and fund caps in the sandbox, and the three-tab screenshots use labeled QA replays. SEC research needs a configured contact and was not exercised live.
 
 
 ## Phase 6 verification
@@ -88,3 +88,15 @@ Methods displays the independent recalculation result and a reconciliation to th
 ## Phase 7 checkpoint
 
 README launch and cold-clone instructions, the feature tour, the rubric map, manifest and video demo paths target the v3 branch. The original authorship placeholder and locked record remain intact. Visual checks at the three requested widths are part of the final browser run.
+
+## Phase 8 QA record
+
+The key-free verification suite keeps the published valuation and allocation figures and the locked $226.91 value at 9.73% WACC. The final Chrome run in a separate clone without .env checks all eight tabs in both views, opens Ask AI on every tab, and checks desktop widths and the light palette. The separate provenance test checks 19 hover samples, focus, Escape, click, tap and viewport bounds. The added-fund evidence uses live-fetched SCHD data from the local dated cache.
+
+The three agent UI captures demonstrate the same dialog across tabs. Valuation replays a verified recorded Purdue answer. Overview and Projections use clearly labeled provider fixtures and the real local tools. Live Purdue end-to-end verification remains open after the 15-request smoke cap.
+
+### Resume priorities
+
+1. Finish the provenance inventory for the remaining numeric labels, charts, and tables. Preserve the decision text verbatim.
+2. Finish layout coverage for each tab and support more than one added investment if the eligible-set rules permit it.
+3. Recheck the live Purdue tool loop with a fresh authorized call budget. Confirm SEC contact configuration and verify provider behavior before treating an agent demo as a live recording.
