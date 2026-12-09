@@ -156,9 +156,10 @@ def style(theme):
     .stApp [role="tab"] {background:transparent;padding:.55rem .48rem;white-space:nowrap}
     .stApp [role="tab"][aria-selected="true"] p {color:var(--studio-gold);font-weight:700}
     .stApp [data-testid="stTabContent"] {padding-top:1rem}
-    .stApp .st-key-top_ask_ai {position:fixed;top:3.35rem;right:1.5rem;z-index:50;width:auto}
-    .stApp .st-key-top_ask_ai button {background:var(--studio-gold);color:#1f1c16;
+    .stApp .st-key-top_ask_ai {position:fixed;top:4.25rem;right:1.5rem;z-index:50;width:auto}
+    .stApp .st-key-top_ask_ai button {background:var(--studio-gold);color:var(--studio-bg);
       border-color:var(--studio-gold);font-weight:700}
+    .stApp .st-key-top_ask_ai button p {color:inherit}
     .studio-hero {border-bottom:1px solid var(--studio-line);padding:.35rem 0 .85rem;margin-bottom:.15rem}
     .studio-hero p {margin:.65rem 0 0;color:var(--studio-muted);font-size:.88rem}
     .studio-hero h1 {max-width:950px}
