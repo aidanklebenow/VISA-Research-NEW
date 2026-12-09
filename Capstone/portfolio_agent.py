@@ -24,6 +24,8 @@ PROVIDERS = {
 NO_KEY = "Add GENAI_API_KEY to .env to use the AI agent"
 NUMBER = re.compile(r"(?<![\w.])[-−+]?\$?\d[\d,]*(?:\.\d+)?%?")
 CONTROLS = {"size", "withdrawal", "price", "maximum", "target", "discount", "reserve", "volatility_limit", "history_months"}
+ANNUAL_OVERRIDES = {"annual_revenue_growth": ("annual_growth_anchor", "growth_shift"),
+                    "annual_operating_margin": ("annual_margin_anchor", "cash_expense_shift")}
 ETF_UNIVERSE = (
     "SGOV", "BIL", "SHV", "VGSH", "SCHO", "BND", "AGG", "SCHZ", "IEF", "VGIT",
     "TLT", "LQD", "VCIT", "VCSH", "TIP", "VTIP", "SCHP", "HYG", "VTI", "ITOT",
@@ -36,7 +38,7 @@ TOOL_HELP = {
     "run_what_if": "changes. Example {\"withdrawal\":6000}; sidebar dollars and percentage points, valuation assumptions use decimals (e.g. risk_free:0.0609).",
     "compare_scenarios": "names. Array of up to three exact preset names.",
     "research_ticker": "ticker. Yahoo Finance stock or ETF analytics on the reference history; dated live or cache.",
-    "screen_funds": "criteria. Optional max_cost, min_return, max_volatility, max_correlation as decimals; sort by expense ratio.",
+    "screen_funds": "criteria. Optional max_cost, min_return, max_volatility, max_correlation as decimals and category: bond. Sort by expense ratio.",
     "propose_portfolio_change": "ticker. Compute before/after if eligible; requires a user Apply click.",
     "sec_filing_facts": "ticker. Latest annual revenue, net income and diluted shares from SEC companyfacts when configured.",
     "glossary": "term. Plain-language definition.",
@@ -157,14 +159,36 @@ def run_what_if(result, inputs, changes):
     if not isinstance(changes, dict) or not 1 <= len(changes) <= 12:
         raise ValueError("Provide one to twelve specific input changes.")
     assumptions = result["visa"]["inputs"]
-    numeric_fields = {key for key, value in assumptions.items()
-                      if isinstance(value, (float, int)) and not isinstance(value, bool)}
-    disallowed = set(changes) - CONTROLS - numeric_fields
-    if disallowed or any(isinstance(v, bool) or not isinstance(v, (int, float)) or not isfinite(v)
-                         for v in changes.values()):
-        raise ValueError("Use finite numeric values for supported inputs.")
-    controls = inputs | {key: value for key, value in changes.items() if key in CONTROLS}
-    overrides = inputs.get("overrides", {}) | {key: value for key, value in changes.items() if key not in CONTROLS}
+    controls = dict(inputs)
+    overrides = dict(inputs.get("overrides", {}))
+
+    def finite(value):
+        return type(value) in (int, float) and isfinite(value)
+
+    for key, value in changes.items():
+        if key in CONTROLS and finite(value):
+            controls[key] = value
+        elif key == "fund_limits" and isinstance(value, dict):
+            if set(value) - set(result["tickers"]) or any(not finite(cap) or not 0 <= cap <= 1
+                                                        for cap in value.values()):
+                raise ValueError("Use eligible fund tickers and caps from 0 to 1.")
+            controls[key] = value
+        elif key in ANNUAL_OVERRIDES and isinstance(value, dict):
+            if any(str(year) not in ("1", "2", "3", "4", "5") or not finite(rate)
+                   for year, rate in value.items()):
+                raise ValueError("Annual assumptions need fiscal step 1 through 5 and finite rates.")
+            overrides[key] = {int(year) - 1: rate for year, rate in value.items()}
+        elif finite(assumptions.get(key)) and finite(value):
+            overrides[key] = value
+        elif isinstance(assumptions.get(key), list) and isinstance(value, list) and (
+            len(value) == len(assumptions[key]) and all(finite(item) for item in value)
+        ):
+            overrides[key] = value[:]
+        else:
+            raise ValueError(f"Use supported numeric inputs. Invalid change: {key}.")
+    for key, (anchor, shift) in ANNUAL_OVERRIDES.items():
+        if key in changes:
+            overrides[anchor] = overrides.get(shift, assumptions[shift])
     if not (controls["size"] > 0 and controls["withdrawal"] >= 0 and controls["history_months"] in (36, 48, 60)):
         raise ValueError("The case requires a positive account, a nonnegative withdrawal and a supported history window.")
     modified = evaluate(
@@ -248,6 +272,10 @@ def screen_funds(result, inputs, criteria):
 
     if not isinstance(criteria, dict):
         raise ValueError("Specify screening criteria as named numeric limits.")
+    criteria = dict(criteria)
+    category = criteria.pop("category", None)
+    if category not in (None, "bond"):
+        raise ValueError("The optional category filter accepts bond.")
     fields = {"max_cost", "min_return", "max_volatility", "max_correlation"}
     if set(criteria) - fields or any(isinstance(v, bool) or not isinstance(v, (int, float)) or not isfinite(v)
                                     for v in criteria.values()):
@@ -259,6 +287,11 @@ def screen_funds(result, inputs, criteria):
     for record in universe:
         profile, ticker = record["profile"], record["ticker"]
         cost = profile["expense_ratio"]
+        investment_name = profile["name"].casefold()
+        if category == "bond" and not any(label in investment_name for label in (
+            "bond", "treasury", "t-bill", "inflation-protected", "fixed income"
+        )):
+            continue
         if profile["type"] != "ETF" or profile["currency"] != "USD" or cost is None or cost > criteria.get("max_cost", 1):
             continue
         if ticker in result["tickers"]:
@@ -452,6 +485,8 @@ def run_agent(question, tab, provider, result, inputs, catalog, *, reply=request
                 raise ValueError("Expected a JSON object.")
             if "tool" in parsed:
                 name, args = parsed["tool"], parsed.get("arguments", {})
+                if name == "get_app_state" and args == {}:
+                    args = {"tab": tab}
                 if not isinstance(name, str) or name not in TOOL_HELP:
                     raise ValueError("Unknown tool.")
                 try:

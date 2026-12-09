@@ -11,11 +11,11 @@ from sleeve import allocation, frontier, sensitivity
 from src.analysis import reverse_dcf
 from src.visa_model import run, scenario_inputs
 from studio_analysis import pro_forma, project_balance
-from studio_provenance import allocation_provenance, operating_provenance, projection_provenance, valuation_provenance
+from studio_provenance import allocation_provenance, ceiling_provenance, operating_provenance, projection_provenance, valuation_provenance
 from studio_sources import CAPSTONE, reconciliation_rows, source_rows, view_attribution
 from studio_tables import bridge_table, grid_flags, operating_table, portfolio_flags, projection_flags, valuation_signals
 from studio_validation import show_validation
-from studio_ui import FUNDS, PALETTES, chart, kpi, line, money, pct, share, status, table
+from studio_ui import FUNDS, PALETTES, chart, kpi, line, money, number_note, pct, share, status, table
 
 ROOT = Path(__file__).resolve().parent
 
@@ -45,13 +45,7 @@ def overview(result, decisions, inputs):
         f"Modeled value per Visa share against {share(result['price'])} comparison price. Their gap drives trial eligibility.", first,
         formula=formulas["Value per share"])
     first.caption(f"{share(result['price'])} comparison price")
-    ceiling_formula = (
-        f"Visa ceiling = eligible trial maximum after the valuation and ETF checks = {result['cap']:.2%}. "
-        f"The comparison price is {share(result['price'])}, the base value is {share(result['value'])}, "
-        f"the trial maximum is {inputs['maximum']:.2f}%, and the ETF checks "
-        f"{'pass' if result['portfolio_passes'] else 'fail'}."
-    )
-    kpi("Visa ceiling", pct(result["cap"]), CEILING_HELP, second, formula=ceiling_formula)
+    kpi("Visa ceiling", pct(result["cap"]), CEILING_HELP, second, formula=ceiling_provenance(result, inputs))
     kpi("Est. return", pct(candidate["expected_return"]) if candidate else "—", RETURN_HELP, third,
         formula=allocation_formulas.get(("Annual return", "Estimate")))
     kpi("Est. volatility", pct(candidate["volatility"]) if candidate else "—", RISK_HELP, fourth,
@@ -101,10 +95,13 @@ def valuation(result, theme, *, analyst_view=False):
     implied = reverse_dcf(inputs, history, price=result["price"])
     columns = st.columns(4)
     kpi("Base value", share(result["value"]), "Present value of the modeled business cash flows and balance-sheet adjustments per diluted economic share.", columns[0], formula=formulas["Value per share"])
-    kpi("Low case", share(result["low"]),
-        f"Lower operating-case value per share. The high case is {share(result['high'])}.", columns[1])
-    columns[1].caption(f"{share(result['high'])} high case")
-    kpi("Downside case", share(downside), "Per-share value under the separate downside operating and discount-rate stress.", columns[2])
+    kpi("Low case", share(result["low"]), "Estimated value if the operating outlook is weaker.",
+        columns[1], formula=valuation_provenance(cases["Low"])["Value per share"])
+    columns[1].html(number_note(share(result["high"]),
+                                valuation_provenance(cases["High"])["Value per share"], "Low case")
+                    + " high case")
+    kpi("Downside case", share(downside), "Estimated value if higher rates and weaker operations hit at once.",
+        columns[2], formula=valuation_provenance(cases["Downside"])["Value per share"])
     kpi("WACC", f"{result['wacc']:.2%}", "Weighted average cost of capital. The rate discounts future operating cash flows.", columns[3], formula=formulas["WACC"])
     st.subheader("DCF cases against comparison price", anchor="visa-cases")
     p = PALETTES[theme]
@@ -353,21 +350,24 @@ def mix_checks(mix, inputs):
     }
 
 
-def projections(result, inputs, before, after, theme, *, analyst_view=False):
+def projections(result, inputs, before, after, theme, *, analyst_view=False, added=None):
     st.header("Projections", anchor="projection-chart")
     st.caption("Illustration from historical estimates, not a forecast.")
     st.write(f"{money(inputs['size'])} starting value · {money(inputs['withdrawal'])} scheduled year-end withdrawal")
     candidate = result["candidate"]
-    if not candidate:
-        st.caption("The five-year illustration needs a candidate ETF allocation.")
+    added_candidate = added[1]["candidate"] if added else None
+    if not candidate and not added_candidate:
+        st.caption("The five-year illustration needs a candidate allocation.")
         return
-    cases = [("ETF-only", before or candidate)]
+    cases = [("ETF-only", before or candidate)] if candidate else []
     if result["cap"] > 0 and after:
         cases.append(("With Visa", after))
+    if added_candidate:
+        cases.append((f"With {added[0]['ticker']} eligible", added_candidate))
     fig = go.Figure()
     upper = inputs["size"]
     for name, mix in cases:
-        secondary = name == "With Visa"
+        secondary = name != "ETF-only"
         rows = project_balance(inputs["size"], mix["expected_return"], mix["volatility"], inputs["withdrawal"])
         upper = max(upper, *(row["High"] for row in rows))
         x = [0] + [row["Year"] for row in rows]
@@ -379,6 +379,17 @@ def projections(result, inputs, before, after, theme, *, analyst_view=False):
                                  fillcolor="rgba(139,132,118,.16)" if secondary else "rgba(173,131,52,.17)",
                                  showlegend=False, hoverinfo="skip"))
         formulas = projection_provenance(rows, mix, inputs)
+        if name == cases[0][0]:
+            cards = st.columns(3)
+            last = rows[-1]
+            for column, field, label, meaning in zip(
+                cards, ("Ending balance", "Low", "High"),
+                ("Year-five balance", "Year-five lower range", "Year-five upper range"),
+                ("The central illustration after five annual withdrawals.",
+                 "The lower end of the balance range under the model’s risk assumptions.",
+                 "The upper end of the balance range under the model’s risk assumptions."),
+            ):
+                kpi(label, money(last[field]), meaning, column, formula=formulas[last["Year"], field])
         central = line(x, [start]+[r["Ending balance"] for r in rows], name, theme,
                        secondary=secondary, hovertemplate="Year %{x} · %{customdata}<extra>%{fullData.name}</extra>")
         central.customdata = [f"Starting account = {money(start)}"] + [
@@ -397,12 +408,15 @@ def projections(result, inputs, before, after, theme, *, analyst_view=False):
                    "Low": "Illustrated balance at the lower lognormal bound for this year.",
                    "High": "Illustrated balance at the upper lognormal bound for this year."}, key=f"projection-{name}",
                   flags=projection_flags(rows, inputs["size"], inputs["withdrawal"]),
-                  formulas=formulas)
+                  formulas=formulas, source_key="projection-chart")
 
     fig.update_yaxes(range=[0, upper * 1.04], tickprefix="$", tickformat=",.0f")
     chart(fig, theme, "projection-chart", x_title="Year", y_title="Ending balance (USD)", y_nonnegative=True, height=300)
     st.caption("Likely range (about 2 in 3 outcomes) — not a forecast.")
     st.caption("The shaded range uses a lognormal illustration around the after-withdrawal balance. The approximate coverage comes from the assumed model.")
+    if added:
+        st.caption(f"Additional investment price source: [Yahoo Finance]({added[0]['source']}) "
+                   f"· {'cached as of' if added[0]['cached'] else 'fetched on'} {added[0]['fetched_at'][:10]}.")
 
 
 def committee(decisions):

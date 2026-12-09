@@ -56,6 +56,14 @@ def style(theme):
     .stApp [data-testid="stMetricValue"] {font-size:clamp(1.35rem,2vw,2rem);font-variant-numeric:tabular-nums}
     .stApp [data-testid="stMetricValue"],.stApp [data-testid="stMetricValue"] > div {color:var(--studio-gold)}
     .stApp [data-testid="stMetricLabel"] p {font-size:.83rem;font-weight:600}
+    .stApp [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .number-kpi)
+      > [data-testid="stElementContainer"]:has([data-testid="stMetric"]) {display:none}
+    .number-kpi {min-height:110px; padding:.85rem 1rem; border-radius:10px;
+      border:1px solid var(--studio-line); background:var(--studio-surface)}
+    .number-kpi strong {font-size:.83rem; display:block}
+    .number-kpi .number-note {font-size:clamp(1.35rem,2vw,2rem);color:var(--studio-gold);
+      font-variant-numeric:tabular-nums; display:block; margin:.18rem 0 .35rem}
+    .number-kpi span {display:block; font-size:.82rem; color:var(--studio-muted)}
     .stApp :is(button,summary,[data-testid="stCodeBlock"] pre) {
         background:var(--studio-surface);color:var(--studio-text);border-color:var(--studio-line)
     }
@@ -148,6 +156,9 @@ def style(theme):
     .stApp [role="tab"] {background:transparent;padding:.55rem .48rem;white-space:nowrap}
     .stApp [role="tab"][aria-selected="true"] p {color:var(--studio-gold);font-weight:700}
     .stApp [data-testid="stTabContent"] {padding-top:1rem}
+    .stApp .st-key-top_ask_ai {position:fixed;top:3.35rem;right:1.5rem;z-index:50;width:auto}
+    .stApp .st-key-top_ask_ai button {background:var(--studio-gold);color:#1f1c16;
+      border-color:var(--studio-gold);font-weight:700}
     .studio-hero {border-bottom:1px solid var(--studio-line);padding:.35rem 0 .85rem;margin-bottom:.15rem}
     .studio-hero p {margin:.65rem 0 0;color:var(--studio-muted);font-size:.88rem}
     .studio-hero h1 {max-width:950px}
@@ -212,13 +223,17 @@ def number_note(value, formula, source_key):
 
 
 def kpi(label, value, help_text, column=st, *, formula=None):
-    column.metric(label, value, help=formula or help_text)
-    if formula:
-        column.html(number_note("Calculation", formula, label))
+    if formula and value != "—":
+        panel = column.container()
+        panel.metric(label, value, help=formula)
+        panel.html(f'<div class="number-kpi"><strong>{escape(label)}</strong>'
+                   f'{number_note(value, formula, label)}<span>{escape(help_text)}</span></div>')
+    else:
+        column.metric(label, value, help=help_text)
     column.caption(view_attribution(label, limit=1))
 
 
-def table_markup(rows, help_by_column, *, key, link_column=None, row_help=None, flags=None, group_title=None, formulas=None):
+def table_markup(rows, help_by_column, *, key, link_column=None, row_help=None, flags=None, group_title=None, formulas=None, source_key=None):
     columns = tuple(rows[0])
     escaped_group = escape(group_title) if group_title else None
 
@@ -247,14 +262,14 @@ def table_markup(rows, help_by_column, *, key, link_column=None, row_help=None, 
             description = row_help.get(raw, row_help.get("*", ""))
             icon = tooltip(description, css_class="studio-row-help") if description else ""
             if formula:
-                value = number_note(raw, formula, key)
+                value = number_note(raw, formula, source_key or key)
             return f'<th scope="row">{icon}{value}</th>'
         flag = (flags or {}).get((row[columns[0]], name))
         if formula or re.fullmatch(r"[+−-]?\$?[+−-]?[0-9,.]+(?:%|m shares)?", str(raw)):
             label = row[columns[0]] if name != columns[0] and row_help is not None else name
             description = (row_help or {}).get(label, help_by_column.get(name, ""))
             note = formula or f"{label} = {raw}. {description}"
-            source = label if label in VIEWS else key
+            source = label if label in VIEWS else source_key or key
             value = number_note(raw, f"{note} {flag or ''}".strip(), source)
         if flag:
             value += tooltip(flag, symbol="◇" if raw != "Invalid" else "×", css_class="studio-flag")
@@ -273,7 +288,7 @@ def table(rows, help_by_column, *, key, link_column=None, row_help=None, flags=N
         st.caption("No rows for this case.")
         return
     st.html(table_markup(rows, help_by_column, key=key, link_column=link_column, row_help=row_help,
-                         flags=flags, group_title=group_title, formulas=formulas))
+                         flags=flags, group_title=group_title, formulas=formulas, source_key=source_key))
     st.caption(view_attribution(source_key or key))
     if flags is not None:
         st.caption("Gold outline = notable value — hover for why.")

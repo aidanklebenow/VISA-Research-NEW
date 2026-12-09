@@ -15,7 +15,7 @@ from studio_catalog import build_catalog
 from studio_chat import show_chat
 from studio_controls import ORIGINAL, apply_preset, controls, go_to_tab
 from studio_guides import guide
-from studio_investments import investment_panel
+from studio_investments import comparison_view, investment_panel
 from studio_sources import view_attribution
 from studio_scenarios import PRESETS, comparison_rows, preset_case, summarize
 from studio_pages import committee, methods, mix_checks, overview, portfolio, projections, sleeve_page, valuation
@@ -92,7 +92,7 @@ def set_preview(active):
 with sleeve_tab:
     guide("Add an Investment", result, inputs)
     st.header("Add an Investment")
-    investment_panel(result, inputs)
+    active_investment = investment_panel(result, inputs)
     st.subheader("Single-Stock Sleeve: Visa (V)")
     candidate = result["candidate"]
     if result["cap"] == 0:
@@ -142,10 +142,13 @@ with value_tab:
         st.warning(f"A valuation scenario is unavailable. {error}")
 with portfolio_tab:
     guide("Portfolio", result, inputs)
+    if active_investment:
+        comparison_view(*active_investment, result, inputs)
     portfolio(result, inputs, aligned, inputs["theme"], trial=after, analyst_view=analyst_view)
 with projection_tab:
     guide("Projections", result, inputs, trial=after)
-    projections(result, inputs, before, after, inputs["theme"], analyst_view=analyst_view)
+    projections(result, inputs, before, after, inputs["theme"], analyst_view=analyst_view,
+                added=active_investment)
 with ai_tab:
     guide("Ask the AI", result, inputs)
     st.header("Ask the AI")

@@ -99,13 +99,13 @@ def guide(tab, result, inputs, *, trial=None):
         "Methods": f"The portfolio uses {inputs['history_months']} monthly returns. The current Visa valuation uses a {result['wacc']:.2%} discount rate.",
     }[tab]
     with st.container(border=True):
-        st.markdown(f"**What this tab shows**\n\n{question}")
-        st.markdown("**What this means for the portfolio right now**\n\n" + current)
+        st.markdown(f"**What this tab shows**  \n{question}\n\n"
+                    f"**What this means for the portfolio right now**  \n{current}\n\n"
+                    f"**Try this**  \n{suggestion}")
         with st.expander("How to read each section"):
-            for section, instruction in sections.items():
-                st.markdown(f"**{section}**  \n{instruction}")
-        st.markdown("**Try this**  \n" + suggestion)
-        st.button("Ask about this tab", key=f"ask_{tab}", on_click=open_agent, args=(tab,))
+            st.markdown("\n".join(f"- **{section}** · {instruction}" for section, instruction in sections.items()))
+        ask, glossary = st.columns([1, 5])
+        ask.button("Ask about this tab", key=f"ask_{tab}", on_click=open_agent, args=(tab,))
         if tab != "Methods":
-            st.button("Open glossary", key=f"glossary_link_{tab}",
-                      on_click=go_to_tab, args=("Methods", "glossary"))
+            glossary.button("Open glossary", key=f"glossary_link_{tab}",
+                            on_click=go_to_tab, args=("Methods", "glossary"))

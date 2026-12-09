@@ -181,6 +181,10 @@ def allocation_provenance(mix, estimates, size):
     terms = []
     for (ticker, annual, _), weight in zip(vehicles, mix["weights"]):
         terms.append(f"{weight:.2%} × {annual:.5%}")
+        formulas[ticker, "Weight"] = (
+            f"Portfolio weight = assigned dollars ÷ account size = {dollars(size * weight)} "
+            f"÷ {dollars(size)} = {weight:.2%}. The optimizer tests allocations on its five-point weight grid."
+        )
         formulas[ticker, "Allocation"] = (
             f"Dollars in {ticker} = account size × fund weight = {dollars(size)} × {weight:.2%} "
             f"= {dollars(size * weight)}. This is the amount assigned to the holding."
@@ -207,3 +211,20 @@ def allocation_provenance(mix, estimates, size):
         f"= {mix['reserve_weight']:.2%}. This is the share assigned to the short-term Treasury reserve."
     )
     return formulas
+
+
+def ceiling_provenance(result, inputs):
+    price, base, low, high, cap = (result[key] for key in ("price", "value", "low", "high", "cap"))
+    limit = min(inputs["maximum"] / 100, .07)
+    hurdle = base * (1 - inputs["discount"] / 100)
+    if not result["portfolio_passes"]:
+        return f"Visa ceiling = 0.00% because the ETF screen failed at the {inputs['target']:.2f}% return target."
+    if price >= high or price >= hurdle:
+        return (f"Visa ceiling = 0.00%. The {dollars(price)} comparison price reaches or exceeds "
+                f"the high value {dollars(high)} or the adjusted base hurdle {dollars(hurdle)}.")
+    if price < low:
+        return (f"Visa ceiling = min(trial maximum, issuer cap) = min({inputs['maximum']:.2f}%, 7.00%) "
+                f"= {cap:.2%}. The comparison price {dollars(price)} is below the low case {dollars(low)}.")
+    return (f"Visa ceiling = trial limit × (1 − price ÷ base) = {limit:.2%} × "
+            f"(1 − {dollars(price)} ÷ {dollars(base)}) = {cap:.2%}. "
+            "This is the maximum direct Visa weight eligible for further research.")

@@ -49,6 +49,8 @@ def investment_panel(result, inputs):
             st.warning(str(error))
         else:
             comparison_view(active, comparison, result, inputs)
+            return active, comparison
+    return None
 
 
 def research_card(record, inputs):
