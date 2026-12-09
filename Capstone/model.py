@@ -104,7 +104,7 @@ def run(settings=Settings(), last_36=False, vti_shift=0, *,
 
 
 # REQ[P2-05]: Stress estimates, window, costs and rules | Rubric: Validation, sensitivity, and reproducibility | Evidence: output/results.json
-def stress_suite(base=Settings(), *, history_months=None, fund_limits=None):
+def stress_suite(base=Settings(), *, history_months=None, fund_limits=None, include_estimates=False):
     scenarios = [('Base', base, False, 0),
                  ('VTI estimate lower by 1 percentage point', base, False, -.01),
                  ('Last 36 monthly returns', base, True, 0),
@@ -119,6 +119,8 @@ def stress_suite(base=Settings(), *, history_months=None, fund_limits=None):
         rows.append(dict(scenario=label, settings=settings.__dict__, last_36=short,
                          vti_shift=shift, result=selected,
                          stop=selected is None or selected['model_verdict']=='FAIL'))
+        if include_estimates:
+            rows[-1]["estimates"] = result["estimates"]
     return rows
 
 

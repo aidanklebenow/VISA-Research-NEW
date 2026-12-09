@@ -1,4 +1,9 @@
 """Formulas presented alongside the live valuation outputs."""
+import csv
+from math import sqrt
+from pathlib import Path
+from statistics import mean
+
 from portfolio import covariance_matrix
 from src.visa_model import COSTS, nwc
 from studio_analysis import pro_forma
@@ -228,3 +233,31 @@ def ceiling_provenance(result, inputs):
     return (f"Visa ceiling = trial limit × (1 − price ÷ base) = {limit:.2%} × "
             f"(1 − {dollars(price)} ÷ {dollars(base)}) = {cap:.2%}. "
             "This is the maximum direct Visa weight eligible for further research.")
+
+
+def correlation_provenance(history_months):
+    path = Path(__file__).resolve().parent / "data/prices-with-visa.csv"
+    with path.open(newline="", encoding="utf-8") as file:
+        reader = csv.reader(file)
+        names = next(reader)[1:]
+        prices = [[float(value) for value in row[1:]] for row in reader][-history_months - 1:]
+    returns = [[end / beginning - 1 for beginning, end in zip(first, second)]
+               for first, second in zip(prices, prices[1:])]
+    centered = []
+    for column in zip(*returns):
+        average = mean(column)
+        centered.append([value - average for value in column])
+    formulas = {}
+    for name, left in zip(names, centered):
+        left_squares = sum(value * value for value in left)
+        for other, right in zip(names, centered):
+            right_squares = sum(value * value for value in right)
+            products = sum(a * b for a, b in zip(left, right))
+            coefficient = products / sqrt(left_squares * right_squares)
+            formulas[name, other] = (
+                f"Correlation of {name} and {other} = sum of paired return deviations ÷ "
+                f"√(left squared deviations × right squared deviations) = {products:.7f} ÷ "
+                f"√({left_squares:.7f} × {right_squares:.7f}) = {coefficient:.3f}. "
+                "Values near one indicate that both assets tended to move together."
+            )
+    return formulas

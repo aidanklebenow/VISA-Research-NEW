@@ -11,7 +11,7 @@ from sleeve import allocation, frontier, sensitivity
 from src.analysis import reverse_dcf
 from src.visa_model import run, scenario_inputs
 from studio_analysis import pro_forma, project_balance
-from studio_provenance import allocation_provenance, ceiling_provenance, operating_provenance, projection_provenance, valuation_provenance
+from studio_provenance import allocation_provenance, ceiling_provenance, correlation_provenance, operating_provenance, projection_provenance, valuation_provenance
 from studio_sources import CAPSTONE, reconciliation_rows, source_rows, view_attribution
 from studio_tables import bridge_table, grid_flags, operating_table, portfolio_flags, projection_flags, valuation_signals
 from studio_validation import show_validation
@@ -230,7 +230,7 @@ def portfolio(result, inputs, aligned, theme, trial=None, *, analyst_view=False)
                                    texttemplate="%{label} %{percent} · %{customdata}",
                                    marker=dict(colors=[p["gold"], p["muted"], p["line"], p["soft"], p["text"]],
                                                line=dict(color=p["surface"], width=2)),
-                                   hovertemplate="%{label} · %{percent} × account size = %{customdata}<extra></extra>"))
+                                   hovertemplate=f"%{{label}} · %{{percent}} × {money(inputs['size'])} = %{{customdata}}<extra></extra>"))
             fig.update_layout(showlegend=False)
             chart(fig, theme, "allocation-donut", height=250)
         with right:
@@ -254,15 +254,23 @@ def portfolio(result, inputs, aligned, theme, trial=None, *, analyst_view=False)
         st.subheader("Efficient frontier", anchor="frontier")
         if aligned:
             points = cached_frontier(aligned, result["cap"], inputs["reserve"]/100,
-                                     inputs["volatility_limit"]/100, inputs["fund_limits"])
+                                     inputs["volatility_limit"]/100, inputs["fund_limits"], include_weights=True)
             if points:
                 fig = go.Figure()
                 for name in ("ETF Only", "Visa Permitted"):
                     if name == "Visa Permitted" and result["cap"] < .05:
                         continue
                     series = [row for row in points if row["Universe"] == name]
-                    fig.add_trace(line([p["Volatility (%)"] for p in series], [p["Return (%)"] for p in series],
-                                       name, theme, secondary=name == "Visa Permitted", hovertemplate="%{x:.1f}% volatility · %{y:.1f}% return"))
+                    trace = line([p["Volatility (%)"] for p in series], [p["Return (%)"] for p in series],
+                                 name, theme, secondary=name == "Visa Permitted",
+                                 hovertemplate="%{customdata}<br>Annual volatility = %{x:.3f}%<extra>%{fullData.name}</extra>")
+                    trace.customdata = [
+                        "Annual return = " +
+                        " + ".join(f"{ticker} {weight:.0%} × {annual:.3%}"
+                                   for weight, (ticker, annual, _) in zip(point["Weights"], aligned["vehicles"]) if weight)
+                        + f" = {point['Return (%)']:.3f}%" for point in series
+                    ]
+                    fig.add_trace(trace)
                 markers = [("Current ETF portfolio", candidate, result["tickers"]),
                            ("60/40 benchmark", benchmark, result["tickers"])]
                 if trial and trial["weights"][-1] > 0:
@@ -288,16 +296,34 @@ def portfolio(result, inputs, aligned, theme, trial=None, *, analyst_view=False)
         st.caption("Project 2’s stress definitions applied to the active ETF case. Each row changes the named assumption and holds the other settings fixed.")
         settings = Settings(**result["settings"])
         options = {"history_months": inputs["history_months"], "fund_limits": inputs["fund_limits"]}
+        stresses = cached_stresses(settings, **options, include_estimates=True)
+        stress_formulas = {}
+        for stress in stresses:
+            if stress["result"]:
+                formulas = allocation_provenance(stress["result"], stress["estimates"], inputs["size"])
+                stress_formulas[stress["scenario"], "Return"] = formulas["Annual return", "Estimate"]
+                stress_formulas[stress["scenario"], "Volatility"] = formulas["Annual volatility", "Estimate"]
         table([{"Scenario": row["scenario"], "Return": pct(row["result"]["expected_return"]) if row["result"] else "—",
                 "Volatility": pct(row["result"]["volatility"]) if row["result"] else "—",
-                "Verdict": "Stop" if row["stop"] else "Pass"} for row in cached_stresses(settings, **options)],
+                "Verdict": "Stop" if row["stop"] else "Pass"} for row in stresses],
               {"Scenario": "Published stress assumption.", "Return": RETURN_HELP, "Volatility": RISK_HELP,
-               "Verdict": "Stop means the modeled candidate is absent or fails a numerical check."}, key="p2-stress")
+               "Verdict": "Stop means the modeled candidate is absent or fails a numerical check."},
+              key="p2-stress", formulas=stress_formulas)
+        stress_grid = cached_grid(settings, **options)
         grid = [{"Return target": pct(row["target"]), **{
-            f"{cell['limit']:.2%}": cell["verdict"] for cell in row["cells"]}}
-                for row in cached_grid(settings, **options)]
+            f"{cell['limit']:.2%}": cell["verdict"] for cell in row["cells"]}} for row in stress_grid]
+        grid_details = {
+            (pct(row["target"]), f"{cell['limit']:.2%}"): (
+                f"Volatility check = {cell['volatility']:.4%} ≤ {cell['limit']:.2%}. "
+                f"The return target is {row['target']:.2%}. Result: {cell['verdict']}."
+                if cell["volatility"] is not None else
+                f"Eligible allocation count = 0 at the {row['target']:.2%} return target under these constraints."
+            )
+            for row in stress_grid for cell in row["cells"]
+        }
         table(grid, {column: "Required annual return." if column == "Return target" else
-                     "Portfolio verdict at this volatility ceiling." for column in grid[0]}, key="p2-grid")
+                     "Portfolio verdict at this volatility ceiling." for column in grid[0]},
+              key="p2-grid", formulas=grid_details)
 
 
 def holdings_table(mix, names, size, key, estimates):
@@ -336,7 +362,7 @@ def sleeve_page(result, inputs, aligned, before, after, checks, theme, *, analys
                     for name, values in zip(names, aligned["correlations"])]
             table(rows, {"Asset": "Asset whose monthly returns are compared.", **{
                 name: f"Correlation with {name}. +1 moves together, −1 moves in opposite directions." for name in names}},
-                  key="correlation")
+                  key="correlation", formulas=correlation_provenance(aligned["months"]))
 
     st.subheader("How valuation sets the ceiling", anchor="sleeve-rule")
     st.write("The ETF screen must pass. The ceiling is zero when price reaches the high case or fails the required discount to base value. Below the low case, the trial maximum applies, capped at 7%. Within the eligible range, the ceiling scales by the discount to base value. Visa is funded proportionally from the ETFs.")

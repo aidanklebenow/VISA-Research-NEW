@@ -69,7 +69,7 @@ def visa_issuer_weight(weights, holdings):
     return weights[-1] + sum(w * (h or 0) for w, h in zip(weights, holdings))
 
 
-def frontier(estimates, direct_ceiling, reserve=.10, volatility_limit=.10, fund_limits=None):
+def frontier(estimates, direct_ceiling, reserve=.10, volatility_limit=.10, fund_limits=None, *, include_weights=False):
     """Find non-dominated grid points within the modeled reserve and risk ceilings."""
     vehicles = estimates["vehicles"]
     covariance = covariance_matrix(vehicles, estimates["correlations"])
@@ -80,16 +80,18 @@ def frontier(estimates, direct_ceiling, reserve=.10, volatility_limit=.10, fund_
             continue
         risk = portfolio_volatility(weights, covariance)
         if risk <= volatility_limit:
-            pair = (risk, expected_return(weights, vehicles))
+            pair = (risk, expected_return(weights, vehicles), tuple(weights) if include_weights else None)
             points[1].append(pair)
             if weights[-1] == 0:
                 points[0].append(pair)
     rows = []
     for label, series in zip(("ETF Only", "Visa Permitted"), points):
         best = float("-inf")
-        for risk, reward in sorted(series, key=lambda pair: (pair[0], -pair[1])):
+        for risk, reward, weights in sorted(series, key=lambda pair: (pair[0], -pair[1])):
             if reward > best:
                 best = reward
                 rows.append({"Volatility (%)": 100 * risk, "Return (%)": 100 * reward,
                              "Universe": label})
+                if include_weights:
+                    rows[-1]["Weights"] = weights
     return rows
