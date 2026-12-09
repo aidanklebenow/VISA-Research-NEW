@@ -45,6 +45,4 @@ Reconciliation:
 
 Base value fell $40.55 per share, $5.09 more than the predicted $35.46 decline. Terminal value represented 76.1% of baseline enterprise value. With terminal growth fixed at 3.00%, the higher WACC widened the `WACC - g` spread from 5.74% to 6.73%, reducing undiscounted terminal value. The higher WACC then reduced its present value through five years of discounting and also reduced the present value of the explicit cash flows. These two effects on terminal value explain the model's sensitivity to the shock.
 
-### AI-Off attestation
-
-I self-report that I completed my initial prediction thinking without external AI assistance. Codex assistance was limited to transcribing and formatting text, running the local Streamlit and audit commands, verifying and documenting the audit results, and managing Git commits and pushes. This attestation covers my initial prediction thinking. The available evidence does not independently verify the AI state during the original run.
+AI-Off Attestation: AI was closed while I formulated and locked my prediction prior to running the modified model.
