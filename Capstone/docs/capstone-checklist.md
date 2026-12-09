@@ -48,7 +48,7 @@ The in-app AI component must do work the calculations cannot, have an output gua
 | README-startable version and live changed-input demo | AI-allowed build, Aidan presents | Dec 3 | Demonstrate a development input |
 | Consult on weak evidence, AI challenge and portfolio limits | AI-allowed preparation, Aidan attends | Dec 8 | Consultation studio |
 | Mandate, investment action, system vote and reasons | HUMAN-ONLY | Dec 10 | [Recorded in the decision memo](decision-memo.md#committee-decision) |
-| Locked prediction and AI-off run | HUMAN-ONLY | Dec 10 | Pending |
+| Locked prediction and AI-off run | HUMAN-ONLY | Dec 10 | Done — see lab/prediction.md |
 | Memo, validation, launch post and manifest assembly | AI-allowed with human decisions | Dec 10 | See repository documents |
 | Three recordings and corrected transcripts | HUMAN-ONLY narration, AI-allowed transcript cleanup | Dec 10 | Pending |
 | Brightspace submission | HUMAN-ONLY | Dec 10 | Pending |
