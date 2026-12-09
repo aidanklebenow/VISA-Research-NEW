@@ -4,4 +4,4 @@
 
 Aidan reports sending Dr. Z an email and awaiting his reply.
 
-[AIDAN TO WRITE] Insert the sent email and any reply verbatim.
+Not required — Edition A/B are not submitted for the capstone

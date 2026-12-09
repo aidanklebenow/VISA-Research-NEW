@@ -2,7 +2,7 @@
 
 OpenAI Codex assisted with software, validation, and structure. The analysis and decisions belong to Aidan Klebenow. Education, not investment advice.
 
-[AIDAN TO WRITE]
+Superseded by docs/launch-post.md
 
 - Problem: a company can appear inexpensive while the portfolio constraints still rule it out.
 - Build: link Visa valuation to the ETF portfolio and show how combined risk moves as Visa enters the mix.
