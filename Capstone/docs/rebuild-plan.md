@@ -7,7 +7,7 @@ Work in the sibling v3 worktree on `capstone-v3`. Resume at the first unchecked 
 - [x] 0. Inventory the studio and lock the published outputs.
 - [ ] 1. Explain numbers, expose the full bridge and terminal math, and verify browser interactions.
 - [ ] 2. Add client and analyst views, tab guides, chart captions and the glossary.
-- [ ] 3. Add sidebar presets, comparisons and reset.
+- [x] 3. Add sidebar presets, comparisons and reset.
 - [ ] 4. Research, cache, add and remove investments in session.
 - [ ] 5. Add the shared tool-using assistant and retain guarded Evidence Review.
 - [ ] 6. Independently recalculate and reconcile to filings.
@@ -52,3 +52,7 @@ Remaining before Phase 1 can be checked off. Extend calculation-level provenance
 Client view is the default. Analyst view expands the valuation schedules, frontier, historical stresses, correlations and projection rows. All eight tabs have a current-case reading guide and a suggested action. Methods has a searchable glossary shared with the evidence catalog. Overview now shows allocation dollars, first-year growth, withdrawals and the illustrative range.
 
 Remaining before Phase 2 can be checked off. Finish consistent card layouts for all tabs, verify the two views in Chrome, and review the guides against sections added in later phases.
+
+## Phase 3 verification
+
+All eleven presets use session controls. The market stress uses the existing 5% volatility ceiling. The rate preset uses a WACC shift and links to the separate exact locked run. The comparison supports two or three named cases. The suite verifies each preset, the original outputs and the in-memory rate override.

@@ -4,13 +4,9 @@ import streamlit as st
 from help_text import help_for
 from studio_analysis import pro_forma
 from studio_ui import FUNDS, money, pct, share
+from studio_scenarios import ORIGINAL, PRESETS, original_settings, describe_change
 
 
-ORIGINAL = {
-    "portfolio_size": 100000.0, "withdrawal": 4000.0, "target": 7.5, "volatility_limit": 10.0,
-    "reserve": 10.0, "price": 402.61, "maximum": 0.0, "discount": 0.0,
-    "history_months": 60, "appearance": "Dark",
-}
 
 
 def reset():
@@ -23,6 +19,19 @@ def go_to_tab(tab, anchor=None):
     st.session_state["studio_revision"] = st.session_state.get("studio_revision", 0) + 1
     st.session_state["studio_tab_target"] = tab
     st.session_state["studio_scroll_target"] = anchor
+
+
+def apply_preset(name=None):
+    name = name or st.session_state["scenario_name"]
+    fields = set(original_settings())
+    fields.update(("cash_expense_shift", "terminal_growth", "funds", "sleeve", "select_preview_weight"))
+    fields.update(f"{kind}_{year}" for kind in ("growth", "margin") for year in range(1, 6))
+    fields.update(f"limit_{ticker}" for ticker in tuple(FUNDS)[:-1])
+    for key in fields - {"appearance"}:
+        st.session_state.pop(key, None)
+    st.session_state.update(PRESETS[name].changes)
+    if not st.session_state.get("scenario_name") == name:
+        st.session_state["scenario_name"] = name
 
 
 def controls(visa):
@@ -39,10 +48,20 @@ def controls(visa):
             st.caption(f"Blank — using original value {formatter(initial)}")
             return initial
         if current != initial:
-            changes.append(f"{label}: {formatter(current)}")
+            changes.append(f"{label} {formatter(initial)} → {formatter(current)}")
         return current
 
     with st.sidebar:
+        scenario = st.selectbox("Scenarios", tuple(PRESETS), key="scenario_name",
+                                on_change=apply_preset)
+        preset = PRESETS[scenario]
+        with st.container(border=True):
+            st.write(preset.for_client)
+            for key, value in preset.changes.items():
+                st.caption(describe_change(key, original_settings()[key], value))
+            st.write(preset.watch)
+            if scenario == "Rates up 1%":
+                st.markdown("[Locked risk-free-rate test](https://github.com/aidanklebenow/VISA-Research-NEW/blob/capstone-v3/Capstone/lab/prediction.md)")
         st.header("Model Inputs", help="Shared research inputs for the valuation, allocation, risk and projection pages.")
         st.caption("These inputs drive every page. Reset restores the original case.")
         st.button("Reset to Original Inputs", on_click=reset,
@@ -139,4 +158,4 @@ def controls(visa):
     return dict(size=size, withdrawal=withdrawal, price=price, maximum=maximum, discount=discount,
                 overrides=overrides, target=target, volatility_limit=volatility_limit, reserve=reserve,
                 history_months=window, fund_limits=limits if any(v != 1 for v in limits.values()) else None,
-                theme=theme, changes=changes)
+                theme=theme, changes=changes, scenario=scenario)

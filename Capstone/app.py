@@ -12,8 +12,9 @@ from studio_provenance import POPOVER_SCRIPT
 from studio_ai import analyst_facts, ceiling_reasons, evidence_review
 from studio_catalog import build_catalog
 from studio_chat import show_chat
-from studio_controls import ORIGINAL, controls, go_to_tab
+from studio_controls import ORIGINAL, apply_preset, controls, go_to_tab
 from studio_guides import guide
+from studio_scenarios import PRESETS, comparison_rows, preset_case, summarize
 from studio_pages import committee, methods, mix_checks, overview, portfolio, projections, sleeve_page, valuation
 from studio_ui import PAGES, TITLE, hero, pct, style
 
@@ -53,7 +54,17 @@ memo = (Path(__file__).resolve().parent / "docs" / "decision-memo.md").read_text
 section = memo.split("## Committee Decision\n", 1)[1].split("\n## Model Evidence", 1)[0]
 decisions = [entry.strip().split("\n\n", 1) for entry in section.split("### ")[1:]]
 
-banner = st.empty()
+cached_preset = st.cache_data(show_spinner=False)(preset_case)
+original_scenario = next(iter(PRESETS))
+banner = st.container()
+with st.expander("Compare scenarios"):
+    comparison = st.multiselect("Choose two or three presets", tuple(PRESETS),
+                                default=(original_scenario, "Visa on sale"),
+                                max_selections=3, key="scenario_comparison")
+    if len(comparison) >= 2:
+        st.dataframe(comparison_rows({name: cached_preset(name) for name in comparison}), hide_index=True)
+    else:
+        st.caption("Select at least two scenarios to compare.")
 overview_tab, value_tab, portfolio_tab, sleeve_tab, projection_tab, ai_tab, committee_tab, methods_tab = st.tabs(
     PAGES, default=st.session_state.pop("studio_tab_target", "Overview"), key=f"studio_page_{st.session_state.get('studio_revision', 0)}"
 )
@@ -101,8 +112,14 @@ with sleeve_tab:
             inputs["changes"].append(f"Trial Visa weight: {pct(selected)}")
     sleeve_page(result, inputs, aligned, before, after, checks, inputs["theme"], analyst_view=analyst_view)
 
-if inputs["changes"]:
-    banner.info("Modified case · " + " · ".join(inputs["changes"]))
+if inputs["changes"] or inputs["scenario"] != original_scenario:
+    with banner:
+        st.info("Modified case · " + inputs["scenario"] + " · " + " · ".join(inputs["changes"]))
+        st.button("Back to original case", on_click=apply_preset, args=(original_scenario,))
+        with st.expander("Current case compared with the original"):
+            case = summarize(result, inputs["size"], inputs["withdrawal"])
+            st.dataframe(comparison_rows({original_scenario: cached_preset(original_scenario),
+                                          "Current case": case}), hide_index=True)
 
 with overview_tab:
     guide("Overview", result, inputs)
