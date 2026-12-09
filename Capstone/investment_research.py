@@ -47,12 +47,15 @@ def fetch_yahoo(ticker, start, end):
         "sector": "sector", "description": "longBusinessSummary", "expense_ratio": "netExpenseRatio",
     }.items()}
     profile["name"] = profile["name"] or info.get("shortName") or ticker
-    profile.update(type=asset_type, holdings=[])
+    # quoteSummary presents netExpenseRatio in percentage points.
+    ratio = profile["expense_ratio"]
+    profile["expense_ratio"] = ratio / 100 if isinstance(ratio, (float, int)) else None
+    profile.update(type=asset_type, holdings=[], expense_ratio_unit="fraction")
     if asset_type == "ETF":
         try:
             fund = instrument.funds_data
-            expense = fund.fund_overview.get("AnnualReportExpenseRatio")
-            if expense is not None and isfinite(float(expense)):
+            expense = fund.fund_operations.loc["Annual Report Expense Ratio", ticker]
+            if isinstance(expense, (float, int)) and isfinite(expense):
                 profile["expense_ratio"] = float(expense)
             holdings = fund.top_holdings
             profile["holdings"] = [
@@ -85,6 +88,12 @@ def research_ticker(symbol, *, refresh=False, offline=False, cache_dir=CACHE, fe
             try:
                 payload = json.loads(path.read_text())
                 validate_prices(payload["prices"], rows)
+                profile = payload["profile"]
+                if profile.get("expense_ratio_unit") != "fraction":
+                    ratio = profile.get("expense_ratio")
+                    if isinstance(ratio, (int, float)):
+                        profile["expense_ratio"] = ratio / 100
+                    profile["expense_ratio_unit"] = "fraction"
                 return payload | {"cached": True}
             except (OSError, ValueError, KeyError, TypeError):
                 continue
