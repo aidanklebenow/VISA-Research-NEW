@@ -14,6 +14,7 @@ from studio_catalog import build_catalog
 from studio_chat import show_chat
 from studio_controls import ORIGINAL, apply_preset, controls, go_to_tab
 from studio_guides import guide
+from studio_investments import investment_panel
 from studio_scenarios import PRESETS, comparison_rows, preset_case, summarize
 from studio_pages import committee, methods, mix_checks, overview, portfolio, projections, sleeve_page, valuation
 from studio_ui import PAGES, TITLE, hero, pct, style
@@ -82,9 +83,10 @@ def set_preview(active):
 
 
 with sleeve_tab:
-    guide("Add a Stock", result, inputs)
-    st.header("Add a Stock")
-    st.caption("Single-Stock Sleeve: Visa (V)")
+    guide("Add an Investment", result, inputs)
+    st.header("Add an Investment")
+    investment_panel(result, inputs)
+    st.subheader("Single-Stock Sleeve: Visa (V)")
     candidate = result["candidate"]
     if result["cap"] == 0:
         st.info("Visa ceiling is 0.0%. " + " ".join(ceiling_reasons(result, inputs)))

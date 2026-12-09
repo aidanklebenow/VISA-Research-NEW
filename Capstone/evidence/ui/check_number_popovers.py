@@ -17,7 +17,7 @@ def main():
         page.goto(os.environ.get("CAPSTONE_TEST_URL", "http://127.0.0.1:8503"))
         page.wait_for_function("window.capstoneNumberNotes === true")
         popover = page.locator("#number-provenance")
-        for name, count in (("Overview", 4), ("Valuation", 9), ("Portfolio", 3), ("Add a Stock", 1), ("Projections", 2)):
+        for name, count in (("Overview", 4), ("Valuation", 9), ("Portfolio", 3), ("Add an Investment", 1), ("Projections", 2)):
             page.get_by_role("tab", name=name, exact=True).click()
             buttons = page.locator(".number-note:visible")
             for index in range(count):

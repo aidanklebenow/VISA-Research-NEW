@@ -430,7 +430,7 @@ def methods(result, inputs):
         if term in ("Withdrawal", "Lognormal range"):
             appears = "Projections"
         elif term in ("Issuer look-through", "Valuation ceiling", "Mandate", "Comparison price"):
-            appears = "Valuation, Add a Stock or Committee"
+            appears = "Valuation, Add an Investment or Committee"
         elif term in ("Volatility", "Correlation", "60/40", "ETF", "Efficient frontier", "Covariance",
                       "SGOV", "IEF", "LQD", "VTI", "VXUS", "Rebalancing", "Drawdown", "Adjusted close",
                       "Return target", "Annualized return", "Reserve"):

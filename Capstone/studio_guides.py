@@ -34,9 +34,10 @@ GUIDES = {
          "Project 2 stresses and sensitivity grid": "Find which assumptions turn a passing screen into a stop."},
         "Raise the Treasury bill minimum and watch what happens to estimated return and risk.",
     ),
-    "Add a Stock": (
-        "How would a trial position in Visa change the account?",
-        {"ETF-only and With Visa": "Compare dollar allocations after funding Visa proportionally from the ETFs.",
+    "Add an Investment": (
+        "How would an additional fund or stock change the account?",
+        {"Fund or stock research": "Look up a profile, historical results and how the asset moved with each existing fund.",
+         "ETF-only and With Visa": "Compare dollar allocations after funding Visa proportionally from the ETFs.",
          "Risk and return along the sleeve": "See how the two estimates move as the trial weight rises.",
          "Return correlations": "Higher values mean the assets moved more closely together in the same history.",
          "Valuation ceiling": "Read the conditions the trial must clear before the slider becomes available."},
@@ -90,7 +91,7 @@ def guide(tab, result, inputs, *, trial=None):
         "Overview": f"{fit} {verdict}",
         "Valuation": f"{verdict} Cash flows after the explicit forecast account for {result['visa']['valuation']['terminal_share']:.1%} of the modeled business value.",
         "Portfolio": f"{fit} The fixed benchmark estimates {result['benchmark']['volatility']:.2%} volatility on the selected history.",
-        "Add a Stock": f"{verdict} The trial is funded from the ETF holdings if the screen permits it.",
+        "Add an Investment": f"{verdict} The trial is funded from the ETF holdings if the screen permits it.",
         "Projections": outlook,
         "Ask the AI": f"{fit} The comparison price supplied to the model is {price}.",
         "Committee": f"{verdict} The decisions below describe the original committee case.",

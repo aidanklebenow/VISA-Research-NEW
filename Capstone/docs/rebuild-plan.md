@@ -56,3 +56,9 @@ Remaining before Phase 2 can be checked off. Finish consistent card layouts for 
 ## Phase 3 verification
 
 All eleven presets use session controls. The market stress uses the existing 5% volatility ceiling. The rate preset uses a WACC shift and links to the separate exact locked run. The comparison supports two or three named cases. The suite verifies each preset, the original outputs and the in-memory rate override.
+
+## Phase 4 checkpoint
+
+Add an Investment researches the bundled window using adjusted Yahoo Finance data, with an explicit cache-only option and an atomic dated cache. Live SCHD research returned 60 aligned returns. Mock tests cover ETF and stock allocation, removal, reset and offline fallback. The added candidate uses the existing grid and caps a single stock by the lower of the trial maximum and the issuer ceiling.
+
+The existing optimizer supports up to six investments. The current research screen compares one new USD investment alongside the five original funds. The resulting comparison appears on Add an Investment. Propagating an approved added allocation into the portfolio and projection displays and supporting a larger eligible universe remain open.

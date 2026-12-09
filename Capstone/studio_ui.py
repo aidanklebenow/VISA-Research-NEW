@@ -9,7 +9,7 @@ from studio_sources import SOURCES, VIEWS, view_attribution
 
 TITLE = "Portfolio Trust — Valuation & Allocation Studio"
 SUBTITLE = "Built by Aidan Klebenow · Purdue University · FIN 43900 Capstone"
-PAGES = ("Overview", "Valuation", "Portfolio", "Add a Stock", "Projections",
+PAGES = ("Overview", "Valuation", "Portfolio", "Add an Investment", "Projections",
          "Ask the AI", "Committee", "Methods")
 FUNDS = {
     "SGOV": "Short-term U.S. Treasury bills",

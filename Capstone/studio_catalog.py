@@ -111,12 +111,12 @@ def build_catalog(result, inputs, after, aligned, decisions, base_facts, *, befo
         elif identifier == "benchmark.6040":
             metadata = ("Portfolio", "benchmark", "60/40 comparison")
         elif identifier in ("etf.risk", "etf.return", "sleeve.risk"):
-            metadata = ("Add a Stock", "after", "With-Visa portfolio") if identifier.startswith("sleeve") else (
+            metadata = ("Add an Investment", "after", "With-Visa portfolio") if identifier.startswith("sleeve") else (
                 "Portfolio", "frontier", "Return, volatility and frontier")
         elif identifier.startswith("etf."):
             metadata = ("Portfolio", "etf-allocation", "ETF allocation")
         elif identifier in ("visa.ceiling", "visa.rule"):
-            metadata = ("Add a Stock", "sleeve-rule", "Valuation ceiling rule")
+            metadata = ("Add an Investment", "sleeve-rule", "Valuation ceiling rule")
         else:
             metadata = ("Valuation", "visa-cases", "DCF cases")
         add(identifier, text, *metadata)
