@@ -1,12 +1,12 @@
 # Portfolio Trust — Valuation & Allocation Studio
 
-OpenAI Codex assisted with software, validation and documentation. Purdue GenAI Studio supports public-source evidence review when enabled.
+OpenAI Codex assisted with the build, validation and documentation. Purdue GenAI Studio with gpt-oss:120b is the default in-app research provider. Claude assisted with review and prompt design.
 
 The analysis and committee decision belong to Aidan Klebenow. Education, not investment advice.
 
 **Built by Aidan Klebenow · Purdue University · FIN 43900 Capstone**
 
-The studio links a corporate valuation to an allocation ceiling and portfolio checks. **Single-Stock Sleeve: Visa (V)** is the supported worked example. The committee decisions address the reference case.
+The studio shows how the proposed portfolio divides an account among funds, how far the historical return estimate clears the target, and how annual withdrawals affect the balance. It also estimates what Visa is worth and sets a limit for researching a direct position. The committee decisions address the published reference case.
 
 ## Committee Decision
 
@@ -21,18 +21,16 @@ I vote to approve the app for research and screening use only.
 Install Git and Python 3.14. From any folder where you keep projects, enter:
 
 ```sh
-git clone --branch capstone-v2 https://github.com/aidanklebenow/VISA-Research-NEW.git
+git clone --branch capstone-v3 https://github.com/aidanklebenow/VISA-Research-NEW.git
 cd VISA-Research-NEW/Capstone
 ```
-
-For a studio branch review, use `--branch capstone-ui` in the clone command.
 
 On Mac, keep the virtual environment outside iCloud Drive and other synced folders:
 
 ```sh
 python3.14 -m venv "$HOME/.venvs/capstone"
 "$HOME/.venvs/capstone/bin/python" -m pip install -r requirements.txt
-"$HOME/.venvs/capstone/bin/python" -m streamlit run app.py
+./run_app.sh
 ```
 
 On Windows PowerShell:
@@ -44,20 +42,32 @@ py -3.14 -m venv $capstoneVenv
 & "$capstoneVenv\Scripts\python.exe" -m streamlit run app.py
 ```
 
-On Mac, after installation, run `./run_app.sh` from `Capstone/`. It loads the ignored `.env` if present and launches the same app. Open **Ask the AI** for the common-question menu or free-text chat. Questions use the selected provider when credentials are available. The key-free app labels local answers as pre-written fact summaries. Cited evidence cards link to the corresponding views.
+From `Capstone/` on Mac, run `./run_app.sh`. The script loads the ignored `.env` when present. Open **Ask AI** at the top right or **Ask the AI** for the full research workspace.
 
 Open the Local URL that Streamlit prints, usually http://localhost:8501. Press Ctrl+C in the terminal to stop it. If the port is busy, append `--server.port 8511` to the launch command.
+
+## Key-free cold clone
+
+Run the installation and launch commands with no `.env` and no provider keys set in the terminal. Every tab uses the bundled valuation inputs and historical reference prices. The research agent displays its setup message, while the guarded Evidence Review can open a saved example. New ticker research requires a connection or a previously downloaded cache entry, labeled with its fetch date.
+
+## Feature tour
+
+- Start in Client view. Switch to Analyst view for the pro forma, valuation bridge, sensitivity grid, frontier and correlations.
+- Hover, focus or click underlined numbers for the calculation and source. In Valuation, open **Show the detailed numbers** and try the FCFF or terminal value calculations.
+- Use **Scenarios** in the sidebar and **Compare scenarios** above the tabs. **Visa on sale** reproduces the conditional $165 research example.
+- In **Add an Investment**, look up a Yahoo Finance ticker, review its historical metrics and compare an eligible USD investment with the original case.
+- Open **Ask AI** to request a what-if, a definition or dated ticker evidence. Inspect **How I got this** for the tool calls. Recorded smoke results are in the repository. [Agent evidence](evidence/agent-smoke/purdue-transcript.json)
 
 ## Studio pages
 
 | Page | What to find |
 | --- | --- |
-| Overview | Reference-case decision, four live metrics and the decision flow |
+| Overview | Allocation in dollars, illustrated withdrawal coverage, Visa watchlist conditions and the decision flow |
 | Valuation | Five-year operating pro forma, EV-to-equity bridge, DCF cases, sensitivity and reverse DCF |
 | Portfolio | ETF allocation and benchmark, live frontier, and Project 2 stresses applied to the selected case |
-| Add a Stock | Proportionally funded Visa trial, allocation comparison, checks and correlations |
+| Add an Investment | Ticker research, dated cache, session-only fund screen and the proportionally funded Visa trial |
 | Projections | Five-year illustration using the selected portfolio size, historical return, volatility and withdrawals |
-| Ask the AI | Grouped questions, session chat, cited evidence with inline previews, and the guarded source check |
+| Ask the AI | Shared research chat, questions, what-ifs, dated evidence and guarded source review |
 | Committee Decision | Aidan’s seven verbatim decisions |
 | Data & Methods | Sources, as-of dates, limits, current test evidence and the locked-record status |
 
@@ -67,7 +77,7 @@ Dark is the default. Change the palette in **Display**. Clearing a number uses i
 
 ## Try The Handoff
 
-1. In **Add a Stock**, click **Preview at $165 comparison price**. The preview sets the trial maximum to **5%** and applies the model's allowed trial weight. Under the original ETF and valuation inputs, the Visa ceiling and trial weight both reach **5.0%**. The conditional mix estimates **7.74%** return and **7.10%** volatility.
+1. In **Add an Investment**, click **Preview at $165 comparison price**. The preview sets the trial maximum to **5%** and applies the model's allowed trial weight. Under the original ETF and valuation inputs, the Visa ceiling and trial weight both reach **5.0%**. The conditional mix estimates **7.74%** return and **7.10%** volatility.
 2. To check the scaled ceiling, keep the trial maximum at **5%** and set the comparison price to **$220**. The ceiling falls to **0.9%**.
 3. Set the ETF annual return target to **100%** to see the ETF screen veto the positive Visa case.
 4. **Back to original** restores the comparison price and trial maximum. **Reset to Original Inputs** restores the full case.
@@ -91,7 +101,7 @@ Enter a dated public source and copy a short excerpt into **AI Evidence Review**
 
 Run verification from this folder with `"$HOME/.venvs/capstone/bin/python" verify.py` on Mac or `& "$capstoneVenv\Scripts\python.exe" verify.py` on Windows. It runs the key-free suite and refreshes [the test record shown in Methods](evidence/test-results.json).
 
-The v4 pass standardizes control borders in both themes, adds verified source links and units, and marks notable output cells without changing the model. The valuation tables keep definitions on their rows. The dedicated analyst workspace uses fact IDs, evidence cards and a retry guard. The Methods validation section links the actual suite, saved AI guard example and locked-record location. Valuation, optimization, covariance, sizing and projection calculations are unchanged.
+Methods shows the independent recalculation result, source register and filing reconciliation. The running plan records verified rebuild coverage and unresolved items. [Rebuild plan](docs/rebuild-plan.md)
 
 ## Combined Portfolio
 
@@ -99,7 +109,7 @@ The original ETF allocation remains visible. Funding Visa proportionally from th
 
 ## Optional AI
 
-With no keys, the finance app and the saved AI example work. If you need a new credential file, copy `.env.example` to `.env` in the Capstone folder. Enter your own values in the ignored `.env`. From Capstone on Mac, run `set -a; source .env; set +a` before launching. On Windows set the same variables in your PowerShell session. Choose Purdue GenAI Studio or OpenAI API in Ask The Analyst. Purdue Gemini Enterprise chat and Codex CLI can cross-check the manual protocol separately.
+With no keys, the finance app and the saved AI example work. If you need a new credential file, copy `.env.example` to `.env` in the Capstone folder. Enter your own values in the ignored `.env`. From Capstone on Mac, run `set -a; source .env; set +a` before launching. On Windows set the same variables in your PowerShell session. The agent picker shows providers with configured credentials. Use `GENAI_API_KEY` for Purdue, `OPENAI_API_KEY` for OpenAI or `GEMINI_API_KEY` for Gemini. Set `SEC_USER_AGENT` to an identity with an email address for EDGAR requests. The default Purdue model is `gpt-oss:120b`.
 
 ## Built On
 

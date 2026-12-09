@@ -2,9 +2,9 @@
 
 Open each video with AI use, personal ownership and the educational purpose. Show your face, use an unlisted or public link, enable transcripts and correct timestamps and terms.
 
-1. **Build with AI · 6:00.** Open **Ask the AI**. Show Evidence Review, the exact source quote, the guard, the saved example and the Gemma versus gpt-oss comparison. Explain why the excerpt did not establish cash timing or a market-share motive.
-2. **Technical overview · 10:00.** Show the README launch, **Overview** flow, **Valuation** pro forma and bridge, **Portfolio** checks and **Add a Stock**. Use the documented $165 trial and ETF veto. Show the historical assumptions in **Projections** and the output guard in **Ask the AI**. Open the relevant functions in `decision.py`, `sleeve.py`, `studio_analysis.py` and `evidence_review.py`.
-3. **Committee presentation · 8:00.** Open on the live **Overview**. Show **Portfolio** and **Add a Stock** for the reference case and a trial. Open **Committee Decision** for the approved wording, conditions, risks, reversal trigger and committee ask.
+1. **Build with AI · 6:00.** Open Ask the AI and show tool calls, evidence chips and the saved Purdue smoke record. Open guarded Evidence Review. Compare the exact filing quote with the interpretation, and explain why the excerpt did not establish cash-payment timing. Name Codex, Purdue GenAI Studio and Claude in the opening.
+2. **Technical overview · 10:00.** Launch from the README in a key-free terminal. Switch from Client to Analyst view. Hover Year 1 FCFF and the terminal cash flow, open the bridge, compare scenarios, and show the $165 Visa trial and ETF veto. Research a cached ticker in Add an Investment. Open Methods to connect the filing reconciliation and independent tests to the live numbers.
+3. **Committee presentation · 8:00.** Open on the live Overview. State both recommendations, explain the withdrawal illustration and open the thin return cushion on Portfolio. Compare the original and Visa on sale cases, then use Committee for the mandate, risks and reversal triggers. End with the research-only vote and the evidence the committee would still need.
 
 Use Aidan’s exact opening decision sentences for Video 3:
 

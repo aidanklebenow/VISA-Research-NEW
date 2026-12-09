@@ -18,7 +18,7 @@
 | Overview | Live reference metrics and valuation-to-committee flow |
 | Valuation | [Five-year rows](../studio_analysis.py), DCF bridge, sensitivity and reverse DCF |
 | Portfolio | Allocations, fixed benchmark, frontier and Project 2 stress and sensitivity cases |
-| Add a Stock | Proportional funding, current numerical checks and aligned correlations |
+| Add an Investment | Proportional funding, current numerical checks and aligned correlations |
 | Projections | [Five-year balance arithmetic](../studio_analysis.py) using annual historical estimates and year-end withdrawals |
 | Ask the AI | Evidence guard, saved example, current facts and [model comparison](validation-and-ai-use.md#model-comparison) |
 | Committee Decision | [Aidan’s exact seven decisions](decision-memo.md) |
@@ -53,3 +53,8 @@
 | Fourteen-row manifest and Brightspace bundle | [Manifest](manifest.md). Freeze stable links and submit matching Markdown and transcript evidence per the assignment. |
 
 [Capstone brief](https://github.com/CinderZhang/FIN43900-Fall2026/blob/main/projects/capstone-integrated-financial-analysis-system.md) · [Submission architecture and rubric criteria](https://github.com/CinderZhang/FIN43900-Fall2026/blob/main/PROJECT-SUBMISSION-ARCHITECTURE.md)
+
+
+## V3 review
+
+The [rebuild plan](rebuild-plan.md#rubric-evidence-map) maps each scoring criterion to the live app and evidence. Review the [Purdue smoke transcript](../evidence/agent-smoke/purdue-transcript.json) alongside the separate guarded filing example.

@@ -73,3 +73,18 @@ The bounded Purdue smoke run used 15 requests. The initial seven questions were 
 ## Phase 6 verification
 
 Methods displays the independent recalculation result and a reconciliation to the original filing register. The separate test reconstructs the five-year cash flows from the valuation-date opening balances, discounts and bridges them, and derives portfolio risk directly from the monthly return series. It also checks the first-year balance and range to the cent. Source tests validate URL syntax and local targets from the published source ledger.
+
+## Rubric evidence map
+
+| Criterion | Where in the app | Evidence |
+| --- | --- | --- |
+| Problem definition and decision usefulness · 15% | Overview and Committee | [Decision memo](decision-memo.md), [Video 3 demo path](video-plan.md) |
+| Data integrity and traceability · 15% | Methods source ledger and reconciliation, valuation calculation popovers, dated ETF cache | [Visa source register](../inputs/source_register.csv), [ETF manifest](../data/price-sources.json), [screening cache](../data/fund_universe.json) |
+| Financial soundness · 20% | Valuation bridge and terminal schedule, Portfolio checks, direct Visa research ceiling | [Published baseline](../evidence/base-case.json), [reference regression](../tests/test_rebuild_reference.py) |
+| Technical execution · 15% | Header, scenario controls, investment research, Ask AI and guarded Evidence Review | [Launch instructions](../README.md), [agent tests](../tests/test_portfolio_agent.py), [agent smoke](../evidence/agent-smoke/purdue-transcript.json) |
+| Validation, sensitivity and reproducibility · 25% | Methods, Valuation grid, expanded Portfolio stress tests, scenario comparison | [Locked run](../lab/prediction.md), [independent test](../tests/test_independent_recalc.py), [test results](../evidence/test-results.json) |
+| Communication · 10% | Tab guides, client summary and Committee | [Video scripts](video-plan.md), [submission manifest](manifest.md), [UI captures](../evidence/screenshots/ui-v5/) |
+
+## Phase 7 checkpoint
+
+README launch and cold-clone instructions, the feature tour, the rubric map, manifest and video demo paths target the v3 branch. The original authorship placeholder and locked record remain intact. Visual checks at the three requested widths are part of the final browser run.

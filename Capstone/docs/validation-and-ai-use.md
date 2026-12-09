@@ -145,3 +145,10 @@ Base value fell $40.55 per share, $5.09 more than the predicted $35.46 decline. 
 #### AI-Off attestation
 
 I self-report that I completed my initial prediction thinking without external AI assistance. Codex was used only to transcribe and format text, run local Streamlit and audit commands, document audit results, and manage Git commits and pushes. The original run itself is not independently verified by system logs beyond those recorded outputs.
+
+
+## V3 reference checks and portfolio-agent verification
+
+The original committee case and the changed risk-free-rate run are covered by the rebuild regression. A separate test independently reconstructs five-year operating cash flows from the valuation-date opening balances and computes terminal reinvestment, WACC, the equity bridge, portfolio risk and year-one balance. Methods displays the saved test count and the filing reconciliation. [Reference regression](../tests/test_rebuild_reference.py) · [Independent recalculation](../tests/test_independent_recalc.py) · [Test record](../evidence/test-results.json)
+
+The new portfolio agent calls bounded tools before returning cited claims. It distinguishes a simulated input change from an action the user applies. The Purdue smoke transcript preserves blocked outputs and a verified offline replay of the recorded WACC answer. The guarded filing excerpt review and original challenged output remain available from the Ask the AI tab. [Agent smoke transcript](../evidence/agent-smoke/purdue-transcript.json) · [Original AI challenge](where-i-caught-the-ai.md)
