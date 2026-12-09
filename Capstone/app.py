@@ -16,6 +16,7 @@ from studio_chat import show_chat
 from studio_controls import ORIGINAL, apply_preset, controls, go_to_tab
 from studio_guides import guide
 from studio_investments import investment_panel
+from studio_sources import view_attribution
 from studio_scenarios import PRESETS, comparison_rows, preset_case, summarize
 from studio_pages import committee, methods, mix_checks, overview, portfolio, projections, sleeve_page, valuation
 from studio_ui import PAGES, TITLE, hero, pct, style
@@ -66,6 +67,7 @@ with st.expander("Compare scenarios"):
                                 max_selections=3, key="scenario_comparison")
     if len(comparison) >= 2:
         st.dataframe(comparison_rows({name: cached_preset(name) for name in comparison}), hide_index=True)
+        st.caption(view_attribution("scenario-comparison"))
     else:
         st.caption("Select at least two scenarios to compare.")
 tab_key = f"studio_page_{st.session_state.get('studio_revision', 0)}"
@@ -127,6 +129,7 @@ if inputs["changes"] or inputs["scenario"] != original_scenario:
             case = summarize(result, inputs["size"], inputs["withdrawal"])
             st.dataframe(comparison_rows({original_scenario: cached_preset(original_scenario),
                                           "Current case": case}), hide_index=True)
+            st.caption(view_attribution("scenario-comparison"))
 
 with overview_tab:
     guide("Overview", result, inputs)

@@ -10,7 +10,7 @@ Work in the sibling v3 worktree on `capstone-v3`. Resume at the first unchecked 
 - [x] 3. Add sidebar presets, comparisons and reset.
 - [ ] 4. Research, cache, add and remove investments in session.
 - [ ] 5. Add the shared tool-using assistant and retain guarded Evidence Review.
-- [ ] 6. Independently recalculate and reconcile to filings.
+- [x] 6. Independently recalculate and reconcile to filings.
 - [ ] 7. Map rubric evidence and update the README, manifest and video paths.
 - [ ] 8. Verify a key-free clone, collect browser evidence and leave the app on port 8503.
 
@@ -68,3 +68,8 @@ The existing optimizer supports up to six investments. The current research scre
 Ask AI opens a shared research dialog from the header or any tab guide. The full-page agent shares its history with the dialog. The existing guarded Evidence Review and original evidence browser are still available. Mock tests cover tool dispatch, numerical rejection and retry, in-memory valuation changes and dated-cache research. The fund screen has 40 dated Yahoo Finance price series. Missing expense data is excluded from fee screens.
 
 The bounded Purdue smoke run used 15 requests. The initial seven questions were blocked or returned nonconforming responses. A targeted WACC retry returned a JSON array with supported numbers. The updated parser accepts that shape, and the same evidence guard verified the saved answer on replay. See `evidence/agent-smoke/purdue-transcript.json`. Live end-to-end answers for all seven prompts, broader financial-input overrides, and agent screenshots across three tabs remain open. SEC research needs a configured contact and was not exercised live.
+
+
+## Phase 6 verification
+
+Methods displays the independent recalculation result and a reconciliation to the original filing register. The separate test reconstructs the five-year cash flows from the valuation-date opening balances, discounts and bridges them, and derives portfolio risk directly from the monthly return series. It also checks the first-year balance and range to the cent. Source tests validate URL syntax and local targets from the published source ledger.

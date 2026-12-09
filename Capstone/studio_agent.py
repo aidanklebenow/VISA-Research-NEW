@@ -6,6 +6,7 @@ from portfolio_agent import AgentGuardError, NO_KEY, available_providers, provid
 from studio_chat import COMMON_QUESTIONS
 from studio_controls import go_to_tab
 from studio_scenarios import comparison_rows
+from studio_sources import view_attribution
 
 QUESTIONS = {
     **{category: tuple(questions) for category, questions in COMMON_QUESTIONS.items()},
@@ -63,6 +64,7 @@ def show_reply(entry, key):
         effects = answer["effects"]
         if effects.get("comparison"):
             st.dataframe(comparison_rows(effects["comparison"]), hide_index=True)
+            st.caption(view_attribution("scenario-comparison"))
         if proposal := effects.get("proposal"):
             if st.button(f"Apply {proposal['ticker']} to the research portfolio", key=f"{key}_apply"):
                 apply_proposal(proposal)

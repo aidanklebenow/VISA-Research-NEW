@@ -12,7 +12,7 @@ from src.analysis import reverse_dcf
 from src.visa_model import run, scenario_inputs
 from studio_analysis import pro_forma, project_balance
 from studio_provenance import allocation_provenance, operating_provenance, projection_provenance, valuation_provenance
-from studio_sources import source_rows, view_attribution
+from studio_sources import CAPSTONE, reconciliation_rows, source_rows, view_attribution
 from studio_tables import bridge_table, grid_flags, operating_table, portfolio_flags, projection_flags, valuation_signals
 from studio_validation import show_validation
 from studio_ui import FUNDS, PALETTES, chart, kpi, line, money, pct, share, status, table
@@ -420,6 +420,15 @@ def methods(result, inputs):
     table(source_rows(), {"Item": "Bundled input or observation.", "Source": "Provider or repo artifact.",
                           "Link": "Open the documented source.", "As-of date": "Date of the evidence or snapshot.",
                           "Used in": "How the studio uses this source."}, key="source-ledger", link_column="Link")
+    st.subheader("Accuracy & audit trail")
+    st.caption("Filing reconciliation for the original case. The starting revenue run rate and cash in the DCF include the October stub.")
+    table(reconciliation_rows(), {
+        "Line item": "Reported or reconciled filing item.", "Reported": "Reported amount in millions.",
+        "Form": "SEC filing form.", "Period": "Reported fiscal period or balance sheet date.",
+        "Locator": "Published source register locator.", "Model use": "How the model uses the reported amount.",
+        "Filing": "Direct link to the SEC filing.",
+    }, key="filing-reconciliation", link_column="Filing")
+    show_validation()
     st.subheader("Glossary", anchor="glossary")
     search = st.text_input("Search terms and definitions", key="glossary_search").strip().casefold()
     matches = [(term, definition) for term, definition in sorted(GLOSSARY.items())
@@ -446,11 +455,10 @@ def methods(result, inputs):
     st.write("Projection display: each after-withdrawal ending balance is the median. The shaded bounds multiply it by exp(±σ√t), where σ is the historical annual volatility used as a log-space proxy and t is the year. An exhausted balance stays at zero. The central path, portfolio estimates and decision rules are unaffected.")
     with st.expander("Data card"):
         card = (ROOT / "docs" / "data-card.md").read_text(encoding="utf-8")
-        base = "https://github.com/aidanklebenow/VISA-Research-NEW/blob/capstone-v2/Capstone/"
+        base = CAPSTONE
         st.markdown(card.removeprefix("# Data Card\n").replace("](../", f"]({base}"))
     st.write("OpenAI Codex assisted with implementation, validation and documentation. Purdue GenAI Studio supports source review. Claude reviewed the wording of Aidan's committee decisions for consistency.")
     st.write("The analysis and committee decisions belong to Aidan Klebenow. Education, not investment advice.")
-    show_validation()
     st.subheader("Reproduce the studio")
     st.code("./run_app.sh", language="bash")
-    st.markdown("[Launch instructions and sources](https://github.com/aidanklebenow/VISA-Research-NEW/tree/capstone-v2/Capstone) · [Data card](https://github.com/aidanklebenow/VISA-Research-NEW/blob/capstone-v2/Capstone/docs/data-card.md)")
+    st.markdown("[Launch instructions and sources](https://github.com/aidanklebenow/VISA-Research-NEW/tree/capstone-v3/Capstone) · [Data card](https://github.com/aidanklebenow/VISA-Research-NEW/blob/capstone-v3/Capstone/docs/data-card.md)")

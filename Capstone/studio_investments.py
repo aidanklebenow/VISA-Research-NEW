@@ -4,6 +4,7 @@ import streamlit as st
 from investment_research import (
     add_investment, added_candidate, remove_investment, research_metrics, research_ticker, reset_investments,
 )
+from studio_sources import view_attribution
 from studio_ui import kpi, money, pct, status
 
 cached_candidate = st.cache_data(show_spinner=False)(added_candidate)
@@ -47,7 +48,7 @@ def investment_panel(result, inputs):
         except ValueError as error:
             st.warning(str(error))
         else:
-            comparison_view(ticker, comparison, result, inputs)
+            comparison_view(active, comparison, result, inputs)
 
 
 def research_card(record, inputs):
@@ -57,7 +58,7 @@ def research_card(record, inputs):
     st.caption("Stock · screening only — no valuation" if is_stock else "Exchange-traded fund")
     if profile.get("description"):
         st.write(profile["description"])
-    st.caption(f"{'Cached as of' if record['cached'] else 'Fetched on'} {record['fetched_at'][:10]} · "
+    st.caption(f"Source: {'cached as of' if record['cached'] else 'fetched on'} {record['fetched_at'][:10]} · "
                f"[Yahoo Finance]({record['source']})")
     st.write(f"Sector or largest reported sector · {profile.get('sector') or 'Unavailable'}")
     if not is_stock:
@@ -67,6 +68,7 @@ def research_card(record, inputs):
                  f"{profile.get('currency') or ''}")
         if profile.get("holdings"):
             st.dataframe(profile["holdings"], hide_index=True)
+            st.caption(f"Source: [Yahoo Finance holdings]({record['source']}) · Retrieved {record['fetched_at'][:10]}")
         else:
             st.caption("Top holdings unavailable from this source.")
     try:
@@ -82,9 +84,11 @@ def research_card(record, inputs):
     kpi("Largest monthly drawdown", pct(metrics["max_drawdown"]), "Largest peak-to-trough loss measured at monthly closes.", cols[2])
     st.dataframe([{"Fund": ticker, "Return correlation": f"{correlation:.3f}"}
                   for ticker, correlation in metrics["correlations"].items()], hide_index=True)
+    st.caption(f"Source: [Yahoo Finance history]({record['source']}) · " + view_attribution("etf-allocation"))
 
 
-def comparison_view(ticker, comparison, result, inputs):
+def comparison_view(record, comparison, result, inputs):
+    ticker = record["ticker"]
     st.subheader(f"Portfolio with {ticker} eligible")
     st.caption(f"Current screen cap {comparison['cap']:.2%}. The grid uses five-percentage-point steps. "
                "The 7% corporate issuer cap includes holdings inside funds and requires separate verification.")
@@ -101,6 +105,7 @@ def comparison_view(ticker, comparison, result, inputs):
         rows.append({"Investment": name, "Before": money(prior * size) if before else "—",
                      "After": money(weight * size), "Change": money((weight - prior) * size) if before else "—"})
     st.dataframe(rows, hide_index=True)
+    st.caption(f"Source: [Yahoo Finance history]({record['source']}) · " + view_attribution("etf-allocation"))
     if before:
         risk_diff = 100 * (candidate["volatility"] - before["volatility"])
         weight = candidate["weights"][-1]

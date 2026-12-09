@@ -1,10 +1,11 @@
 """Attribution for the studio, using the bundled source register and manifests."""
-from pathlib import Path
+import csv
 import json
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 REPO = "https://github.com/aidanklebenow/VISA-Research-NEW/blob/capstone-v2/"
-CAPSTONE = REPO + "Capstone/"
+CAPSTONE = "https://github.com/aidanklebenow/VISA-Research-NEW/blob/capstone-v3/Capstone/"
 
 # The filing URLs and dates are recorded in inputs/source_register.csv.
 SOURCES = {
@@ -83,6 +84,8 @@ VIEWS = {
     "committee": ("Reference case", ("committee",)),
     "glossary": ("Definitions", ("doc",)),
     "ai-evidence": ("Case evidence", ("doc",)),
+    "scenario-comparison": ("USD, portfolio weights and annual percentages", ("p1", "prices", "projection")),
+    "filing-reconciliation": ("USD millions or millions of shares", ("quarter", "annual")),
     "source-ledger": ("Source metadata and as-of dates", ("doc",)),
 }
 
@@ -103,3 +106,27 @@ def source_rows():
     )
     return [{"Item": item, "Source": source, "Link": url, "As-of date": date, "Used in": usage}
             for item, source, url, date, usage in rows]
+
+
+RECONCILIATION = {
+    "FY2025.revenue": ("Net revenue", "Full fiscal-year component of trailing revenue"),
+    "9M2026.revenue": ("Net revenue", "Add the recent nine months to the full fiscal year"),
+    "9M2025.revenue": ("Net revenue", "Subtract the overlapping prior-year nine months"),
+    "claims.debt_principal": ("Debt principal", "Bridge deduction and financing weight proxy"),
+    "2026-06-30 BS.cash": ("Cash and cash equivalents", "Reported balance before the valuation-date stub and cash reserve"),
+    "claims.liquid_debt_securities": ("Government debt securities", "Eligible liquid securities added in the bridge"),
+    "claims.as_converted_shares": ("As-converted economic claims", "Basic economic count before incremental dilution"),
+}
+
+
+def reconciliation_rows():
+    with (ROOT / "inputs/source_register.csv").open(newline="", encoding="utf-8") as file:
+        entries = {row["input_id"]: row for row in csv.DictReader(file)}
+    output = []
+    for key, (label, use) in RECONCILIATION.items():
+        row = entries[key]
+        form = "10-K" if key.startswith("FY") else "10-Q"
+        output.append({"Line item": label, "Reported": f"{float(row['value']):,.0f}",
+                       "Form": form, "Period": row["financial_period"],
+                       "Locator": row["filing_locator"], "Model use": use, "Filing": row["source_url"]})
+    return output

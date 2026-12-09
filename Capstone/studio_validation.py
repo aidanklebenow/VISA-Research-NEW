@@ -40,6 +40,9 @@ def show_validation(root=ROOT):
         st.write(f"**{evidence['passed']} of {evidence['total']} tests passed** · Run date: {evidence['run_date']}")
     else:
         st.caption("No generated test run is recorded yet.")
+    if evidence and (independent := evidence.get("independent_recalculation")):
+        st.write(f"**Independent recalculation:** {independent['passed']} of {independent['total']} tests passed.")
+        st.markdown(f"[Hand-written recalculation]({CAPSTONE}tests/test_independent_recalc.py)")
     st.markdown(f"[Generated test results]({CAPSTONE}evidence/test-results.json)")
     st.write("**Cross-component test:** A favorable Visa valuation cannot override a failed ETF screen. The test raises the ETF return hurdle above feasible returns and confirms that the Visa ceiling closes.")
     st.markdown(f"[Cross-component test]({CAPSTONE}tests/test_capstone.py)")
