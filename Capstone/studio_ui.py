@@ -284,6 +284,15 @@ def status(label, passed):
     st.html(f'<div class="studio-status"><strong class="{state.lower()}">{state}</strong> · {escape(label)}</div>')
 
 
+CHART_GUIDES = {
+    "visa-cases": "Compare the modeled share prices with the dotted comparison-price line.",
+    "allocation-donut": "Each slice shows one fund's share and the corresponding dollars.",
+    "frontier": "Move right for more risk and up for greater estimated return. Labeled points show the current mixes.",
+    "sleeve-path": "Move right as the direct Visa position rises. The lines show how return and volatility change.",
+    "projection-chart": "Follow the line for the central balance and the shaded area for the model's illustrative range.",
+}
+
+
 def chart(figure, theme, key, *, height=275, x_title=None, y_title=None,
           x_nonnegative=False, y_nonnegative=False, source_key=None):
     p = PALETTES[theme]
@@ -298,6 +307,8 @@ def chart(figure, theme, key, *, height=275, x_title=None, y_title=None,
                         tickfont_color=p["muted"], rangemode="tozero" if x_nonnegative else "normal")
     figure.update_yaxes(title_text=y_title, showgrid=False, zeroline=False, automargin=True,
                         tickfont_color=p["muted"], rangemode="tozero" if y_nonnegative else "normal")
+    if key in CHART_GUIDES:
+        st.caption("How to read this chart. " + CHART_GUIDES[key])
     st.plotly_chart(figure, theme=None, width="stretch", key=key,
                     config={"displayModeBar": False, "responsive": True, "scrollZoom": False})
     st.caption(view_attribution(source_key or key))

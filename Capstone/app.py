@@ -13,6 +13,7 @@ from studio_ai import analyst_facts, ceiling_reasons, evidence_review
 from studio_catalog import build_catalog
 from studio_chat import show_chat
 from studio_controls import ORIGINAL, controls, go_to_tab
+from studio_guides import guide
 from studio_pages import committee, methods, mix_checks, overview, portfolio, projections, sleeve_page, valuation
 from studio_ui import PAGES, TITLE, hero, pct, style
 
@@ -27,7 +28,13 @@ except (OSError, ValueError) as error:
     st.stop()
 
 style(inputs["theme"])
-hero()
+left, right = st.columns([4, 1], vertical_alignment="center")
+with left:
+    hero()
+with right:
+    view = st.radio("Detail level", ("Client view", "Analyst view"), horizontal=True,
+                    key="detail_level", label_visibility="collapsed")
+analyst_view = view == "Analyst view"
 try:
     result = evaluate(inputs["price"], inputs["maximum"] / 100, inputs["target"] / 100,
                       inputs["overrides"], inputs["discount"] / 100,
@@ -64,6 +71,7 @@ def set_preview(active):
 
 
 with sleeve_tab:
+    guide("Add a Stock", result, inputs)
     st.header("Add a Stock")
     st.caption("Single-Stock Sleeve: Visa (V)")
     candidate = result["candidate"]
@@ -91,24 +99,29 @@ with sleeve_tab:
         checks = mix_checks(after, inputs)
         if selected:
             inputs["changes"].append(f"Trial Visa weight: {pct(selected)}")
-    sleeve_page(result, inputs, aligned, before, after, checks, inputs["theme"])
+    sleeve_page(result, inputs, aligned, before, after, checks, inputs["theme"], analyst_view=analyst_view)
 
 if inputs["changes"]:
     banner.info("Modified case · " + " · ".join(inputs["changes"]))
 
 with overview_tab:
+    guide("Overview", result, inputs)
     overview(result, decisions, inputs)
     st.button("Ask the AI →", on_click=go_to_tab, args=("Ask the AI",))
 with value_tab:
+    guide("Valuation", result, inputs)
     try:
-        valuation(result, inputs["theme"])
+        valuation(result, inputs["theme"], analyst_view=analyst_view)
     except (ValueError, ArithmeticError) as error:
         st.warning(f"A valuation scenario is unavailable. {error}")
 with portfolio_tab:
-    portfolio(result, inputs, aligned, inputs["theme"], trial=after)
+    guide("Portfolio", result, inputs)
+    portfolio(result, inputs, aligned, inputs["theme"], trial=after, analyst_view=analyst_view)
 with projection_tab:
-    projections(result, inputs, before, after, inputs["theme"])
+    guide("Projections", result, inputs, trial=after)
+    projections(result, inputs, before, after, inputs["theme"], analyst_view=analyst_view)
 with ai_tab:
+    guide("Ask the AI", result, inputs)
     st.header("Ask the AI")
     st.markdown("[Ask the Analyst](#ask-the-analyst) · [Evidence Review (guarded source check)](#ai-evidence)")
     catalog = build_catalog(result, inputs, after, aligned, decisions, analyst_facts(result, inputs, after), before=before)
@@ -116,8 +129,10 @@ with ai_tab:
     st.divider()
     evidence_review(result, bool(checks) and all(checks.values()))
 with committee_tab:
+    guide("Committee", result, inputs)
     committee(decisions)
 with methods_tab:
+    guide("Methods", result, inputs)
     methods(result, inputs)
 
 

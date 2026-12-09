@@ -46,3 +46,9 @@ Work in the sibling v3 worktree on `capstone-v3`. Resume at the first unchecked 
 The full bridge, terminal schedule, financing assumptions, pro forma arithmetic, projection arithmetic, sensitivity cell calculations and major portfolio formulas are in the live app. Chrome checked 15 hover samples across Valuation, Portfolio, Add a Stock and Projections, and checked focus, Escape and click. Screenshots and the reproducible Playwright check are under `evidence/`.
 
 Remaining before Phase 1 can be checked off. Extend calculation-level provenance beyond glossary or raw value disclosures to every remaining KPI, chart point, check, portfolio weight and source-table value. Verify coverage across every tab and confirm touch interactions and viewport bounds. Keep consistent source date and override attribution.
+
+## Phase 2 checkpoint
+
+Client view is the default. Analyst view expands the valuation schedules, frontier, historical stresses, correlations and projection rows. All eight tabs have a current-case reading guide and a suggested action. Methods has a searchable glossary shared with the evidence catalog. Overview now shows allocation dollars, first-year growth, withdrawals and the illustrative range.
+
+Remaining before Phase 2 can be checked off. Finish consistent card layouts for all tabs, verify the two views in Chrome, and review the guides against sections added in later phases.

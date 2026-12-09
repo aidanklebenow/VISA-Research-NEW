@@ -32,7 +32,7 @@ DOLLAR_HELP = "Starting portfolio size multiplied by the holding weight."
 
 
 def overview(result, decisions, inputs):
-    st.header("Overview")
+    st.header("Your portfolio in one minute")
     st.caption("Single-Stock Sleeve: Visa (V)")
     st.subheader("Bottom Line")
     st.write(decisions[0][1].split(". ", 1)[0] + ".")
@@ -56,14 +56,27 @@ def overview(result, decisions, inputs):
         formula=allocation_formulas.get(("Annual return", "Estimate")))
     kpi("Est. volatility", pct(candidate["volatility"]) if candidate else "—", RISK_HELP, fourth,
         formula=allocation_formulas.get(("Annual volatility", "Estimate")))
-    st.subheader("How to use this app")
-    st.html("""<div class="studio-flow">
-        <div><strong>1. Adjust inputs on the left →</strong></div>
-        <div><strong>2. Read the result in each tab →</strong></div>
-        <div><strong>3. See the committee decision</strong></div>
-    </div>""")
-    st.caption("End result: a recommended ETF allocation and whether Visa can be added, and how much.")
-    st.subheader("From valuation to decision")
+    if candidate:
+        invested = [f"{money(inputs['size'] * weight)} in {ticker}" for ticker, weight in
+                    zip(result["tickers"], candidate["weights"]) if weight]
+        year = project_balance(inputs["size"], candidate["expected_return"],
+                               candidate["volatility"], inputs["withdrawal"])[0]
+        st.markdown("**Allocation in dollars**  \n" + " · ".join(invested))
+        st.markdown("**Annual return and withdrawal**")
+        st.write(f"The first year illustrates {money(year['Return dollars'])} of growth before "
+                 f"the {money(inputs['withdrawal'])} scheduled withdrawal. The illustrated ending balance "
+                 f"ranges from {money(year['Low'])} to {money(year['High'])}.")
+        covers = year["Return dollars"] >= inputs["withdrawal"]
+        st.write(f"The central year's growth {'covers' if covers else 'falls short of'} that withdrawal. "
+                 "The committee calls for a separate review of withdrawal sustainability.")
+    st.markdown("**Visa verdict**")
+    st.write(f"At the {share(result['price'])} comparison price, the current research ceiling is "
+             f"{pct(result['cap'])}. The committee would reopen research at $267 or below with updated financials.")
+    st.markdown("**What could change the decision**")
+    st.write("Recheck the ETF mix if its trailing annual volatility exceeds 10% or its Treasury bill reserve "
+             "falls below 10% after withdrawals. A direct Visa decision requires dated fund holdings and "
+             "a mandate amendment. See Committee for the full reversal conditions.")
+    st.subheader("How this app works")
     st.html("""<div class="studio-flow">
         <div><strong>Valuation →</strong><span>Estimate value per share</span></div>
         <div><strong>Ceiling →</strong><span>Limit the trial stock weight</span></div>
@@ -74,7 +87,7 @@ def overview(result, decisions, inputs):
     st.caption("Committee wording reflects the original reference case. Scenario results change with your inputs.")
 
 
-def valuation(result, theme):
+def valuation(result, theme, *, analyst_view=False):
     st.header("Valuation")
     st.caption("Single-Stock Sleeve: Visa (V) · October 19, 2026 valuation · October 16, 2026 reference close")
     visa = result["visa"]
@@ -109,98 +122,98 @@ def valuation(result, theme):
                   annotation_text=f"Comparison price {share(result['price'])}", annotation_position="top left")
     fig.update_xaxes(range=[0, max(result["price"], result["high"], result["value"]) * 1.17])
     chart(fig, theme, "visa-cases", x_title="Value (USD per share)", y_title="Valuation case", x_nonnegative=True)
-    st.caption("How to read this chart. Compare each modeled value with the dotted share-price line.")
 
-    st.subheader("Five-year operating pro forma", anchor="visa-pro-forma")
-    st.caption("USD millions unless marked as a percentage or factor. Forecast periods are the five annual steps in the DCF.")
-    rows = pro_forma(visa)
-    formatted, flags = operating_table(rows)
-    table(formatted, {}, key="visa-pro-forma", row_help=GLOSSARY, flags=flags,
-          formulas=operating_provenance(visa, list(formatted[0])[1:]))
-    st.caption("Operating margins summarize Visa’s network economics. Small changes can move free cash flow substantially.")
-    st.caption(f"Present value of years 1–5: {money(estimates['explicit_pv'])}m · Present value of terminal cash flows: {money(estimates['terminal_pv'])}m")
+    with st.expander("Show the detailed numbers", expanded=analyst_view):
+        st.subheader("Five-year operating pro forma", anchor="visa-pro-forma")
+        st.caption("USD millions unless marked as a percentage or factor. Forecast periods are the five annual steps in the DCF.")
+        rows = pro_forma(visa)
+        formatted, flags = operating_table(rows)
+        table(formatted, {}, key="visa-pro-forma", row_help=GLOSSARY, flags=flags,
+              formulas=operating_provenance(visa, list(formatted[0])[1:]))
+        st.caption("Operating margins summarize Visa’s network economics. Small changes can move free cash flow substantially.")
+        st.caption(f"Present value of years 1–5: {money(estimates['explicit_pv'])}m · Present value of terminal cash flows: {money(estimates['terminal_pv'])}m")
 
-    st.subheader("Enterprise-to-equity bridge", anchor="visa-bridge")
-    table(bridge_table(estimates), {}, key="visa-bridge", row_help=GLOSSARY,
-          formulas={(name, "Value"): formula for name, formula in formulas.items()})
-    st.subheader("Terminal value calculation", anchor="visa-terminal")
-    terminal = {
-        "Terminal NOPAT": money(estimates["terminal_nopat"]),
-        "Terminal reinvestment rate": pct(inputs["terminal_growth"] / inputs["terminal_roic"]),
-        "Terminal FCFF": money(estimates["terminal_fcff"]),
-        "Terminal value": money(estimates["terminal_value"]),
-        "Terminal PV": money(estimates["terminal_pv"]),
-        "Terminal PV share": pct(estimates["terminal_share"]),
-    }
-    table([{"Measure": name, "Value": value} for name, value in terminal.items()], {},
-          key="visa-terminal", source_key="visa-pro-forma", row_help={},
-          formulas={(name, "Value"): formulas[name] for name in terminal})
+        st.subheader("Enterprise-to-equity bridge", anchor="visa-bridge")
+        table(bridge_table(estimates), {}, key="visa-bridge", row_help=GLOSSARY,
+              formulas={(name, "Value"): formula for name, formula in formulas.items()})
+        st.subheader("Terminal value calculation", anchor="visa-terminal")
+        terminal = {
+            "Terminal NOPAT": money(estimates["terminal_nopat"]),
+            "Terminal reinvestment rate": pct(inputs["terminal_growth"] / inputs["terminal_roic"]),
+            "Terminal FCFF": money(estimates["terminal_fcff"]),
+            "Terminal value": money(estimates["terminal_value"]),
+            "Terminal PV": money(estimates["terminal_pv"]),
+            "Terminal PV share": pct(estimates["terminal_share"]),
+        }
+        table([{"Measure": name, "Value": value} for name, value in terminal.items()], {},
+              key="visa-terminal", source_key="visa-pro-forma", row_help={},
+              formulas={(name, "Value"): formulas[name] for name in terminal})
 
-    st.subheader("Valuation signals", anchor="visa-signals")
-    signals, notable = valuation_signals(result, rows, implied)
-    table(signals, {}, key="visa-signals", row_help=GLOSSARY, flags=notable,
-          formulas={
-              ("Terminal PV share", "Value"): formulas["Terminal PV share"],
-              ("Price premium to base", "Value"): (
-                  f"Price premium = comparison price ÷ base value − 1 = {share(result['price'])} ÷ "
-                  f"{share(result['value'])} − 1 = {result['price'] / result['value'] - 1:.2%}."
-              ),
-              ("Average modeled growth", "Value"): (
-                  "Average growth = sum of annual growth rates ÷ years = (" +
-                  " + ".join(f"{row['Growth']:.4%}" for row in rows) +
-                  f") ÷ {len(rows)} = {sum(row['Growth'] for row in rows) / len(rows):.2%}."
-              ),
-          })
+        st.subheader("Valuation signals", anchor="visa-signals")
+        signals, notable = valuation_signals(result, rows, implied)
+        table(signals, {}, key="visa-signals", row_help=GLOSSARY, flags=notable,
+              formulas={
+                  ("Terminal PV share", "Value"): formulas["Terminal PV share"],
+                  ("Price premium to base", "Value"): (
+                      f"Price premium = comparison price ÷ base value − 1 = {share(result['price'])} ÷ "
+                      f"{share(result['value'])} − 1 = {result['price'] / result['value'] - 1:.2%}."
+                  ),
+                  ("Average modeled growth", "Value"): (
+                      "Average growth = sum of annual growth rates ÷ years = (" +
+                      " + ".join(f"{row['Growth']:.4%}" for row in rows) +
+                      f") ÷ {len(rows)} = {sum(row['Growth'] for row in rows) / len(rows):.2%}."
+                  ),
+              })
 
-    st.subheader("Financing assumptions", anchor="visa-financing")
-    financing = {
-        "Risk-free rate": f"{inputs['risk_free']:.2%}",
-        "Equity risk premium": f"{inputs['erp']:.2%}",
-        "Share dilution": f"{inputs['incremental_dilution']:.2%}",
-        "Debt principal": money(inputs["debt_principal"]),
-    }
-    table([{"Assumption": name, "Value": value} for name, value in financing.items()],
-          {}, key="visa-financing", row_help={},
-          formulas={(name, "Value"): formulas[name] for name in financing})
-    st.subheader("WACC × terminal growth", anchor="visa-sensitivity")
-    st.caption("The middle row and column meet at the current case. Invalid means the combination cannot support a DCF.")
-    grid_details = {}
-    grid = sensitivity(inputs, history, details=grid_details)
-    grid_formulas = {}
-    for cell, detail in grid_details.items():
-        rate, growth, modeled = detail["wacc"], detail["growth"], detail["valuation"]
-        if modeled:
-            grid_formulas[cell] = (
-                f"Value per share = equity ÷ diluted shares = {share(modeled['equity_value'])}m ÷ "
-                f"{modeled['economic_shares']:,.4f}m = {share(modeled['per_share'])}. "
-                f"Terminal value = {share(modeled['terminal_fcff'])}m ÷ ({rate:.4%} − {growth:.2%}) "
-                f"= {share(modeled['terminal_value'])}m. This is the model's value at the selected rate and growth."
-            )
+        st.subheader("Financing assumptions", anchor="visa-financing")
+        financing = {
+            "Risk-free rate": f"{inputs['risk_free']:.2%}",
+            "Equity risk premium": f"{inputs['erp']:.2%}",
+            "Share dilution": f"{inputs['incremental_dilution']:.2%}",
+            "Debt principal": money(inputs["debt_principal"]),
+        }
+        table([{"Assumption": name, "Value": value} for name, value in financing.items()],
+              {}, key="visa-financing", row_help={},
+              formulas={(name, "Value"): formulas[name] for name in financing})
+        st.subheader("WACC × terminal growth", anchor="visa-sensitivity")
+        st.caption("The middle row and column meet at the current case. Invalid means the combination cannot support a DCF.")
+        grid_details = {}
+        grid = sensitivity(inputs, history, details=grid_details)
+        grid_formulas = {}
+        for cell, detail in grid_details.items():
+            rate, growth, modeled = detail["wacc"], detail["growth"], detail["valuation"]
+            if modeled:
+                grid_formulas[cell] = (
+                    f"Value per share = equity ÷ diluted shares = {share(modeled['equity_value'])}m ÷ "
+                    f"{modeled['economic_shares']:,.4f}m = {share(modeled['per_share'])}. "
+                    f"Terminal value = {share(modeled['terminal_fcff'])}m ÷ ({rate:.4%} − {growth:.2%}) "
+                    f"= {share(modeled['terminal_value'])}m. This is the model's value at the selected rate and growth."
+                )
+            else:
+                grid_formulas[cell] = (
+                    f"Discount spread = WACC − terminal growth = {rate:.4%} − {growth:.2%} "
+                    f"= {(rate - growth):.4%}. A valid valuation needs 0 ≤ growth < WACC < 100% "
+                    "and must pass the operating and cash-flow checks."
+                )
+        table(grid, {}, key="visa-sensitivity", row_help={"*": GLOSSARY["WACC"]},
+              flags={cell: note for cell, note in grid_flags(grid, result["price"]).items()
+                     if "Base cell" in note or "Invalid DCF" in note}, group_title="Terminal growth (g)", formulas=grid_formulas)
+        st.caption("Terminal growth of 3.5% or higher is aggressive against the model’s long-run nominal GDP assumption.")
+        st.subheader("Reverse DCF")
+        if implied["status"] == "solved":
+            reverse_case = run(inputs | {"growth_shift": implied["uniform_activity_growth_shift"]}, history)
+            ending = reverse_case["statements"][-1]["revenue"]
+            starting = reverse_case["opening"]["revenue_runrate"]
+            kpi("Implied annual net revenue growth", f"{implied['implied_net_revenue_cagr']:.2%}",
+                "Growth that makes modeled value match the comparison price under the model’s fixed bridge and operating assumptions.",
+                formula=f"Implied annual growth = (final revenue ÷ opening run rate)^(1 ÷ {len(rows)}) − 1 "
+                f"= ({money(ending)} ÷ {money(starting)})^(1 ÷ {len(rows)}) − 1 "
+                f"= {implied['implied_net_revenue_cagr']:.2%}. The model solves for growth at {share(result['price'])}.")
         else:
-            grid_formulas[cell] = (
-                f"Discount spread = WACC − terminal growth = {rate:.4%} − {growth:.2%} "
-                f"= {(rate - growth):.4%}. A valid valuation needs 0 ≤ growth < WACC < 100% "
-                "and must pass the operating and cash-flow checks."
-            )
-    table(grid, {}, key="visa-sensitivity", row_help={"*": GLOSSARY["WACC"]},
-          flags={cell: note for cell, note in grid_flags(grid, result["price"]).items()
-                 if "Base cell" in note or "Invalid DCF" in note}, group_title="Terminal growth (g)", formulas=grid_formulas)
-    st.caption("Terminal growth of 3.5% or higher is aggressive against the model’s long-run nominal GDP assumption.")
-    st.subheader("Reverse DCF")
-    if implied["status"] == "solved":
-        reverse_case = run(inputs | {"growth_shift": implied["uniform_activity_growth_shift"]}, history)
-        ending = reverse_case["statements"][-1]["revenue"]
-        starting = reverse_case["opening"]["revenue_runrate"]
-        kpi("Implied annual net revenue growth", f"{implied['implied_net_revenue_cagr']:.2%}",
-            "Growth that makes modeled value match the comparison price under the model’s fixed bridge and operating assumptions.",
-            formula=f"Implied annual growth = (final revenue ÷ opening run rate)^(1 ÷ {len(rows)}) − 1 "
-            f"= ({money(ending)} ÷ {money(starting)})^(1 ÷ {len(rows)}) − 1 "
-            f"= {implied['implied_net_revenue_cagr']:.2%}. The model solves for growth at {share(result['price'])}.")
-    else:
-        st.caption("The comparison price is outside the model’s reverse DCF search range.")
+            st.caption("The comparison price is outside the model’s reverse DCF search range.")
 
 
-def portfolio(result, inputs, aligned, theme, trial=None):
+def portfolio(result, inputs, aligned, theme, trial=None, *, analyst_view=False):
     st.header("Portfolio")
     st.caption(f"Historical estimates · {inputs['history_months']} monthly returns · October 30, 2026 research snapshot")
     candidate = result["candidate"]
@@ -240,39 +253,41 @@ def portfolio(result, inputs, aligned, theme, trial=None):
     st.write(f"60% VTI / 40% IEF · **{pct(benchmark['expected_return'])}** estimated return · **{pct(benchmark['volatility'])}** estimated volatility")
     st.caption(view_attribution("allocation-donut"))
     st.caption("The fixed benchmark uses the same history window as the ETF search. Scenario fund caps apply to the search.")
-    st.subheader("Efficient frontier", anchor="frontier")
-    if aligned:
-        points = cached_frontier(aligned, result["cap"], inputs["reserve"]/100,
-                                 inputs["volatility_limit"]/100, inputs["fund_limits"])
-        if points:
-            fig = go.Figure()
-            for name in ("ETF Only", "Visa Permitted"):
-                if name == "Visa Permitted" and result["cap"] < .05:
-                    continue
-                series = [row for row in points if row["Universe"] == name]
-                fig.add_trace(line([p["Volatility (%)"] for p in series], [p["Return (%)"] for p in series],
-                                   name, theme, secondary=name == "Visa Permitted", hovertemplate="%{x:.1f}% volatility · %{y:.1f}% return"))
-            markers = [("Current ETF portfolio", candidate, result["tickers"]),
-                       ("60/40 benchmark", benchmark, result["tickers"])]
-            if trial and trial["weights"][-1] > 0:
-                markers.append(("With Visa", trial, result["tickers"] + ["V"]))
-            for label, mix, names in markers:
-                if mix:
-                    weights = " · ".join(f"{ticker} {weight:.1%}"
-                                         for ticker, weight in zip(names, mix["weights"]) if weight)
-                    fig.add_trace(go.Scatter(
-                        x=[mix["volatility"] * 100], y=[mix["expected_return"] * 100],
-                        mode="markers+text", text=[label], textposition="top center", name=label,
-                        marker=dict(size=10, symbol="diamond"),
-                        hovertemplate=f"{weights}<br>" + "Volatility %{x:.2f}% · Return %{y:.2f}%<extra></extra>",
-                    ))
-            chart(fig, theme, "frontier", x_title="Annual volatility (%)", y_title="Annual return (%)")
-            st.caption("Best return at each risk level on the five-point grid within the reserve, fund and volatility rules. The Visa grid matches the ETF-only grid below a 5% ceiling.")
+    with st.expander("Show the detailed numbers · efficient frontier", expanded=analyst_view):
+        st.subheader("Efficient frontier", anchor="frontier")
+        if aligned:
+            points = cached_frontier(aligned, result["cap"], inputs["reserve"]/100,
+                                     inputs["volatility_limit"]/100, inputs["fund_limits"])
+            if points:
+                fig = go.Figure()
+                for name in ("ETF Only", "Visa Permitted"):
+                    if name == "Visa Permitted" and result["cap"] < .05:
+                        continue
+                    series = [row for row in points if row["Universe"] == name]
+                    fig.add_trace(line([p["Volatility (%)"] for p in series], [p["Return (%)"] for p in series],
+                                       name, theme, secondary=name == "Visa Permitted", hovertemplate="%{x:.1f}% volatility · %{y:.1f}% return"))
+                markers = [("Current ETF portfolio", candidate, result["tickers"]),
+                           ("60/40 benchmark", benchmark, result["tickers"])]
+                if trial and trial["weights"][-1] > 0:
+                    markers.append(("With Visa", trial, result["tickers"] + ["V"]))
+                for label, mix, names in markers:
+                    if mix:
+                        weights = " · ".join(f"{ticker} {weight:.1%}"
+                                             for ticker, weight in zip(names, mix["weights"]) if weight)
+                        fig.add_trace(go.Scatter(
+                            x=[mix["volatility"] * 100], y=[mix["expected_return"] * 100],
+                            mode="markers+text", text=[label], textposition="top center", name=label,
+                            marker=dict(size=10, symbol="diamond"),
+                            hovertemplate=f"{weights}<br>" + "Volatility %{x:.2f}% · Return %{y:.2f}%<extra></extra>",
+                        ))
+                chart(fig, theme, "frontier", x_title="Annual volatility (%)", y_title="Annual return (%)")
+                st.caption("Best return at each risk level on the five-point grid within the reserve, fund and volatility rules. The Visa grid matches the ETF-only grid below a 5% ceiling.")
+            else:
+                st.caption("No grid allocations clear the selected limits.")
         else:
-            st.caption("No grid allocations clear the selected limits.")
-    else:
-        st.caption("Aligned price history is required for the frontier.")
-    with st.expander("Project 2 stress tests and sensitivity grid"):
+            st.caption("Aligned price history is required for the frontier.")
+
+    with st.expander("Project 2 stress tests and sensitivity grid", expanded=analyst_view):
         st.caption("Project 2’s stress definitions applied to the active ETF case. Each row changes the named assumption and holds the other settings fixed.")
         settings = Settings(**result["settings"])
         options = {"history_months": inputs["history_months"], "fund_limits": inputs["fund_limits"]}
@@ -295,7 +310,7 @@ def holdings_table(mix, names, size, key, estimates):
           formulas=allocation_provenance(mix, estimates, size))
 
 
-def sleeve_page(result, inputs, aligned, before, after, checks, theme):
+def sleeve_page(result, inputs, aligned, before, after, checks, theme, *, analyst_view=False):
     if not before:
         st.caption("A candidate ETF mix and aligned Visa history are needed to test a stock sleeve.")
     else:
@@ -318,12 +333,14 @@ def sleeve_page(result, inputs, aligned, before, after, checks, theme):
                 fig.add_trace(line([w * 100 for w in weights], [row[field] * 100 for row in path],
                                    label, theme, secondary=secondary, hovertemplate="%{x:.1f}% Visa · %{y:.1f}%"))
             chart(fig, theme, "sleeve-path", x_title="Visa weight (%)", y_title="Annual estimate (%)", x_nonnegative=True)
-        st.subheader("Return correlations")
-        rows = [{"Asset": name, **{ticker: f"{r:.2f}" for ticker, r in zip(names, values)}}
-                for name, values in zip(names, aligned["correlations"])]
-        table(rows, {"Asset": "Asset whose monthly returns are compared.", **{
-            name: f"Correlation with {name}. +1 moves together, −1 moves in opposite directions." for name in names}},
-              key="correlation")
+        with st.expander("Show the detailed numbers · correlations", expanded=analyst_view):
+            st.subheader("Return correlations")
+            rows = [{"Asset": name, **{ticker: f"{r:.2f}" for ticker, r in zip(names, values)}}
+                    for name, values in zip(names, aligned["correlations"])]
+            table(rows, {"Asset": "Asset whose monthly returns are compared.", **{
+                name: f"Correlation with {name}. +1 moves together, −1 moves in opposite directions." for name in names}},
+                  key="correlation")
+
     st.subheader("How valuation sets the ceiling", anchor="sleeve-rule")
     st.write("The ETF screen must pass. The ceiling is zero when price reaches the high case or fails the required discount to base value. Below the low case, the trial maximum applies, capped at 7%. Within the eligible range, the ceiling scales by the discount to base value. Visa is funded proportionally from the ETFs.")
 
@@ -336,7 +353,7 @@ def mix_checks(mix, inputs):
     }
 
 
-def projections(result, inputs, before, after, theme):
+def projections(result, inputs, before, after, theme, *, analyst_view=False):
     st.header("Projections", anchor="projection-chart")
     st.caption("Illustration from historical estimates, not a forecast.")
     st.write(f"{money(inputs['size'])} starting value · {money(inputs['withdrawal'])} scheduled year-end withdrawal")
@@ -370,16 +387,18 @@ def projections(result, inputs, before, after, theme):
         ]
         fig.add_trace(central)
         st.subheader(f"{name} · {pct(mix['expected_return'])} annual return")
-        table([{"Year": row["Year"], **{column: money(value) for column, value in row.items() if column != "Year"}}
-               for row in rows],
-              {"Year": "Time since starting the portfolio.", "Starting balance": "Opening balance before that year’s return and withdrawal.",
-               "Return dollars": "Starting balance times the constant annual historical return estimate.",
-               "Withdrawals": "Cash paid at year end, limited to the remaining balance.",
-               "Ending balance": "Balance after the illustrated return and withdrawal.",
-               "Low": "Illustrated balance at the lower lognormal bound for this year.",
-               "High": "Illustrated balance at the upper lognormal bound for this year."}, key=f"projection-{name}",
-              flags=projection_flags(rows, inputs["size"], inputs["withdrawal"]),
-              formulas=formulas)
+        with st.expander("Show the detailed numbers", expanded=analyst_view):
+            table([{"Year": row["Year"], **{column: money(value) for column, value in row.items() if column != "Year"}}
+                   for row in rows],
+                  {"Year": "Time since starting the portfolio.", "Starting balance": "Opening balance before that year’s return and withdrawal.",
+                   "Return dollars": "Starting balance times the constant annual historical return estimate.",
+                   "Withdrawals": "Cash paid at year end, limited to the remaining balance.",
+                   "Ending balance": "Balance after the illustrated return and withdrawal.",
+                   "Low": "Illustrated balance at the lower lognormal bound for this year.",
+                   "High": "Illustrated balance at the upper lognormal bound for this year."}, key=f"projection-{name}",
+                  flags=projection_flags(rows, inputs["size"], inputs["withdrawal"]),
+                  formulas=formulas)
+
     fig.update_yaxes(range=[0, upper * 1.04], tickprefix="$", tickformat=",.0f")
     chart(fig, theme, "projection-chart", x_title="Year", y_title="Ending balance (USD)", y_nonnegative=True, height=300)
     st.caption("Likely range (about 2 in 3 outcomes) — not a forecast.")
@@ -401,7 +420,27 @@ def methods(result, inputs):
     table(source_rows(), {"Item": "Bundled input or observation.", "Source": "Provider or repo artifact.",
                           "Link": "Open the documented source.", "As-of date": "Date of the evidence or snapshot.",
                           "Used in": "How the studio uses this source."}, key="source-ledger", link_column="Link")
-    st.subheader("Assumptions and limits", anchor="glossary")
+    st.subheader("Glossary", anchor="glossary")
+    search = st.text_input("Search terms and definitions", key="glossary_search").strip().casefold()
+    matches = [(term, definition) for term, definition in sorted(GLOSSARY.items())
+               if search in (term + " " + definition).casefold()]
+    if not matches:
+        st.caption("No matching terms.")
+    for term, definition in matches:
+        if term in ("Withdrawal", "Lognormal range"):
+            appears = "Projections"
+        elif term in ("Issuer look-through", "Valuation ceiling", "Mandate", "Comparison price"):
+            appears = "Valuation, Add a Stock or Committee"
+        elif term in ("Volatility", "Correlation", "60/40", "ETF", "Efficient frontier", "Covariance",
+                      "SGOV", "IEF", "LQD", "VTI", "VXUS", "Rebalancing", "Drawdown", "Adjusted close",
+                      "Return target", "Annualized return", "Reserve"):
+            appears = "Portfolio"
+        else:
+            appears = "Valuation"
+        with st.expander(term):
+            st.write(definition)
+            st.caption(f"Appears in {appears}.")
+    st.subheader("Assumptions and limits")
     st.write(f"This case uses {inputs['history_months']} monthly returns. The portfolio search is long-only, fully invested and uses five-percentage-point weight steps. The fixed 60/40 benchmark has its own weights.")
     st.write("DCF values are scenario estimates from dated inputs. The app does not establish future compounded growth, issuer look-through, or cash-flow sufficiency for withdrawals. Direct Visa exposure remains a research scenario.")
     st.write("Projection display: each after-withdrawal ending balance is the median. The shaded bounds multiply it by exp(±σ√t), where σ is the historical annual volatility used as a log-space proxy and t is the year. An exhausted balance stays at zero. The central path, portfolio estimates and decision rules are unaffected.")
