@@ -49,12 +49,22 @@ def show_reply(entry, key):
             return
         answer = entry["answer"]
         st.caption(f"{answer['provider']} · {answer['model']} · {answer['date']}")
+        if answer.get("removed"):
+            count = answer["removed"]
+            label = "1 sentence removed — its number couldn’t be verified" if count == 1 else f"{count} sentences removed — their numbers couldn’t be verified"
+            st.caption(label + " (see Rejected draft)")
+        if answer.get("fallback"):
+            st.caption("Verified facts from the app’s research tools.")
+        if answer.get("rejected"):
+            with st.expander("Rejected draft"):
+                for draft in answer["rejected"]:
+                    st.code(draft, language="json")
         for index, claim in enumerate(answer["claims"]):
-            st.text(claim["text"])
+            st.write(claim["text"])
             for evidence_index, evidence_id in enumerate(dict.fromkeys(claim["evidence"])):
                 item = answer["evidence"][evidence_id]
                 with st.expander(f"{evidence_id} · {item.source} · {item.date}"):
-                    st.text(item.text)
+                    st.write(item.text)
                     if item.url:
                         st.link_button("Open source", item.url)
                     if item.tab:

@@ -19,8 +19,9 @@ class AgentTests(unittest.TestCase):
 
     def respond(self, actions):
         reply = Mock(side_effect=[json.dumps(action) for action in actions])
-        result = run_agent("Explain WACC", "Valuation", "Purdue GenAI Studio",
-                           self.result, INPUTS, Catalog(), reply=reply)
+        with patch("portfolio_agent.log_rejection"):
+            result = run_agent("Explain WACC", "Valuation", "Purdue GenAI Studio",
+                               self.result, INPUTS, Catalog(), reply=reply)
         return result, reply
 
     def test_retries_unsupported_number_and_records_tool(self):
