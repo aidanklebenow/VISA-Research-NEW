@@ -144,9 +144,9 @@ def show_reply(entry, key, theme):
                 item = evidence[ref]
                 with st.container(horizontal=True, vertical_alignment="center", gap="xsmall"):
                     st.caption(f"{ref} · {item.source} · {item.date}")
-                    if item.tab:
-                        st.button("Go to chart", key=f"{key}_{ref}_goto", type="tertiary",
-                                  on_click=go_to_tab, args=(item.tab, item.anchor))
+                    if item.tab and st.button("Go to chart", key=f"{key}_{ref}_goto", type="tertiary"):
+                        go_to_tab(item.tab, item.anchor)
+                        st.rerun()
             for label in dict.fromkeys(TOOL_LABELS.get(step["tool"], "Checked supporting evidence")
                                        for step in answer["audit"]):
                 st.caption(label)
@@ -161,7 +161,9 @@ def show_reply(entry, key, theme):
                 if st.button(f"Apply {proposal['ticker']} to the research portfolio", key=f"{key}_apply"):
                     apply_proposal(proposal)
             for index, (tab, anchor) in enumerate(effects.get("navigation", [])):
-                st.button(f"Go to {tab}", key=f"{key}_nav_{index}", on_click=go_to_tab, args=(tab, anchor))
+                if st.button(f"Go to {tab}", key=f"{key}_nav_{index}"):
+                    go_to_tab(tab, anchor)
+                    st.rerun()
         st.caption("Education, not investment advice.")
 
 
