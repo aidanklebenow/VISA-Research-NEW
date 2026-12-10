@@ -671,6 +671,12 @@ def run_agent(question, tab, provider, result, inputs, catalog, *, reply=request
         legacy = saved["answer"]
         simple = saved["answer_simple"] or legacy[:2]
         detail = saved["answer_detail"] or legacy[2:8]
+        if "visa ceiling" in topic and len(simple_seeds) == 2:
+            # A zero-cap response needs both independent reasons when both are present.
+            summary = " ".join(claim["text"].casefold() for claim in simple)
+            if not (re.search(r"price.{0,85}(?:above|exceeds|higher|too high)", summary)
+                    and re.search(r"trial.{0,35}(?:zero|0%)", summary)):
+                simple = []
         if simple_seeds and len(simple) < 2:
             for ref in reversed(simple_seeds) if simple else simple_seeds:
                 claim = {"text": evidence[ref].text.removeprefix("Plain-language framing: "), "evidence": [ref]}
