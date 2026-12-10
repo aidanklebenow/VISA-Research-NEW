@@ -54,8 +54,8 @@ ROW_ICONS = {
 def _row(kind, label, content):
     icon = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" '
             f'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{ROW_ICONS[kind]}</svg>')
-    return (f'<div class="studio-guide-row studio-guide-{kind}">{icon}<div>'
-            f'<span class="studio-guide-label">{label}</span>{content}</div></div>')
+    return (f'<div class="studio-guide-row studio-guide-{kind}"><div class="studio-guide-label">{icon}{label}</div>'
+            f'<div class="studio-guide-content">{content}</div></div>')
 
 
 def _snapshot(tab, result, inputs, trial):

@@ -180,20 +180,28 @@ def style(theme):
         border-radius:12px;background:var(--studio-surface);padding:.35rem .9rem .5rem 1rem;
         gap:0;box-shadow:0 8px 24px #0001;
     }
-    .studio-guide-row {display:grid;grid-template-columns:1.85rem minmax(0,1fr);
-        align-items:start;gap:.65rem;padding:.48rem 0}
-    .studio-guide-row > svg {width:1.75rem;height:1.75rem;padding:.24rem;
+    .stApp [class*="st-key-guide-"]:has(.studio-guide-question),
+    .stApp [data-testid="stHtml"]:has(.studio-guide-row) {width:100%;min-width:0}
+    .studio-guide-row {display:grid;width:100%;grid-template-columns:140px minmax(0,1fr);
+        align-items:center;gap:.65rem;padding:.52rem 0}
+    .studio-guide-label {display:flex;align-items:center;gap:.55rem;white-space:nowrap;
+        color:var(--studio-muted);font-size:.68rem;font-weight:700;letter-spacing:.065em;text-transform:uppercase}
+    .studio-guide-label > svg {flex:0 0 1.75rem;width:1.75rem;height:1.75rem;padding:.24rem;
         color:var(--studio-gold);background:var(--studio-soft);border-radius:8px}
-    .studio-guide-row p {margin:.13rem 0 0;font-size:.89rem;line-height:1.35}
-    .studio-guide-question p {font:500 clamp(1.18rem,1.55vw,1.55rem)/1.18 Georgia,serif}
-    .studio-guide-label {display:block;color:var(--studio-muted);font-size:.68rem;
-        font-weight:700;letter-spacing:.065em;text-transform:uppercase}
+    .studio-guide-content {min-width:0}
+    .studio-guide-row p {margin:0;font-size:.89rem;line-height:1.35}
+    .studio-guide-question p {font:500 clamp(1.15rem,1.48vw,1.55rem)/1.18 Georgia,serif}
+    .stApp [class*="st-key-guide-action-"] > [data-testid="stElementContainer"]:has(.studio-guide-try) {
+        flex:1 1 0;min-width:0
+    }
+    @media(min-width:1100px) {.studio-guide-question p {white-space:nowrap}}
+    @media(max-width:600px) {.studio-guide-row {grid-template-columns:minmax(0,1fr);gap:.25rem}}
     .studio-guide-now, .stApp [class*="st-key-guide-action-"],
     .stApp [class*="st-key-guide-tools-"] {border-top:1px solid var(--studio-line)}
     .studio-guide-chips {display:flex;flex-wrap:wrap;gap:.3rem .42rem;margin:.32rem 0 .26rem}
     .studio-guide-chips strong {color:var(--studio-gold);background:var(--studio-soft);
         border:1px solid var(--studio-line);border-radius:100px;padding:.17rem .58rem;
-        font-size:.82rem;line-height:1.35;font-variant-numeric:tabular-nums}
+        font-size:.82rem;line-height:1.35;white-space:nowrap;font-variant-numeric:tabular-nums}
     .stApp [class*="st-key-guide-try-"] button {min-height:1.85rem;width:1.9rem;
         border-radius:50%;padding:0;color:var(--studio-gold);background:var(--studio-soft)}
     .stApp [class*="st-key-guide-try-"] button p {color:inherit;font-weight:700}
