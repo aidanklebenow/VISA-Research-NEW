@@ -3,7 +3,7 @@ set +x
 set -e
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
-if [[ -f .env ]]; then
+if [[ "${CAPSTONE_SKIP_LOCAL_ENV:-0}" != 1 && -f .env ]]; then
     set -a
     source .env
     set +a
