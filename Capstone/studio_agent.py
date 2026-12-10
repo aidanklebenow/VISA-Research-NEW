@@ -43,6 +43,11 @@ def apply_proposal(record):
 
 def _paragraph(claims, evidence, citations=None):
     chips = set()
+    numeric_sources = {
+        citations[ref] for claim in claims for ref in claim["evidence"]
+        if evidence[ref].number and any(matches_number(number.group(), evidence[ref].number, True)
+                                        for number in measurements(claim["text"]))
+    } if citations is not None else set()
     paragraphs = []
     for claim in claims:
         text = claim["text"]
@@ -67,7 +72,7 @@ def _paragraph(claims, evidence, citations=None):
                 parts.append(cite(ref))
             cursor = number.end()
         parts.append(escape(text[cursor:]))
-        parts.extend(cite(ref) for ref in claim["evidence"])
+        parts.extend(cite(ref) for ref in claim["evidence"] if citations[ref] not in numeric_sources)
         paragraphs.append("".join(parts))
     return " ".join(paragraphs)
 
@@ -77,26 +82,29 @@ def _mini_chart(answer, key, theme):
     selected = answer.get("chart")
     if not rows:
         return
+    def display(fig, **kwargs):
+        chart(fig, theme, key, show_attribution=False, **kwargs)
+
     palette = PALETTES[theme]
     if selected == "etf-allocation":
         weights = [(row["Fund"], float(row["Weight"].strip("%"))) for row in rows if float(row["Weight"].strip("%"))]
         fig = go.Figure(go.Bar(x=[weight for _, weight in weights], y=[fund for fund, _ in weights],
                                orientation="h", marker_color=palette["gold"]))
         fig.update_yaxes(autorange="reversed")
-        chart(fig, theme, key, height=180, x_title="Allocation (%)", x_nonnegative=True)
+        display(fig, height=180, x_title="Allocation (%)", x_nonnegative=True)
     elif selected == "visa-cases":
         cases = [row for row in rows if row["Case"] != "Comparison price"]
         price = next(row["USD per share"] for row in rows if row["Case"] == "Comparison price")
         fig = go.Figure(go.Bar(x=[row["USD per share"] for row in cases],
                                y=[row["Case"] for row in cases], orientation="h", marker_color=palette["gold"]))
         fig.add_vline(x=price, line_dash="dot", line_color=palette["text"])
-        chart(fig, theme, key, height=190, x_title="Visa value per share (USD) · dotted line is price", x_nonnegative=True)
+        display(fig, height=190, x_title="Visa value per share (USD) · dotted line is price", x_nonnegative=True)
     elif selected == "projection-chart":
         last = rows[0]["rows"][-1]
         fig = go.Figure(go.Scatter(x=[last["Low"], last["Ending balance"], last["High"]], y=[0, 0, 0],
                                    mode="lines+markers", line=dict(color=palette["gold"], width=3)))
         fig.update_yaxes(visible=False)
-        chart(fig, theme, key, height=120, x_title="Year-five portfolio balance (USD)")
+        display(fig, height=120, x_title="Year-five portfolio balance (USD)")
     elif selected == "visa-sensitivity":
         row = rows[len(rows) // 2]
         columns = [name for name in row if name != "WACC"]
@@ -105,7 +113,9 @@ def _mini_chart(answer, key, theme):
         fig = go.Figure(go.Heatmap(x=columns, y=[row["WACC"]], z=z, text=[values],
                                    texttemplate="%{text}", showscale=False,
                                    colorscale=[[0, palette["soft"]], [1, palette["gold"]]]))
-        chart(fig, theme, key, height=130, x_title="Terminal growth at the middle WACC row")
+        fig.update_xaxes(type="category")
+        fig.update_yaxes(visible=False)
+        display(fig, height=130, x_title=f"Terminal growth at {row['WACC']} WACC")
 
 
 TOOL_LABELS = {

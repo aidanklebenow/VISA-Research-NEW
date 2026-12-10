@@ -658,11 +658,13 @@ def run_agent(question, tab, provider, result, inputs, catalog, *, reply=request
     else:
         context = [catalog_evidence(fact) for fact in catalog.facts.values() if fact.tab == tab][:40]
     simple_seeds = [ref for ref in initial if evidence[ref].text.startswith("Plain-language framing: ")]
+    detail_seeds = [ref for ref in initial if evidence[ref].text.startswith("Detail framing: ")]
     messages.append({"role": "user", "content": json.dumps({
         "question": redact(question[:1500]), "tab": tab, "scenario": inputs.get("scenario", ""),
         "evidence": initial | record(context), "available_fact_ids": list(catalog.facts) if not initial else [],
-        "plain_language_framing_ids": simple_seeds,
-        "reply_instruction": "Answer now from the supplied evidence. Omit the label 'Plain-language framing' from the answer.",
+        "plain_language_framing_ids": simple_seeds, "detail_framing_ids": detail_seeds,
+        "reply_instruction": ("Answer now from the supplied evidence. Use all detail framing facts when present. "
+                              "Leave framing labels and evidence IDs out of sentence text."),
     })})
 
     def finish(removed=0, fallback=False):
@@ -675,6 +677,18 @@ def run_agent(question, tab, provider, result, inputs, catalog, *, reply=request
                 if claim not in simple and not claim_error(claim, evidence):
                     simple.append(claim)
                 if len(simple) >= 2:
+                    break
+        if detail_seeds and len(detail) < 6:
+            # Preserve checked sentences while filling omitted committee policy topics.
+            topics = ("reopen", "amendment", "volatility", "sgov", "return", "mandate")
+            for ref, topic in zip(detail_seeds, topics):
+                text = evidence[ref].text.removeprefix("Detail framing: ")
+                current = " ".join(claim["text"].casefold() for claim in detail)
+                if topic not in current or len(detail) < 4:
+                    claim = {"text": text, "evidence": [ref]}
+                    if claim not in detail and not claim_error(claim, evidence):
+                        detail.append(claim)
+                if len(detail) == 6:
                     break
         if not simple:
             simple, detail = detail[:1], detail[1:]

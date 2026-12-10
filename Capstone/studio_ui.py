@@ -435,7 +435,7 @@ CHART_GUIDES = {
 
 
 def chart(figure, theme, key, *, height=275, x_title=None, y_title=None,
-          x_nonnegative=False, y_nonnegative=False, source_key=None):
+          x_nonnegative=False, y_nonnegative=False, source_key=None, show_attribution=True):
     p = PALETTES[theme]
     figure.update_layout(
         template="none", height=height, margin=dict(l=8, r=12, b=16, t=16),
@@ -462,7 +462,8 @@ def chart(figure, theme, key, *, height=275, x_title=None, y_title=None,
                                        if marker >= 0 else template + detail)
     st.plotly_chart(figure, theme=None, width="stretch", key=key,
                     config={"displayModeBar": False, "responsive": True, "scrollZoom": False})
-    st.caption(view_attribution(source_key or key))
+    if show_attribution:
+        st.caption(view_attribution(source_key or key))
 
 
 def line(x, y, name, theme, *, secondary=False, hovertemplate=None):

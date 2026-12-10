@@ -131,6 +131,12 @@ def initial_facts(question, result, inputs, catalog):
           or "committee's decision" in q or "committee’s decision" in q):
         committee("Plain-language framing: The committee would review the ETF mandate if rebalancing cannot produce a mix that meets its return and risk limits.")
         committee("Plain-language framing: A lower Visa price reopens research, and an actual purchase still needs a separate mandate amendment.")
+        committee("Detail framing: Visa trading at or below $267 reopens research.")
+        committee("Detail framing: An actual Visa purchase still needs a separate amendment to the ETF-only mandate.")
+        committee("Detail framing: Portfolio volatility above 10% calls for trimming equity within the approved bands.")
+        committee("Detail framing: SGOV below 10% triggers immediate rebalancing to restore the cash reserve.")
+        committee("Detail framing: Estimated return below 7.50% calls for re-optimizing the mix within the approved bands.")
+        committee("Detail framing: If no mix meets the return and risk checks, the committee reviews the mandate.")
         catalog_fact("visa.review_trigger")
         catalog_fact("committee.reversal")
         catalog_fact("committee.6")
