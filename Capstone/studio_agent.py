@@ -90,8 +90,12 @@ def show_agent(result, inputs, catalog, *, tab, surface):
     if not options:
         st.html(f'<p class="agent-key-notice">{NO_KEY}</p>')
         return
-    provider = st.selectbox("Agent provider", options, key=f"agent_provider_{surface}")
-    st.caption(f"Model · {provider_model(provider)}")
+    if len(options) == 1:
+        provider = options[0]
+        st.caption(f"Provider: {provider} · {provider_model(provider)}")
+    else:
+        provider = st.selectbox("Agent provider", options, key=f"agent_provider_{surface}")
+        st.caption(f"Model · {provider_model(provider)}")
     question = None
     selected = st.selectbox("Agent common questions", QUESTION_CHOICES, index=None,
                             format_func=lambda pair: f"{pair[0]} · {pair[1]}",

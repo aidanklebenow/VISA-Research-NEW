@@ -49,6 +49,25 @@ def style(theme):
     }
     [data-testid="stDialog"] :is(p, pre, code) {overflow-wrap:anywhere;white-space:pre-wrap}
     [data-testid="stDialog"] a {color:var(--studio-gold)}
+    [data-testid="stDialog"] [data-baseweb="select"] > div,
+    [data-testid="stDialog"] [data-baseweb="textarea"] > div,
+    [data-testid="stDialog"] textarea {
+        background:var(--studio-surface)!important;border-color:var(--studio-line)!important
+    }
+    [data-testid="stDialog"] :is([data-baseweb="select"],[data-baseweb="textarea"]) *,
+    [data-testid="stDialog"] :is(summary,pre,code,[data-testid="stChatMessage"] p) {
+        color:var(--studio-text)!important;-webkit-text-fill-color:var(--studio-text)!important;opacity:1!important
+    }
+    [data-testid="stDialog"] :is(input,textarea)::placeholder {
+        color:var(--studio-muted)!important;-webkit-text-fill-color:var(--studio-muted)!important;opacity:1!important
+    }
+    [data-testid="stDialog"] :is(summary,pre,code) {background:var(--studio-surface)!important}
+    [data-baseweb="popover"] :is([role="listbox"],[role="option"]) {
+        background:var(--studio-surface)!important;color:var(--studio-text)!important;
+        -webkit-text-fill-color:var(--studio-text)!important
+    }
+    [data-baseweb="popover"] [role="option"]:is(:hover,[aria-selected="true"]) {background:var(--studio-soft)!important}
+
     [data-testid="stDialog"] [data-testid="stAlert"] [data-baseweb="notification"],
     .agent-key-notice {background:var(--studio-surface);color:var(--studio-text);
         border:1px solid var(--studio-line);border-radius:8px;padding:.7rem 1rem}
