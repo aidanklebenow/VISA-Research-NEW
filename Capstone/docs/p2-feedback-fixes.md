@@ -5,7 +5,7 @@ Resume on `capstone-v3` in the `VISA-Research-NEW-v3/Capstone` worktree. Continu
 - [x] A — First-person wording and opening disclosure
 - [x] B — AI tools, models and dates
 - [x] C — Key prompts and reflection placeholder
-- [ ] D — Independent AI comparisons
+- [x] D — Independent AI comparisons
 - [ ] E — Agent verification and UI
 - [ ] F — Cold-run handoff and Windows
 - [ ] G — Manifest and freezing tool

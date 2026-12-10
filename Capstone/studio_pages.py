@@ -564,6 +564,7 @@ def methods(result, inputs):
         base = CAPSTONE
         st.markdown(card.removeprefix("# Data Card\n").replace("](../", f"]({base}"))
     st.write(DISCLOSURE)
+    st.markdown("### The agent confused Visa with the portfolio\n\nCodex's Dec 8 Phase 5 checkpoint reported, “Live end-to-end answers for all seven prompts remain open.” Claude's Dec 8 live test surfaced a draft the guard rejected: “The current model values the portfolio at $267.46 per share, and over the next five years it could range from roughly $103,369 on the low end to $140,092 on the high end.”\n\n$267.46 is the model's value per Visa share. The portfolio projections are account balances. The repaired agent labels each figure with its entity and unit, checks the citations sentence by sentence, and retries unsupported sentences. The Dec 9 Purdue evaluation passed manual review on 11 of 12 questions. [Phase 5 checkpoint](https://github.com/aidanklebenow/VISA-Research-NEW/blob/capstone-v3/Capstone/docs/rebuild-plan.md#phase-5-checkpoint) · [Live evaluation](https://github.com/aidanklebenow/VISA-Research-NEW/blob/capstone-v3/Capstone/evidence/agent-live-eval.md)")
     st.subheader("Reproduce the studio")
     st.code("./run_app.sh", language="bash")
     st.markdown("[Launch instructions and sources](https://github.com/aidanklebenow/VISA-Research-NEW/tree/capstone-v3/Capstone) · [Data card](https://github.com/aidanklebenow/VISA-Research-NEW/blob/capstone-v3/Capstone/docs/data-card.md)")

@@ -67,6 +67,17 @@ Codex launch times below identify local December 2026 rollout files in `~/.codex
 
 [AIDAN TO WRITE — 4–6 sentences]
 
+## Two independent AI systems compared
+
+| Check | First output | Independent output | What followed |
+| --- | --- | --- | --- |
+| Same filing prompt, Dec 6 | Purdue `gpt-oss:120b` returned valid JSON and described how incentives could offset volume growth. | `gemma4:26b-a4b` fenced its JSON and attributed incentives to defending market share, a motive missing from the excerpt. | [Exact prompt, raw replies and guard results](#model-comparison) |
+| Agent readiness, Dec 8 | Codex Phase 5 checkpoint: “Live end-to-end answers for all seven prompts remain open.” | Claude's live test returned a draft the evidence guard rejected: “The current model values the portfolio at $267.46 per share, and over the next five years it could range from roughly $103,369 on the low end to $140,092 on the high end.” | $267.46 is Visa's value per share. The agent gained labeled evidence for individual numbers and sentence-level repair. [Phase 5 checkpoint](rebuild-plan.md#phase-5-checkpoint) · [Dec 9 Purdue live run, 11/12 manually passed](../evidence/agent-live-eval.md) |
+| Reference DCF | Codex app: $267.46 base, $179.08 low, $374.73 high, $128.79 downside, 8.74% WACC, $519,167m EV, $505,336m equity | Claude independent recalculation: $267.46 base, $179.08 low, $374.73 high, $128.79 downside, 8.74% WACC, $519,167m EV, $505,336m equity | All matched at displayed precision. [Independent arithmetic test](../tests/test_independent_recalc.py) |
+| Locked rate change | Codex app: $226.91 per share, 9.73% WACC | Claude independent recalculation: $226.91 per share, 9.73% WACC | Both matched. The 96.9%-weighted cost of equity rose 1.00 percentage point, and the 3.1%-weighted after-tax cost of debt rose 0.80 point. The weighted change rounds to 0.99 percentage points. [Locked run](../lab/prediction.md) |
+
+The Claude comparison uses the author-supplied Dec 8 observation and recalculation. The repo preserves the Codex checkpoint and Purdue evaluation.
+
 ## Model comparison
 
 On **December 6, 2026**, both models received the exact prompt below via Purdue GenAI Studio and the app's `request_studio_review` function. The comparison used the `GENAI_MODEL` set in the local environment file for the first model and a process-only override for the second. Times are end-to-end wall-clock measurements for one successful request per model. The initial attempts failed Python's certificate verification before returning any model output. For both measured requests, the process used the installed `certifi` CA bundle through `SSL_CERT_FILE`, with TLS verification enabled.
