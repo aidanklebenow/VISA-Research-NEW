@@ -692,10 +692,10 @@ def run_agent(question, tab, provider, result, inputs, catalog, *, reply=request
                       r"return.{0,35}(?:below|under).{0,12}7\.50?%",
                       r"mandate.review|review.{0,25}(?:etf )?(?:investment )?mandate|reviews the mandate")
             scoped_detail = []
-            for ref, topic in zip(detail_seeds, topics):
-                if any(re.search(topic, claim["text"], re.I) for claim in scoped_detail):
+            for ref, pattern in zip(detail_seeds, topics):
+                if any(re.search(pattern, claim["text"], re.I) for claim in scoped_detail):
                     continue
-                match = next((claim for claim in detail if re.search(topic, claim["text"], re.I)), None)
+                match = next((claim for claim in detail if re.search(pattern, claim["text"], re.I)), None)
                 if match is None:
                     match = {"text": evidence[ref].text.removeprefix("Detail framing: "), "evidence": [ref]}
                 if not claim_error(match, evidence):
