@@ -72,3 +72,26 @@ class EvidenceRepairTests(unittest.TestCase):
         log.assert_called_once()
         repair = json.loads(provider.call_args.args[-1][-1]["content"])["repair"]
         self.assertEqual([(item["section"], item["number"]) for item in repair], [("answer_detail", "99%")])
+
+    def test_committee_answer_restores_policy_triggers_from_evidence(self):
+        catalog = Catalog()
+        catalog.add("committee.reversal", "Decision 6 records the reversal conditions.",
+                    "Committee", "committee", "Decision 6")
+        claim = lambda text: {"text": text, "evidence": ["E1"]}
+        provider = Mock(return_value=json.dumps({
+            "answer_simple": [claim("The portfolio needs to meet its limits."),
+                              claim("The committee reviews the mandate if it cannot do so.")],
+            "answer_detail": [claim("The committee set portfolio limits."),
+                              claim("The conditions apply to the current policy."),
+                              claim("The mandate is available for review."),
+                              claim("Compliance matters for the portfolio.")],
+        }))
+        answer = run_agent("What would change the committee's decision?", "Overview", "Purdue GenAI Studio",
+                           {"candidate": None}, {"size": 100000., "withdrawal": 4000., "history_months": 60},
+                           catalog, reply=provider)
+        detail = " ".join(item["text"] for item in answer["answer_detail"])
+        self.assertEqual(len(answer["answer_detail"]), 6)
+        for phrase in ("$267 reopens research", "separate amendment", "volatility above 10%",
+                       "SGOV below 10%", "return below 7.50%", "reviews the mandate"):
+            self.assertIn(phrase, detail)
+        self.assertTrue(all(claim_error(item, answer["evidence"]) is None for item in answer["answer_detail"]))
