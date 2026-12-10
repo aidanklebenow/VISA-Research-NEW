@@ -45,3 +45,30 @@ class EvidenceRepairTests(unittest.TestCase):
         self.assertEqual(result["removed"], 1)
         self.assertEqual(send_mock.call_count, 3)
         self.assertEqual(log.call_count, 3)
+
+    def test_structured_answer_repairs_only_the_failing_detail_sentence(self):
+        catalog = Catalog()
+        catalog.add("test.return", "Portfolio estimated annual return is 7.50%.",
+                    "Portfolio", "frontier", "Return")
+        catalog.visuals["etf-allocation"] = [{"Fund": "SGOV", "Weight": "55.0%"}]
+        def claim(text):
+            return {"text": text, "evidence": ["E1"]}
+
+        simple = [claim("The portfolio has an estimated return."), claim("The figure is a model estimate.")]
+        detail = [claim("The portfolio return estimate is 7.5%."),
+                  claim("Portfolio volatility is 99%."),
+                  claim("The return is annualized."), claim("The estimate applies to the portfolio.")]
+        replacement = claim("Use the return figure when comparing the portfolio.")
+        provider = Mock(side_effect=[
+            json.dumps({"answer_simple": simple, "answer_detail": detail, "chart": "etf-allocation"}),
+            json.dumps({"answer_detail": [replacement], "chart": "unrecognized"}),
+        ])
+        with patch("portfolio_agent.log_rejection") as log:
+            answer = run_agent("test", "Portfolio", "Purdue GenAI Studio", None, {}, catalog, reply=provider)
+        self.assertEqual(answer["answer_simple"], simple)
+        self.assertEqual(answer["answer_detail"], [detail[0], *detail[2:], replacement])
+        self.assertEqual(answer["chart"], "etf-allocation")
+        self.assertEqual(answer["chart_data"], catalog.visuals["etf-allocation"])
+        log.assert_called_once()
+        repair = json.loads(provider.call_args.args[-1][-1]["content"])["repair"]
+        self.assertEqual([(item["section"], item["number"]) for item in repair], [("answer_detail", "99%")])

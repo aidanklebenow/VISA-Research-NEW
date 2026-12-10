@@ -1,11 +1,17 @@
 """Shared app and dialog UI for the portfolio agent."""
+from html import escape
+
+import plotly.graph_objects as go
 import streamlit as st
 
 from investment_research import add_investment
-from portfolio_agent import AgentGuardError, NO_KEY, available_providers, provider_model, run_agent
+from portfolio_agent import (
+    AgentGuardError, NO_KEY, available_providers, matches_number, measurements, provider_model, run_agent,
+)
 from studio_chat import COMMON_QUESTIONS
 from studio_controls import go_to_tab
 from studio_scenarios import scenario_table
+from studio_ui import PALETTES, chart
 
 QUESTIONS = {
     **{category: tuple(questions) for category, questions in COMMON_QUESTIONS.items()},
@@ -35,53 +41,128 @@ def apply_proposal(record):
     st.rerun()
 
 
-def show_reply(entry, key):
+def _paragraph(claims, evidence, citations=None):
+    chips = set()
+    paragraphs = []
+    for claim in claims:
+        text = claim["text"]
+        if citations is None:
+            paragraphs.append(escape(text))
+            continue
+        parts, cursor = [], 0
+
+        def cite(ref):
+            canonical = citations[ref]
+            if canonical in chips:
+                return ""
+            chips.add(canonical)
+            return f' <span class="agent-citation" aria-label="Source {canonical}">[{canonical}]</span>'
+
+        for number in measurements(text):
+            parts.append(escape(text[cursor:number.start()]))
+            parts.append(f'<strong class="agent-number">{escape(number.group())}</strong>')
+            ref = next((ref for ref in claim["evidence"]
+                        if evidence[ref].number and matches_number(number.group(), evidence[ref].number, True)), None)
+            if ref:
+                parts.append(cite(ref))
+            cursor = number.end()
+        parts.append(escape(text[cursor:]))
+        parts.extend(cite(ref) for ref in claim["evidence"])
+        paragraphs.append("".join(parts))
+    return " ".join(paragraphs)
+
+
+def _mini_chart(answer, key, theme):
+    rows = answer.get("chart_data")
+    selected = answer.get("chart")
+    if not rows:
+        return
+    palette = PALETTES[theme]
+    if selected == "etf-allocation":
+        weights = [(row["Fund"], float(row["Weight"].strip("%"))) for row in rows if float(row["Weight"].strip("%"))]
+        fig = go.Figure(go.Bar(x=[weight for _, weight in weights], y=[fund for fund, _ in weights],
+                               orientation="h", marker_color=palette["gold"]))
+        fig.update_yaxes(autorange="reversed")
+        chart(fig, theme, key, height=180, x_title="Allocation (%)", x_nonnegative=True)
+    elif selected == "visa-cases":
+        cases = [row for row in rows if row["Case"] != "Comparison price"]
+        price = next(row["USD per share"] for row in rows if row["Case"] == "Comparison price")
+        fig = go.Figure(go.Bar(x=[row["USD per share"] for row in cases],
+                               y=[row["Case"] for row in cases], orientation="h", marker_color=palette["gold"]))
+        fig.add_vline(x=price, line_dash="dot", line_color=palette["text"])
+        chart(fig, theme, key, height=190, x_title="Visa value per share (USD) · dotted line is price", x_nonnegative=True)
+    elif selected == "projection-chart":
+        last = rows[0]["rows"][-1]
+        fig = go.Figure(go.Scatter(x=[last["Low"], last["Ending balance"], last["High"]], y=[0, 0, 0],
+                                   mode="lines+markers", line=dict(color=palette["gold"], width=3)))
+        fig.update_yaxes(visible=False)
+        chart(fig, theme, key, height=120, x_title="Year-five portfolio balance (USD)")
+    elif selected == "visa-sensitivity":
+        row = rows[len(rows) // 2]
+        columns = [name for name in row if name != "WACC"]
+        values = [row[name] for name in columns]
+        z = [[float(value.replace("$", "").replace(",", "")) if value.startswith("$") else None for value in values]]
+        fig = go.Figure(go.Heatmap(x=columns, y=[row["WACC"]], z=z, text=[values],
+                                   texttemplate="%{text}", showscale=False,
+                                   colorscale=[[0, palette["soft"]], [1, palette["gold"]]]))
+        chart(fig, theme, key, height=130, x_title="Terminal growth at the middle WACC row")
+
+
+TOOL_LABELS = {
+    "ground_question": "Checked the case facts", "get_app_state": "Checked the active case",
+    "explain_number": "Checked the calculation", "glossary": "Looked up a glossary term",
+    "run_what_if": "Compared a hypothetical case", "compare_scenarios": "Compared preset scenarios",
+    "research_ticker": "Looked up the investment", "screen_funds": "Screened eligible funds",
+    "calculate": "Checked the arithmetic", "sec_filing_facts": "Checked filing figures",
+}
+
+
+def show_reply(entry, key, theme):
     with st.chat_message("user"):
         st.text(entry["question"])
     with st.chat_message("assistant"):
         if "error" in entry:
             st.warning(entry["error"])
-            if entry.get("rejected"):
-                with st.expander("Rejected draft"):
-                    for draft in entry["rejected"]:
-                        st.code(draft, language="json")
             return
         answer = entry["answer"]
         st.caption(f"{answer['provider']} · {answer['model']} · {answer['date']}")
-        if answer.get("removed"):
-            count = answer["removed"]
-            label = "1 sentence removed — its number couldn’t be verified" if count == 1 else f"{count} sentences removed — their numbers couldn’t be verified"
-            st.caption(label + " (see Rejected draft)")
-        if answer.get("fallback"):
-            st.caption("Verified facts from the app’s research tools.")
-        if answer.get("rejected"):
-            with st.expander("Rejected draft"):
-                for draft in answer["rejected"]:
-                    st.code(draft, language="json")
-        for index, claim in enumerate(answer["claims"]):
-            st.write(claim["text"])
-            for evidence_index, evidence_id in enumerate(dict.fromkeys(claim["evidence"])):
-                item = answer["evidence"][evidence_id]
-                with st.expander(f"{evidence_id} · {item.source} · {item.date}"):
-                    st.write(item.text)
-                    if item.url:
-                        st.link_button("Open source", item.url)
+        evidence = answer["evidence"]
+        simple = answer.get("answer_simple", answer["claims"][:2])
+        detail = answer.get("answer_detail", answer["claims"][2:8])
+        refs = dict.fromkeys(ref for claim in detail + simple for ref in claim["evidence"])
+        sources, citations = {}, {}
+        for ref in refs:
+            item = evidence[ref]
+            source = (item.source, item.date, item.url)
+            citations[ref] = sources.setdefault(source, ref)
+        st.html(f'<div class="agent-answer"><h4>Answer</h4><p>{_paragraph(simple, evidence)}</p></div>')
+        detail_text = _paragraph(detail, evidence, citations) if detail else "No additional detail cleared the evidence check."
+        st.html(f'<div class="agent-detail"><h4>In depth</h4><p>{detail_text}</p></div>')
+        _mini_chart(answer, f"{key}_mini", theme)
+        with st.expander(f"Sources ({len(sources)})"):
+            for ref in sources.values():
+                item = evidence[ref]
+                with st.container(horizontal=True, vertical_alignment="center", gap="xsmall"):
+                    st.caption(f"{ref} · {item.source} · {item.date}")
                     if item.tab:
-                        st.button("Go to chart", key=f"{key}_{index}_{evidence_index}_goto",
+                        st.button("Go to chart", key=f"{key}_{ref}_goto", type="tertiary",
                                   on_click=go_to_tab, args=(item.tab, item.anchor))
+            for label in dict.fromkeys(TOOL_LABELS.get(step["tool"], "Checked supporting evidence")
+                                       for step in answer["audit"]):
+                st.caption(label)
+            if answer.get("removed"):
+                st.caption("Some sentences were omitted because their evidence could not be verified.")
+            if answer.get("fallback"):
+                st.caption("This answer uses verified facts from the app.")
+            effects = answer["effects"]
+            if effects.get("comparison"):
+                scenario_table(effects["comparison"])
+            if proposal := effects.get("proposal"):
+                if st.button(f"Apply {proposal['ticker']} to the research portfolio", key=f"{key}_apply"):
+                    apply_proposal(proposal)
+            for index, (tab, anchor) in enumerate(effects.get("navigation", [])):
+                st.button(f"Go to {tab}", key=f"{key}_nav_{index}", on_click=go_to_tab, args=(tab, anchor))
         st.caption("Education, not investment advice.")
-        effects = answer["effects"]
-        if effects.get("comparison"):
-            scenario_table(effects["comparison"])
-        if proposal := effects.get("proposal"):
-            if st.button(f"Apply {proposal['ticker']} to the research portfolio", key=f"{key}_apply"):
-                apply_proposal(proposal)
-        for index, (tab, anchor) in enumerate(effects.get("navigation", [])):
-            st.button(f"Go to {tab}", key=f"{key}_nav_{index}", on_click=go_to_tab, args=(tab, anchor))
-        with st.expander("How I got this"):
-            for step in answer["audit"]:
-                st.text(f"{step['tool']} · {step['result']}")
-                st.json(step["inputs"], expanded=False)
 
 
 def show_agent(result, inputs, catalog, *, tab, surface):
@@ -127,7 +208,7 @@ def show_agent(result, inputs, catalog, *, tab, surface):
             entry["error"] = str(error)
         history.append(entry)
     for index, entry in enumerate(history):
-        show_reply(entry, f"agent_{surface}_{index}")
+        show_reply(entry, f"agent_{surface}_{index}", inputs.get("theme", "Dark"))
 
 
 @st.dialog("Ask AI", width="medium", position="right")

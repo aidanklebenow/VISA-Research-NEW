@@ -71,6 +71,11 @@ def style(theme):
     [data-testid="stDialog"] [data-testid="stAlert"] [data-baseweb="notification"],
     .agent-key-notice {background:var(--studio-surface);color:var(--studio-text);
         border:1px solid var(--studio-line);border-radius:8px;padding:.7rem 1rem}
+    :is(.agent-answer,.agent-detail) h4 {font:600 1.08rem Georgia,serif;margin:0 0 .3rem;color:var(--studio-text)}
+    :is(.agent-answer,.agent-detail) p {font-size:.92rem;line-height:1.55;margin:0;color:var(--studio-text)}
+    .agent-number {color:var(--studio-gold)!important;font-weight:750}
+    .agent-citation {display:inline-block;padding:0 .32rem;border:1px solid var(--studio-line);
+        border-radius:5px;color:var(--studio-gold);background:var(--studio-soft);font-size:.7rem;white-space:nowrap}
     .studio-chart-price {text-align:right;margin:.15rem .55rem .35rem;color:var(--studio-muted)}
     .stApp,[data-testid="stHeader"] {background:var(--studio-bg);color:var(--studio-text)}
     .stApp [data-testid="stSidebar"] {background:var(--studio-surface);border-right:1px solid var(--studio-line)}
@@ -177,6 +182,31 @@ def style(theme):
         background:var(--studio-surface);color:var(--studio-text)
     }
     .stApp button:hover, .stApp [data-baseweb="popover"] [role="option"]:hover {background:var(--studio-soft);color:var(--studio-gold)}
+    [data-testid="stDialog"] [data-testid="stSelectbox"] :is(.react-aria-ComboBox, [role="group"], div:has(> input)),
+    [data-testid="stDialog"] [data-testid="stSelectbox"] input,
+    [data-testid="stDialog"] [data-testid="stTextArea"] :is(.react-aria-TextField, textarea) {
+        background:var(--studio-surface)!important;color:var(--studio-text)!important;
+        -webkit-text-fill-color:var(--studio-text)!important;opacity:1!important
+    }
+    .react-aria-Popover :is([role="listbox"],[role="option"]) {
+        background:var(--studio-surface)!important;color:var(--studio-text)!important;
+        -webkit-text-fill-color:var(--studio-text)!important
+    }
+    .react-aria-Popover [role="option"] * {color:inherit!important;-webkit-text-fill-color:currentColor!important}
+    .react-aria-Popover [role="option"]:is(:hover,[data-focused],[aria-selected="true"]) {
+        background:var(--studio-soft)!important
+    }
+    [data-testid="stSelectboxVirtualDropdown"],
+    [data-testid="stSelectboxVirtualDropdown"] [role="option"] {
+        background:var(--studio-surface)!important;color:var(--studio-text)!important;
+        -webkit-text-fill-color:var(--studio-text)!important;opacity:1!important
+    }
+    [data-testid="stSelectboxVirtualDropdown"] [role="option"] * {
+        color:inherit!important;-webkit-text-fill-color:currentColor!important
+    }
+    [data-testid="stSelectboxVirtualDropdown"] [role="option"]:is(:hover,[aria-selected="true"]) {
+        background:var(--studio-soft)!important
+    }
     .stApp [data-testid="stTooltipIcon"] button[aria-label^="Help for"] {
         display:inline-grid;place-items:center;width:1.25rem;height:1.25rem;padding:0;
         border:0;border-radius:50%;background:transparent;color:var(--studio-gold)

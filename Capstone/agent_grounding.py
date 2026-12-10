@@ -107,6 +107,10 @@ def initial_facts(question, result, inputs, catalog):
         if not rows:
             add("The dated screen did not verify a low-cost bond ETF that lowers the current portfolio’s modeled volatility.")
     elif "visa ceiling" in q:
+        if result["cap"] == 0 and result["price"] > result["value"]:
+            visa("Plain-language framing: Visa's comparison price is above what the model says a share is worth, so the price screen blocks a trial.")
+        if inputs["maximum"] == 0:
+            visa("Plain-language framing: The selected trial limit is also zero, a separate input from the price screen.")
         visa(f"The Visa research allocation ceiling is {result['cap']:.2%}.")
         visa(f"The Visa comparison price per share is {dollars(result['price'])}.")
         visa(f"The Visa base value per share is {dollars(result['value'])}.")
@@ -125,12 +129,21 @@ def initial_facts(question, result, inputs, catalog):
         catalog_fact("committee.7")
     elif ("would change" in q or "shortfall" in q or "decision 6" in q
           or "committee's decision" in q or "committee’s decision" in q):
+        committee("Plain-language framing: The committee would review the ETF mandate if rebalancing cannot produce a mix that meets its return and risk limits.")
+        committee("Plain-language framing: A lower Visa price reopens research, and an actual purchase still needs a separate mandate amendment.")
         catalog_fact("visa.review_trigger")
         catalog_fact("committee.reversal")
         catalog_fact("committee.6")
     elif "worth reviewing" in q or "make visa" in q:
         catalog_fact("visa.review_trigger")
     elif "wacc" in q:
+        if "sensitiv" in q:
+            visa("Plain-language framing: Raising WACC, the rate used to discount future cash, generally lowers what Visa is worth today.")
+            visa("Plain-language framing: Raising g, the assumed long-run growth rate, generally raises the value by increasing projected cash flows beyond the forecast.")
+            for key in ("grid.base", "grid.low-low", "grid.low-high", "grid.high-low", "grid.high-high"):
+                catalog_fact(key)
+            visa("Terminal growth, called g, is the model's long-run cash flow growth rate.")
+            visa("A higher terminal growth rate generally raises Visa's modeled value per share.")
         visa(f"Visa’s weighted average cost of capital (WACC) is {result['wacc']:.2%}.")
         visa("WACC is the rate the model uses to translate future cash into today’s dollars.")
         visa("A higher WACC generally lowers Visa’s estimated value per share because the same future cash is worth less today.")
@@ -144,16 +157,26 @@ def initial_facts(question, result, inputs, catalog):
             add(f"The portfolio’s estimated annual return margin above target is {gap:.5f} percentage points.")
         committee("Dated fund holdings are needed to verify total issuer exposure.")
     elif "sgov" in q and candidate:
+        add("Plain-language framing: SGOV is the cash reserve for scheduled withdrawals, so the portfolio depends less on selling stocks to pay them.")
+        add("Plain-language framing: Its short-term Treasury bills help limit swings while some of the account stays invested in stocks for growth.")
         weight = candidate["weights"][result["tickers"].index("SGOV")]
         add(f"The portfolio weight in SGOV is {weight:.2%}.")
         add("SGOV holds short-term Treasury bills and serves as the portfolio’s reserve to help limit swings.")
+        add(f"The portfolio plans an annual withdrawal of {dollars(inputs['withdrawal'])}.", "Projections", "projection-chart")
+        add("The Treasury bill reserve provides cash for withdrawals and limits how much the account relies on selling stocks.")
+        portfolio(candidate)
         add("The optimizer selects the lowest estimated volatility among mixes that meet the specified return and reserve constraints.")
     elif ("new to investing" in q or "explain my portfolio" in q) and candidate:
+        if all(candidate["weights"][result["tickers"].index(fund)] > 0 for fund in ("SGOV", "VTI", "VXUS")):
+            add("Plain-language framing: The reference mix pairs a Treasury bill reserve with funds that own stocks in the US and overseas.")
+            add("Plain-language framing: The reserve helps fund withdrawals and soften market swings, while the stock funds provide exposure to growth.")
         add(f"The starting portfolio balance is {dollars(inputs['size'])}.")
         for ticker, weight in zip(result["tickers"], candidate["weights"]):
             if weight:
                 add(f"The portfolio weight in {ticker} is {weight:.2%}.")
         add("SGOV holds short-term Treasury bills, VTI holds US stocks, and VXUS holds stocks outside the US.")
+        add("The Treasury bill reserve helps fund withdrawals and soften stock-market swings.")
+        add(f"The portfolio plans an annual withdrawal of {dollars(inputs['withdrawal'])}.", "Projections", "projection-chart")
         portfolio(candidate)
         year = project_balance(inputs["size"], candidate["expected_return"], candidate["volatility"], inputs["withdrawal"])[-1]
         for field, label in (("Low", "lower estimate"), ("High", "upper estimate")):
