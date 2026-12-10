@@ -24,7 +24,7 @@ The sidebar price is an independent scenario comparison. Project 1 retains its O
 | 2 | ETF holdings already include Visa | Direct and indirect exposure could exceed a concentration limit | Obtain dated holdings and calculate total Visa exposure and portfolio risk. |
 | 3 | An AI response makes a plausible claim from an exact but incomplete quote | A case could move forward on weak evidence | Check the full filing context and separate an open question from a verified financial fact. |
 
-The [independent cold-run record](cold-run-record.md) is ready for a second person using another machine. The Windows PowerShell route has not been verified on Windows.
+The Codex-written Windows launcher passed local tests but failed at launch during Drew Scheiderer’s independent December 10 cold run on Windows 11 Home with PowerShell 5.1. The shell stripped quotes from the inline Python after dependency installation succeeded. The launcher now calls a Python file directly. A second Windows run is pending. [Independent cold-run record](cold-run-record.md)
 
 ## Automated Checks
 

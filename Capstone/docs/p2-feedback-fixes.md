@@ -26,3 +26,5 @@ The author supplied exact revisions to Decisions 1, 4, 6 and 7, the volatility r
 The author supplied a replacement Decision 6 trigger for Visa research, volatility and the SGOV reserve. The memo, recording plan, README and agent evidence use the exact sentence.
 
 The author supplied the Edition A/B boundary statement and email exchange. The data card records source vintages, reuse terms and privacy.
+
+The first independent Windows cold run failed at launch on Windows 11 Home and PowerShell 5.1. The launcher now calls a Python file directly. Run 2 remains open. [Cold-run record](cold-run-record.md)

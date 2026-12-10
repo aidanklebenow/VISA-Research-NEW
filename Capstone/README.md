@@ -49,13 +49,19 @@ python3.14 -m venv "$HOME/.venvs/capstone"
 
 ### Windows
 
+If Python 3.14 is missing, install it with `winget install Python.Python.3.14` or use the [Python installer](https://www.python.org/downloads/windows/) and tick **Add to PATH**. Open a new PowerShell window and check the installation:
+
+```powershell
+py -3.14 --version
+```
+
 After cloning, run this in PowerShell from `Capstone`:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\run_app.ps1
 ```
 
-The Windows runner creates the virtual environment if needed and installs dependencies. Windows execution is awaiting an independent run.
+The Windows runner creates the virtual environment if needed and installs dependencies. The first independent Windows run (Drew Scheiderer, Dec 10) failed at launch because PowerShell 5.1 stripped quotes from the inline Python. The launcher now runs a Python file directly. A second Windows run is pending. [Cold-run record](docs/cold-run-record.md)
 
 From `Capstone/` on Mac, run `./run_app.sh`. The script loads the ignored `.env` when present. Open **Ask AI** at the top right or **Ask the AI** for the full research workspace.
 
