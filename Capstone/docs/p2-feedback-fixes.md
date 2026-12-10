@@ -3,7 +3,7 @@
 Resume on `capstone-v3` in the `VISA-Research-NEW-v3/Capstone` worktree. Continue from the next unchecked part and commit and push each part.
 
 - [x] A — First-person wording and opening disclosure
-- [ ] B — AI tools, models and dates
+- [x] B — AI tools, models and dates
 - [ ] C — Key prompts and reflection placeholder
 - [ ] D — Independent AI comparisons
 - [ ] E — Agent verification and UI

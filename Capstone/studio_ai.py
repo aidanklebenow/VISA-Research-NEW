@@ -189,7 +189,7 @@ def evidence_review(result, current_portfolio_passes):
                     st.write(advancement(result["cap"], feedback, current_portfolio_passes))
 
     with st.expander("Saved AI Evidence Example"):
-        st.caption(f"OpenAI Codex · Exact model unrecorded · {example['date']} · AI-generated, not verified")
+        st.caption(f"OpenAI Codex · GPT-6.2-Sol · CLI 0.172.0 · {example['date']} · AI-generated, not verified")
         st.write(example["validated_fields"]["mechanism"])
         st.write(example["validated_fields"]["question"])
         st.write(example["challenge"])

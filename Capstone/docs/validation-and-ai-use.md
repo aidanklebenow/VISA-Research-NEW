@@ -34,6 +34,24 @@ The [manual AI evidence record](../evidence/ai-manual-review.json) preserves the
 
 I used Claude to review the consistency of my committee decision wording. [Decision memo](decision-memo.md#committee-decision)
 
+## AI tools, models and dates
+
+Codex launch times below identify local December 2026 rollout files in `~/.codex/sessions`. The model ID and session CLI build come from their metadata. The installed CLI reported 0.175.0 on December 9, while the feedback rollout metadata recorded 0.174.0. Historical commit dates below use local time.
+
+| Tool | Exposed model/version | Date(s) | What it did | How I verified it |
+| --- | --- | --- | --- | --- |
+| OpenAI Codex | `gpt-6.2-sol` · CLI 0.172.0 | Dec 1, 15:14:33 rollout | Built the integrated app and a key-free evidence-review example | Build `d612981`, example `b8934b2`, [saved prompt and quote check](../evidence/ai-manual-review.json) |
+| OpenAI Codex | `gpt-6.2-sol` · CLI 0.174.0 | Dec 6, 13:20:23 rollout; follow-up commits through Dec 7 | Redesigned the studio and fixed the cleared-input crash | Commits `ef3a7e6`, `bdc0fe0`, `4d8c443` and the browser and regression evidence below |
+| OpenAI Codex | `gpt-6.2-sol` · CLI 0.174.0 | Dec 8, 19:32:23 rollout | Copied the locked record into the validation document | Commit `11cf9f1` and the [original locked record](../lab/prediction.md) |
+| OpenAI Codex | `gpt-6.2-sol` · CLI 0.174.0 | Dec 8, 20:27:37 rollout | Checked recording readiness | Compared the readiness report with the README and regression outputs |
+| OpenAI Codex | `gpt-6.2-sol` · CLI 0.174.0 | Dec 8, 20:41:51 rollout | Rebuilt v3 | Commits `c6c0e06` through `84cd2ce` and [reference regressions](../tests/test_rebuild_reference.py) |
+| OpenAI Codex | `gpt-6.2-sol` · CLI 0.174.0 | Dec 8–9, same rollout | Repaired the grounded agent and rechecked the UI | Commit `75731a6` and [12-question live review](../evidence/agent-live-eval.md) |
+| OpenAI Codex | `gpt-6.2-sol` · CLI 0.174.0 in the rollout | Dec 9, 21:33:24 rollout | Applied the Project 2 feedback | [Part-by-part checklist](p2-feedback-fixes.md) and [test record](../evidence/test-results.json) |
+| Claude on claude.ai | Claude Opus 5.5 | Dec 6–9, 2026, author-provided dates | Planned work, drafted Codex prompts, and reviewed decision wording | Compared changes with the [committee memo](decision-memo.md) and the task scope |
+| Claude on claude.ai | Claude Opus 5.5 | Dec 6–9, 2026, author-provided dates | Independently recalculated the DCF and audited recording readiness | Compared the reference and locked outputs with the app and tested the live agent on Dec 8 |
+| Purdue GenAI Studio | `gpt-oss:120b` | Dec 6, 8 and 9, 2026 | In-app Evidence Review and portfolio agent | [Evidence Review comparison](#model-comparison), [Dec 8 smoke record](../evidence/agent-smoke/purdue-transcript.json) and [Dec 9 live evaluation](../evidence/agent-live-eval.md) |
+| Purdue GenAI Studio | `gemma4:26b-a4b` | Dec 6, 2026 | Ran the same Evidence Review prompt | [Raw reply and exact-quote guard result](#model-comparison) |
+
 ## Model comparison
 
 On **December 6, 2026**, both models received the exact prompt below via Purdue GenAI Studio and the app's `request_studio_review` function. The comparison used the `GENAI_MODEL` set in the local environment file for the first model and a process-only override for the second. Times are end-to-end wall-clock measurements for one successful request per model. The initial attempts failed Python's certificate verification before returning any model output. For both measured requests, the process used the installed `certifi` CA bundle through `SSL_CERT_FILE`, with TLS verification enabled.
