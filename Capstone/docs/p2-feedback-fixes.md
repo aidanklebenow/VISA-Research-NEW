@@ -6,7 +6,7 @@ Resume on `capstone-v3` in the `VISA-Research-NEW-v3/Capstone` worktree. Continu
 - [x] B — AI tools, models and dates
 - [x] C — Key prompts and reflection placeholder
 - [x] D — Independent AI comparisons
-- [ ] E — Agent verification and UI
+- [x] E — Agent verification and UI
 - [ ] F — Cold-run handoff and Windows
 - [ ] G — Manifest and freezing tool
 - [ ] H — Transcript checker
@@ -14,3 +14,5 @@ Resume on `capstone-v3` in the `VISA-Research-NEW-v3/Capstone` worktree. Continu
 - [ ] J — Secret scan and prevention test
 - [ ] K — Standing instructions and submission tests
 - [ ] L — Final verification, restart and branch fast-forward
+
+Part E reused the Dec 9 live evaluation because 11/12 passed manual review. The existing agent, repair loop, guard logging and dialog theme were already shipped.
