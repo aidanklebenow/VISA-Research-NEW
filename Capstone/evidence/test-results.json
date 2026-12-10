@@ -1,10 +1,10 @@
 {
-  "total": 61,
-  "passed": 61,
+  "total": 66,
+  "passed": 66,
   "failed": 0,
   "skipped": 0,
   "run_date": "2026-12-10",
-  "run_at_utc": "2026-12-10T18:31:33+00:00",
+  "run_at_utc": "2026-12-10T19:33:38+00:00",
   "command": "python verify.py",
   "provider_mode": "key-free",
   "independent_recalculation": {
@@ -44,5 +44,27 @@
       "7.50%",
       "6.80%"
     ]
+  },
+  "dec10_recording_qa": {
+    "source_commit": "4ded9754362e5e844b2ff70b12b8e1ef6180d201",
+    "browser": "Chrome (headless)",
+    "widths_px": [
+      1280,
+      1440,
+      1920
+    ],
+    "tabs": 8,
+    "views": 2,
+    "themes": 2,
+    "number_popovers": 10,
+    "live_questions": 7,
+    "screenshots": "evidence/screenshots/final-qa/",
+    "windows_run_1": "Launch failed under PowerShell 5.1. Launcher fixed in e8e2953; Windows Run 2 pending.",
+    "key_free_cold_clone": {
+      "source_commit": "4ded9754362e5e844b2ff70b12b8e1ef6180d201",
+      "platform": "macOS",
+      "tabs_rendered": 8,
+      "ask_ai_setup_notice_visible": true
+    }
   }
 }

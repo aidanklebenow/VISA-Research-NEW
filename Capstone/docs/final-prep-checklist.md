@@ -6,7 +6,7 @@ Resume from the first unfinished part on `capstone-v2`. Keep `capstone-v3` fast-
 - [x] B — Drew’s Windows Run 1, launcher fix, tests and Run 2 worksheet
 - [x] C — Chrome interaction checks, live AI and key-free cold clone
 - [x] D — Submission links, video paths, rubric self-check and transcript placeholders
-- [ ] E — Final tests, report, branch sync and guided app restart
+- [x] E — Final tests, report, branch sync and guided app restart
 
 Keep the human-written passages, locked record and math intact. The author owns the recordings, transcripts, launch post, access checks, manifest freeze and submission.
 
@@ -17,3 +17,5 @@ Part D includes the manifest slots, current recording route, transcript placehol
 Part A checked guide widths and one-line labels/questions at 1280, 1440 and 1920 px, the header button in both themes, and the themed Ask AI panel. The live replies distinguish the price screen, trial maximum, research trigger and mandate amendment. [Chrome captures](../evidence/screenshots/final-qa/)
 
 Part C verified all presets and resets, 10 sourced number popovers, both football-field layouts, the band check, seven verbatim decisions, Methods links, SCHD and AAPL, seven distinct live prompts, and eight key-free cold-clone tabs. [Final Chrome captures](../evidence/screenshots/final-qa/) · [Live answers](../evidence/agent-final-check.md)
+
+Release record: [final QA report](final-qa-report.md). The exact Brightspace rubric descriptors remain unavailable. Run 2, recording, transcripts, launch post, access check, final freeze and submission remain author handoffs.
