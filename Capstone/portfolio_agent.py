@@ -672,7 +672,7 @@ def run_agent(question, tab, provider, result, inputs, catalog, *, reply=request
         simple = saved["answer_simple"] or legacy[:2]
         detail = saved["answer_detail"] or legacy[2:8]
         if simple_seeds and len(simple) < 2:
-            for ref in simple_seeds:
+            for ref in reversed(simple_seeds) if simple else simple_seeds:
                 claim = {"text": evidence[ref].text.removeprefix("Plain-language framing: "), "evidence": [ref]}
                 if claim not in simple and not claim_error(claim, evidence):
                     simple.append(claim)
@@ -695,6 +695,18 @@ def run_agent(question, tab, provider, result, inputs, catalog, *, reply=request
                 if not claim_error(match, evidence):
                     scoped_detail.append(match)
             detail = scoped_detail
+        elif initial and (saved["answer_simple"] or saved["answer_detail"]) and len(detail) < 4:
+            used = set().union(*(tokens(claim["text"]) for claim in simple + detail))
+            for ref in initial:
+                item = evidence[ref]
+                if not item.number or item.text.startswith("Figure ") or tokens(item.text) & used:
+                    continue
+                claim = {"text": item.text, "evidence": [ref]}
+                if not claim_error(claim, evidence):
+                    detail.append(claim)
+                    used.update(tokens(item.text))
+                if len(detail) == 4:
+                    break
         if not simple:
             simple, detail = detail[:1], detail[1:]
         return {"claims": simple + detail, "answer_simple": simple, "answer_detail": detail,
