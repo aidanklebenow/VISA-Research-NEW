@@ -15,4 +15,4 @@ $267.46 is the model's value per Visa share. The portfolio projections are accou
 
 ## The Windows launcher failed on a classmate’s machine
 
-The Codex-written PowerShell launcher passed local tests, but Drew Scheiderer’s independent December 10 cold run on Windows 11 Home and PowerShell 5.1 failed at launch. After he installed Python 3.14, the environment and dependencies installed successfully. PowerShell stripped quotes from the inline Python, and the browser never opened. The launcher now calls a Python file directly. The repaired launcher awaits a second Windows run. [Cold-run report and error](cold-run-record.md)
+The Codex-written PowerShell launcher passed local tests, but Drew Scheiderer’s independent December 10 cold run on Windows 11 Home and PowerShell 5.1 failed at launch. After he installed Python 3.14, the environment and dependencies installed successfully. PowerShell stripped quotes from the inline Python, and the browser never opened. The launcher now calls a Python file directly. Drew reran the repaired launcher on the same Windows laptop and reached Overview in about 10 seconds. [Cold-run report and error](cold-run-record.md)

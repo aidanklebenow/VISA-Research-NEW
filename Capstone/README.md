@@ -61,7 +61,7 @@ After cloning, run this in PowerShell from `Capstone`:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\run_app.ps1
 ```
 
-The Windows runner creates the virtual environment if needed and installs dependencies. The first independent Windows run (Drew Scheiderer, Dec 10) failed at launch because PowerShell 5.1 stripped quotes from the inline Python. The launcher was fixed in [`e8e2953`](https://github.com/aidanklebenow/VISA-Research-NEW/commit/e8e29535eaf6a2e8b7615e5ddde3470e45d668a9) to run a Python file directly. A second Windows run is pending. [Cold-run record](docs/cold-run-record.md)
+The Windows runner creates the virtual environment if needed and installs dependencies. Drew Scheiderer’s first independent run on December 10 failed because Python 3.14 was missing and then because PowerShell 5.1 stripped quotes from the inline Python. After fix [`e8e2953`](https://github.com/aidanklebenow/VISA-Research-NEW/commit/e8e29535eaf6a2e8b7615e5ddde3470e45d668a9), on the same Windows 11 laptop at 3:37 PM ET, Run 2 passed in about 10 seconds and displayed $267.46 / 0.0% / 7.50% / 6.80%. [Cold-run record](docs/cold-run-record.md#run-2-after-fix)
 
 From `Capstone/` on Mac, run `./run_app.sh`. The script loads the ignored `.env` when present. Open **Ask AI** at the top right or **Ask the AI** for the full research workspace.
 

@@ -10,7 +10,7 @@ Resume from the first unfinished part on `capstone-v2`. Keep `capstone-v3` fast-
 
 Keep the human-written passages, locked record and math intact. The author owns the recordings, transcripts, launch post, access checks, manifest freeze and submission.
 
-Part B records the actual Windows failure and links launcher fix `e8e2953`. The portable launcher reached Streamlit on macOS, and both launcher tests passed. PowerShell is unavailable here. Drew’s Run 2 and the Run 1 timestamp belong to the author.
+Part B records the actual Windows failure and links launcher fix `e8e2953`. The portable launcher reached Streamlit on macOS, and both launcher tests passed. PowerShell is unavailable here. Drew’s Windows Run 2 passed at 3:37 PM ET. The exact time of Run 1 was not reported.
 
 Part D includes the manifest slots, current recording route, transcript placeholders and evidence map. The exact Brightspace Decision-ready descriptors were unavailable. The transcript checker correctly flags the three placeholders as incomplete.
 
@@ -18,4 +18,4 @@ Part A checked guide widths and one-line labels/questions at 1280, 1440 and 1920
 
 Part C verified all presets and resets, 10 sourced number popovers, both football-field layouts, the band check, seven verbatim decisions, Methods links, SCHD and AAPL, seven distinct live prompts, and eight key-free cold-clone tabs. [Final Chrome captures](../evidence/screenshots/final-qa/) · [Live answers](../evidence/agent-final-check.md)
 
-Release record: [final QA report](final-qa-report.md). The exact Brightspace rubric descriptors remain unavailable. Run 2, recording, transcripts, launch post, access check, final freeze and submission remain author handoffs.
+Release record: [final QA report](final-qa-report.md). The exact Brightspace rubric descriptors remain unavailable. Recording, transcripts, launch post, access check, final freeze and submission remain author handoffs.

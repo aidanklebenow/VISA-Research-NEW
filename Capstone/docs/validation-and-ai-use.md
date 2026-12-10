@@ -24,7 +24,7 @@ The sidebar price is an independent scenario comparison. Project 1 retains its O
 | 2 | ETF holdings already include Visa | Direct and indirect exposure could exceed a concentration limit | Obtain dated holdings and calculate total Visa exposure and portfolio risk. |
 | 3 | An AI response makes a plausible claim from an exact but incomplete quote | A case could move forward on weak evidence | Check the full filing context and separate an open question from a verified financial fact. |
 
-The Codex-written Windows launcher passed local tests but failed at launch during Drew Scheiderer’s independent December 10 cold run on Windows 11 Home with PowerShell 5.1. The shell stripped quotes from the inline Python after dependency installation succeeded. The launcher now calls a Python file directly. A second Windows run is pending. [Independent cold-run record](cold-run-record.md)
+Drew Scheiderer’s first independent Windows run on December 10 failed first because Python 3.14 was missing, then because PowerShell 5.1 stripped quotes from the inline Python after dependencies installed. Fix [`e8e2953`](https://github.com/aidanklebenow/VISA-Research-NEW/commit/e8e29535eaf6a2e8b7615e5ddde3470e45d668a9) moved the code into a Python file. On the same Windows 11 laptop at 3:37 PM ET, Run 2 passed in about 10 seconds and displayed $267.46 / 0.0% / 7.50% / 6.80%. [Cold-run record and screenshot](cold-run-record.md#run-2-after-fix)
 
 ## Automated Checks
 

@@ -6,7 +6,7 @@ Use a different computer and a fresh clone. Follow the README with the provider 
 
 - Tester: Drew Scheiderer (Andrew Patrick Scheiderer), FIN 43900 classmate
 - Computer: Windows 11 Home laptop, PowerShell 5.1.26100
-- Date/time: December 10, 2026, [TIME — AIDAN TO CONFIRM] ET
+- Date/time: December 10, 2026, not reported (earlier on December 10, before 2:06 PM ET)
 - README section followed: Windows
 - Repo version: branch capstone-v2, commit 90e6f57
 - Clone: PASS
@@ -27,27 +27,15 @@ Use a different computer and a fresh clone. Follow the README with the provider 
 
 ## Run 2 (after fix)
 
-| Field | Entry |
-| --- | --- |
-| Tester name | |
-| Computer and operating system | |
-| Date, local time and time zone | |
-| Exact README section followed | |
-| Repo branch and commit | |
-| Tester diagnosis | |
-| AI help disclosed by the tester | |
-| Time from launch command to first render | |
-| Error text, if any | |
+- Tester name: Drew Scheiderer (Andrew Patrick Scheiderer)
+- Computer and operating system: Windows 11 Home laptop, PowerShell 5.1.26100, Microsoft Edge
+- Date, local time and time zone: December 10, 2026, 3:37 PM ET
+- Exact README section followed: Windows (git pull, then powershell -NoProfile -ExecutionPolicy Bypass -File .\run_app.ps1)
+- Repo branch and commit: capstone-v2 after git pull; commit not reported by the tester (capstone-v2 head at that time was bc24f27)
+- Time from launch command to first render: about 10 seconds
+- Error text: none ("everything was normal")
+- AI help disclosed by the tester: none reported
+- Steps: Install or locate Git and Python — PASS (Python 3.14 installed during Run 1); Clone/pull — PASS; Enter Capstone directory — PASS; Environment and dependencies — PASS; Launch Streamlit — PASS; Open Overview — PASS; Visa base value $267.46 — PASS; Visa ceiling 0.0% — PASS; Portfolio return 7.50% — PASS; Portfolio volatility 6.80% — PASS
+- Evidence: the screenshot at evidence/cold-run/drew-run2-overview.png
 
-| README step | Pass or fail | Error text or notes |
-| --- | --- | --- |
-| Install or locate Git and Python | | |
-| Clone the repository | | |
-| Enter Capstone directory | | |
-| Create or use the environment and install dependencies | | |
-| Launch Streamlit | | |
-| Open Overview in a browser | | |
-| Confirm Visa base value $267.46 | | |
-| Confirm Visa ceiling 0.0% | | |
-| Confirm portfolio return 7.50% | | |
-| Confirm portfolio volatility 6.80% | | |
+![Drew's passing Windows Run 2 Overview in Microsoft Edge](../evidence/cold-run/drew-run2-overview.png)

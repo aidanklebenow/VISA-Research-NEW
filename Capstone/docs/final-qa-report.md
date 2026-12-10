@@ -5,7 +5,7 @@ December 10, 2026. Chrome checked the recording build on macOS, using the app on
 | Part | Status | Result |
 | --- | --- | --- |
 | A · Recording UI | Complete | All eight guides kept full width with single-line labels and questions at 1280, 1440 and 1920 px. The animated header control remained in the header and respected reduced motion. Both panel themes and the compact answer format were checked in Chrome. |
-| B · Windows cold run | Launcher fixed. Independent Run 2 pending. | Run 1 failed before the app opened. Fix `e8e2953` moved inline Python into a launcher file. The portable launcher started Streamlit on macOS and its two tests passed. PowerShell 5.1 is unavailable on this machine. |
+| B · Windows cold run | Launcher fixed. Independent Run 2 passed. | Run 1 failed before the app opened. Fix `e8e2953` moved inline Python into a launcher file. The portable launcher started Streamlit on macOS and its two tests passed. Drew’s PowerShell 5.1 rerun passed in about 10 seconds. [Run 2](cold-run-record.md#run-2-after-fix) |
 | C · App QA | Complete | Tested the eight tabs in both views and both themes, 10 preset changes and resets, 10 number popovers, the two football-field layouts, SCHD add/remove/reset, AAPL screening, the allocation bands, seven exact decisions, Methods links, and seven distinct live prompts. The key-free macOS clone rendered all eight tabs and showed the setup message in Ask AI. |
 | D · Submission prep | Artifacts ready. Exact Brightspace wording unavailable. | Manifest and video paths are ready. The transcript files contain only the requested placeholders. The evidence map uses the supplied points because the exact Decision-ready descriptors were unavailable in the accessible course files. |
 | E · Release | Verified | All 66 tests passed with provider keys unset. The recording app is launched with `./run_app.sh` on localhost:8501. |
@@ -53,9 +53,8 @@ Purdue GenAI Studio · `gpt-oss:120b`. [Full replies, including In depth](../evi
 
 ## Author handoff, in order
 
-1. Confirm the Run 1 time and have Drew record the Windows Run 2.
-2. Reset the app and record the three videos using the opening disclosure, face on screen, and duration limits. Upload the videos as unlisted or public.
-3. Paste and check the three corrected transcripts. Write the launch post.
-4. Put the video links and runtimes in the manifest. Confirm logged-out access to the repository, videos, transcripts and launch post.
-5. Commit the final material, run the manifest freezer as the last packaging step, and commit and push its output.
-6. Submit the same Markdown and transcript files in Brightspace and keep the receipt.
+1. Reset the app and record the three videos using the opening disclosure, face on screen, and duration limits. Upload the videos as unlisted or public.
+2. Paste and check the three corrected transcripts. Write the launch post.
+3. Put the video links and runtimes in the manifest. Confirm logged-out access to the repository, videos, transcripts and launch post.
+4. Commit the final material, run the manifest freezer as the last packaging step, and commit and push its output.
+5. Submit the same Markdown and transcript files in Brightspace and keep the receipt.
