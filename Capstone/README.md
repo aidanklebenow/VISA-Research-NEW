@@ -121,3 +121,7 @@ My Project 1 and Project 2 supply both finance engines. The workflow draws on th
 - What the committee needs beyond a stock valuation.
 - How the risk calculation makes a trade-off visible.
 - How real-estate exposure could extend the analysis.
+
+## Freeze the submission
+
+Commit all final text, transcripts, video links and access confirmations. As the last step before submitting, run `python tools/freeze_manifest.py` from `Capstone/` (use the virtual environment Python). It pins the submission links and hashes the current committed files. Commit and push the two generated Markdown updates, then submit the frozen manifest.

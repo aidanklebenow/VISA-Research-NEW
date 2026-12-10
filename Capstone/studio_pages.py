@@ -158,13 +158,13 @@ def valuation(result, theme, *, analyst_view=False):
                    f"{case['economic_shares']:,.4f}m = {share(value)}")
         fig.add_trace(go.Scatter(x=[0, value], y=[label, label], mode="lines+markers+text",
                                 line=dict(color=p["gold"] if label == "Base" else p["muted"], width=3),
-                                text=["", share(value)], textposition="top center",
+                                text=["", share(value)], textposition="top left",
                                 showlegend=False, name=label, hovertemplate=formula + "<extra>%{fullData.name}</extra>"))
     fig.add_vline(x=result["price"], line_dash="dot", line_color=p["gold"])
     comparison = number_note(share(result["price"]),
                              f"Comparison price = {share(result['price'])} per share. The dotted line marks the active scenario input.",
                              "Comparison price")
-    st.html(f'<div class="studio-chart-price">Comparison price {comparison}</div>')
+    st.html(f'<div class="studio-chart-price">Dotted line · Comparison price {comparison}</div>')
     fig.update_xaxes(range=[0, max(result["price"], result["high"], result["value"]) * 1.17])
     chart(fig, theme, "visa-cases", x_title="Value (USD per share)", y_title="Valuation case", x_nonnegative=True)
 
@@ -341,7 +341,7 @@ def portfolio(result, inputs, aligned, theme, trial=None, *, analyst_view=False)
                         detail = allocation_provenance(mix, estimates, inputs["size"])
                         fig.add_trace(go.Scatter(
                             x=[mix["volatility"] * 100], y=[mix["expected_return"] * 100],
-                            mode="markers+text", text=[label], textposition="top center", name=label,
+                            mode="markers+text", text=[label], textposition="top left", name=label,
                             marker=dict(size=10, symbol="diamond"),
                             hovertemplate=f"{weights}<br>{detail['Annual volatility', 'Estimate']}<br>"
                                           f"{detail['Annual return', 'Estimate']}<extra></extra>",
