@@ -6,7 +6,7 @@ Use a different computer and a fresh clone. Follow the README with the provider 
 
 - Tester: Drew Scheiderer (Andrew Patrick Scheiderer), FIN 43900 classmate
 - Computer: Windows 11 Home laptop, PowerShell 5.1.26100
-- Date/time: December 10, 2026, [TIME] ET
+- Date/time: December 10, 2026, [TIME — AIDAN TO CONFIRM] ET
 - README section followed: Windows
 - Repo version: branch capstone-v2, commit 90e6f57
 - Clone: PASS
