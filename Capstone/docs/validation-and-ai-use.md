@@ -57,6 +57,8 @@ Codex launch times below identify local December 2026 rollout files in `~/.codex
 | Purdue GenAI Studio | `gemma4:26b-a4b` | Dec 6, 2026 | Ran the same Evidence Review prompt | [Raw reply and exact-quote guard result](#model-comparison) |
 | Purdue GenAI Studio | `gpt-oss:120b` | Dec 9, 2026, live demo check | Answered “Why is so much in SGOV?” and “Why is the Visa ceiling 0%?” in the running app | The Streamlit response identified the provider and model and returned 3 citation panels for the first answer and 6 across both answers. Neither answer used the local fallback. |
 | Purdue GenAI Studio | `gpt-oss:120b` | Dec 10, 2026 | Answered five recording-demo questions in the live Ask AI panel | Rechecked directness, figure citations, committee triggers and the visible reply layout in Chrome. [Live replies](../evidence/agent-final-check.md) · [Browser captures](../evidence/screenshots/ui-final/) |
+| OpenAI Codex | GPT-6.2-Sol | Dec 10, 2026 | Added topic routing and verified explanations for the short Ask AI answer | Forced guard rejection and provider failure in tests, checked the existing financial regressions and reviewed the replies in Chrome. [Reliability check](../evidence/agent-reliability-check.md) |
+| Purdue GenAI Studio | `gpt-oss:120b` | Dec 10, 2026 | Generated supporting detail for the agent reliability check | Asked two versions of each of eight questions in Chrome and checked the visible Answer, In depth and Sources. [Questions and answers](../evidence/agent-reliability-check.md) |
 
 ## Key prompts I gave the AI
 

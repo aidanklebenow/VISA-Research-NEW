@@ -133,7 +133,10 @@ def show_reply(entry, key, theme):
         st.text(entry["question"])
     with st.chat_message("assistant"):
         if "error" in entry:
-            st.warning(entry["error"])
+            st.html('<div class="agent-answer"><h4>Answer</h4><p>I don’t have enough verified evidence to answer that question. Try a common question about the active portfolio or valuation.</p></div>')
+            with st.expander("Sources (0)"):
+                st.caption(entry["error"])
+            st.caption("Education, not investment advice.")
             return
         answer = entry["answer"]
         st.caption(f"{answer['provider']} · {answer['model']} · {answer['date']}")
@@ -146,7 +149,8 @@ def show_reply(entry, key, theme):
             item = evidence[ref]
             source = (item.source, item.date, item.url)
             citations[ref] = sources.setdefault(source, ref)
-        st.html(f'<div class="agent-answer"><h4>Answer</h4><p>{_paragraph(simple, evidence)}</p></div>')
+        heading = "Answer (from verified app facts)" if answer.get("fallback") else "Answer"
+        st.html(f'<div class="agent-answer"><h4>{heading}</h4><p>{_paragraph(simple, evidence)}</p></div>')
         detail_text = _paragraph(detail, evidence, citations) if detail else "No additional detail cleared the evidence check."
         st.html(f'<div class="agent-detail"><h4>In depth</h4><p>{detail_text}</p></div>')
         _mini_chart(answer, f"{key}_mini", theme)
@@ -163,8 +167,10 @@ def show_reply(entry, key, theme):
                 st.caption(label)
             if answer.get("removed"):
                 st.caption("Some sentences were omitted because their evidence could not be verified.")
+            if answer.get("guard_note"):
+                st.caption(answer["guard_note"])
             if answer.get("fallback"):
-                st.caption("This answer uses verified facts from the app.")
+                st.caption("The short answer uses verified facts from the app.")
             effects = answer["effects"]
             if effects.get("comparison"):
                 scenario_table(effects["comparison"])
@@ -194,11 +200,10 @@ def show_agent(result, inputs, catalog, *, tab, surface):
     selected = st.selectbox("Agent common questions", QUESTION_CHOICES, index=None,
                             format_func=lambda pair: f"{pair[0]} · {pair[1]}",
                             key=f"agent_common_{surface}")
-    if selected and st.button("Ask this question", key=f"agent_ask_common_{surface}"):
+    if st.button("Ask this question", key=f"agent_ask_common_{surface}", disabled=selected is None):
         question = selected[1]
     history = st.session_state.setdefault("portfolio_agent_history", [])
-    if history:
-        st.button("Clear agent history", on_click=clear_agent, key=f"agent_clear_{surface}")
+    st.button("Clear agent history", on_click=clear_agent, key=f"agent_clear_{surface}", disabled=not history)
     if surface == "dialog":
         with st.form("agent_dialog_question", clear_on_submit=True):
             prompt = st.text_area("Ask about this portfolio", key="agent_question_dialog", max_chars=1500)
@@ -206,8 +211,13 @@ def show_agent(result, inputs, catalog, *, tab, surface):
                 question = prompt
     else:
         question = st.chat_input("Ask the portfolio agent", key="portfolio_agent_input", max_chars=1500) or question
+    responses = st.empty()
     if question and question.strip():
+        responses.empty()
         entry = {"question": question.strip()}
+        normalized = entry["question"].casefold().strip("?.! ")
+        history[:] = [item for item in history
+                      if item["question"].casefold().strip("?.! ") != normalized]
         previous = [{"question": item["question"], "answer": item.get("answer", {}).get("claims", [])}
                     for item in history[-4:]]
         try:
@@ -218,8 +228,10 @@ def show_agent(result, inputs, catalog, *, tab, surface):
         except ValueError as error:
             entry["error"] = str(error)
         history.append(entry)
-    for index, entry in enumerate(history):
-        show_reply(entry, f"agent_{surface}_{index}", inputs.get("theme", "Dark"))
+    if history:
+        with responses.container():
+            for index, entry in enumerate(history):
+                show_reply(entry, f"agent_{surface}_{index}", inputs.get("theme", "Dark"))
 
 
 @st.dialog("Ask AI", width="medium", position="right")

@@ -3,6 +3,7 @@ from dataclasses import asdict, dataclass, replace
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 from agent_grounding import initial_facts
+from agent_explanations import common_explanation, explanation_topic
 from datetime import date
 import json
 from math import isfinite
@@ -91,6 +92,7 @@ class Evidence:
     tab: str = ""
     anchor: str = ""
     number: str | None = None
+    framing: str = ""
 
 
 class AgentGuardError(ValueError):
@@ -161,7 +163,7 @@ def measurements(text):
 
 
 def atomize(row):
-    if row.number is not None:
+    if row.number is not None or row.framing:
         yield row
         return
     parts = re.split(r"(?<=[.!?])\s+(?=[A-Z])|;\s+", row.text)
@@ -231,6 +233,8 @@ def claim_error(claim, evidence):
     if (re.search(r"(?:cutoff|threshold).{0,20}(?:for buying|to buy|for a purchase)", lower)
             or re.search(r"comparison price.{0,25}(?:from analysts|analyst consensus)", lower)):
         return None, "The selected price is a scenario input and the valuation screen only permits research."
+    if "sgov" in lower and re.search(r"default choice|no other bond.fund candidates", lower):
+        return None, "The optimizer compares eligible mixes and does not choose SGOV by default."
     if re.search(r"trial maximum.{0,35}(?:scale up|increase|rise)", lower):
         return None, "A favorable price cannot increase the selected trial maximum."
     if "$267" in lower and ("committee" in lower or "decision" in lower) and "research" not in lower:
@@ -514,9 +518,9 @@ def research_evidence(record, result, inputs):
                     record["fetched_at"][:10], record["source"], "Add an Investment")
 
 
-def case_evidence(text, tab="Portfolio", anchor="etf-allocation"):
+def case_evidence(text, tab="Portfolio", anchor="etf-allocation", *, framing=""):
     source, date_value, url = registered_source(anchor)
-    return Evidence(text, source, date_value, url, tab, anchor)
+    return Evidence(text, source, date_value, url, tab, anchor, framing=framing)
 
 
 def execute_tool(name, args, result, inputs, catalog, effects):
@@ -631,13 +635,9 @@ def run_agent(question, tab, provider, result, inputs, catalog, *, reply=request
     evidence, audit, effects, rejected = {}, [], {}, []
     saved = {"answer_simple": [], "answer_detail": [], "answer": []}
     topic = question.casefold()
-    chart_key = None
-    if "sensitivity" in topic or ("wacc" in topic and "g?" in topic):
-        chart_key = "visa-sensitivity"
-    elif "visa ceiling" in topic:
-        chart_key = "visa-cases"
-    elif "sgov" in topic or "explain my portfolio" in topic:
-        chart_key = "etf-allocation"
+    intent = explanation_topic(question)
+    chart_key = {"sensitivity": "visa-sensitivity", "visa": "visa-cases", "sgov": "etf-allocation",
+                 "beginner": "etf-allocation", "withdrawals": "projection-chart"}.get(intent)
     if not catalog.visuals.get(chart_key):
         chart_key = None
     latest_failures = []
@@ -652,11 +652,20 @@ def run_agent(question, tab, provider, result, inputs, catalog, *, reply=request
                 output[ref] = {"fact": row.text, "figure": row.number}
         return output
 
-    try:
-        rows, audit = initial_facts(question, result, inputs, catalog) if catalog.facts else ([], [])
-    except (ValueError, OSError, KeyError):
-        rows = []
+    _, rows = common_explanation(question, result, inputs, catalog) if catalog.facts else (None, [])
+    if rows:
+        audit.append({"tool": "ground_question", "inputs": {"question": question},
+                      "result": "Matched verified explanations to the question"})
+    else:
+        try:
+            rows, audit = initial_facts(question, result, inputs, catalog) if catalog.facts else ([], [])
+        except (ValueError, OSError, KeyError):
+            rows = []
     initial = record(rows)
+    verified_summary = [{"text": row.text, "evidence": [ref]} for ref, row in evidence.items()
+                        if row.framing == "summary"]
+    verified_detail = [{"text": row.text, "evidence": [ref]} for ref, row in evidence.items()
+                       if row.framing == "detail"]
     if initial:
         # The requested topic comes first. A separate tool can retrieve the full tab ledger.
         context = []
@@ -667,15 +676,23 @@ def run_agent(question, tab, provider, result, inputs, catalog, *, reply=request
     messages.append({"role": "user", "content": json.dumps({
         "question": redact(question[:1500]), "tab": tab, "scenario": inputs.get("scenario", ""),
         "evidence": initial | record(context), "available_fact_ids": list(catalog.facts) if not initial else [],
-        "plain_language_framing_ids": simple_seeds, "detail_framing_ids": detail_seeds,
+        "plain_language_framing_ids": simple_seeds + [claim["evidence"][0] for claim in verified_summary],
+        "detail_framing_ids": detail_seeds + [claim["evidence"][0] for claim in verified_detail],
         "reply_instruction": ("Answer now from the supplied evidence. Use all detail framing facts when present. "
                               "Leave framing labels and evidence IDs out of sentence text."),
     })})
 
-    def finish(removed=0, fallback=False):
+    def finish(removed=0, fallback=False, guard_note=None):
         legacy = saved["answer"]
         simple = saved["answer_simple"] or legacy[:2]
         detail = saved["answer_detail"] or legacy[2:8]
+        if verified_summary:
+            # Use the model-backed explanation for the recording answer. Generated detail
+            # can supplement it only when enough complete, checked sentences survive.
+            simple = verified_summary
+            if removed or len(detail) < 4:
+                detail = verified_detail
+            fallback = True
         if "current case on the valuation tab" in topic and simple_seeds:
             simple = []
         if "visa ceiling" in topic and len(simple_seeds) == 2:
@@ -731,10 +748,16 @@ def run_agent(question, tab, provider, result, inputs, catalog, *, reply=request
                 "chart": chart_key, "chart_data": catalog.visuals.get(chart_key),
                 "evidence": evidence, "audit": audit, "effects": effects,
                 "provider": provider, "model": model, "date": date.today().isoformat(),
-                "removed": removed, "rejected": rejected, "fallback": fallback}
+                "removed": removed, "rejected": rejected, "fallback": fallback,
+                "guard_note": guard_note}
 
     for _ in range(max_steps):
-        raw = reply(provider, model, messages)
+        try:
+            raw = reply(provider, model, messages)
+        except ValueError as error:
+            if verified_summary:
+                return finish(fallback=True, guard_note=redact(error))
+            raise
         try:
             native_calls = raw.get("tool_calls") if isinstance(raw, dict) else None
             if native_calls:
@@ -819,7 +842,7 @@ def run_agent(question, tab, provider, result, inputs, catalog, *, reply=request
             "verified_counts": {name: len(claims) for name, claims in saved.items() if claims},
             "instruction": "Repair only the listed section and sentences. Return the same JSON fields with corrected or missing sentences only. Cite exact IDs and omit unsupported claims.",
         }, ensure_ascii=False)})
-    if any(saved.values()):
+    if verified_summary or any(saved.values()):
         return finish(len(latest_failures))
     if initial:
         saved["answer"] = [{"text": evidence[ref].text, "evidence": [ref]} for ref in list(initial)[:6]]

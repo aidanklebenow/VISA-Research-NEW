@@ -1,10 +1,10 @@
 {
-  "total": 66,
-  "passed": 66,
+  "total": 70,
+  "passed": 70,
   "failed": 0,
   "skipped": 0,
   "run_date": "2026-12-10",
-  "run_at_utc": "2026-12-10T19:33:38+00:00",
+  "run_at_utc": "2026-12-10T21:27:23+00:00",
   "command": "python verify.py",
   "provider_mode": "key-free",
   "independent_recalculation": {
@@ -59,12 +59,21 @@
     "number_popovers": 10,
     "live_questions": 7,
     "screenshots": "evidence/screenshots/final-qa/",
-    "windows_run_1": "Launch failed under PowerShell 5.1. Launcher fixed in e8e2953; Windows Run 2 pending.",
+    "windows_run_1": "Missing Python 3.14 on the first two tries. After installation, launch failed under PowerShell 5.1. Launcher fixed in e8e2953.",
     "key_free_cold_clone": {
       "source_commit": "4ded9754362e5e844b2ff70b12b8e1ef6180d201",
       "platform": "macOS",
       "tabs_rendered": 8,
       "ask_ai_setup_notice_visible": true
+    },
+    "windows_run_2": "Passed on the same Windows 11 laptop on Dec 10 at 3:37 PM ET. First render took about 10 seconds.",
+    "agent_reliability_check": {
+      "browser": "Chrome",
+      "provider": "Purdue GenAI Studio",
+      "model": "gpt-oss:120b",
+      "passed": 16,
+      "total": 16,
+      "evidence": "evidence/agent-reliability-check.md"
     }
   }
 }
