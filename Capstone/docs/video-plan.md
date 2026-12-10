@@ -7,11 +7,44 @@ Open every video with this spoken disclosure:
 > I used OpenAI Codex to build and test the software, Claude to plan, review and independently check my numbers, and Purdue GenAI Studio (gpt-oss:120b) inside the app for source review. The analysis and the decisions are mine. This is education, not investment advice.
 
 
-Open each video with AI use, personal ownership and the educational purpose. Show your face, use an unlisted or public link, enable transcripts and correct timestamps and terms.
+## Before recording
 
-1. **Build with AI · 6:00.** Open Ask the AI and show tool calls, evidence chips and the saved Purdue smoke record. Open guarded Evidence Review. Compare the exact filing quote with the interpretation, and explain why the excerpt did not establish cash-payment timing. Name Codex, Purdue GenAI Studio and Claude in the opening.
-2. **Technical overview · 10:00.** Launch from the README in a key-free terminal. Switch from Client to Analyst view. Hover Year 1 FCFF and the terminal cash flow, open the bridge, compare scenarios, and show the $165 Visa trial and ETF veto. Research a cached ticker in Add an Investment. Open Methods to connect the filing reconciliation and independent tests to the live numbers.
-3. **Committee presentation · 8:00.** Open on the live Overview. State both recommendations, explain the withdrawal illustration and open the thin return cushion on Portfolio. Compare the original and Visa on sale cases, then use Committee for the mandate, risks and reversal triggers. End with the research-only vote and the evidence the committee would still need.
+- Close `.env` and any terminal that displayed it. Share only the browser and README.
+- Use the running app on port 8501. Close older app instances on 8502 and 8503.
+- Click **Reset to Original Inputs**, confirm the reference cards, and close the AI history.
+- Keep your face on screen. Use an unlisted or public YouTube link and enable captions.
+
+## Video 1 — Build with AI · up to 6:00
+
+| Time | Demo path |
+| --- | --- |
+| 0:00–0:30 | Opening disclosure and what the two source projects contributed |
+| 0:30–1:45 | Overview guide card, then the gold robot **Ask AI** button |
+| 1:45–3:25 | Ask about SGOV. Show **Answer**, **In depth**, and the collapsed **Sources** list. Open one source and follow **Go to chart**. |
+| 3:25–5:05 | Open [Drew’s Windows Run 1](cold-run-record.md#run-1) and the README fix. Show the launch failure and the independent human check. |
+| 5:05–6:00 | Open guarded Evidence Review and show the exact-quote check and interpretation limit. |
+
+## Video 2 — Technical overview · up to 10:00
+
+| Time | Demo path |
+| --- | --- |
+| 0:00–0:30 | Opening disclosure |
+| 0:30–2:00 | README quick start and reference figures on Overview |
+| 2:00–4:20 | Analyst view, Valuation football field, a formula popover and the WACC × growth grid |
+| 4:20–6:20 | Add an Investment guide arrow for **Visa on sale**, the 5% trial and the $5,000 With Visa allocation, then **Back to original case** |
+| 6:20–8:15 | Portfolio band check, return shortfall monitor and a cached SCHD research lookup |
+| 8:15–10:00 | Methods, independent calculations, tests and locked-run status |
+
+## Video 3 — Committee presentation · up to 8:00
+
+| Time | Demo path |
+| --- | --- |
+| 0:00–0:30 | Start live on Overview and give the opening disclosure. |
+| 0:30–2:05 | Both committee recommendations, with the allocation and Visa ceiling visible |
+| 2:05–3:30 | Projections guide chips and the annual withdrawal illustration |
+| 3:30–5:15 | Analyst Portfolio band check and quarterly shortfall monitor |
+| 5:15–7:15 | Committee decisions, risk and reversal triggers. Show the conditional sale preset and reset if useful. |
+| 7:15–8:00 | Committee ask and the holdings evidence still required |
 
 I will use my exact opening decision sentences for Video 3.
 
