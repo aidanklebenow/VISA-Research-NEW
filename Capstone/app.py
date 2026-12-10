@@ -1,6 +1,5 @@
 """Portfolio Trust — Valuation & Allocation Studio."""
 import json
-from pathlib import Path
 
 import streamlit as st
 
@@ -10,7 +9,7 @@ from sleeve import aligned_estimates, allocation
 from src.visa_model import run as run_visa
 from studio_provenance import POPOVER_SCRIPT
 from studio_agent import agent_dialog, open_agent, show_agent
-from studio_ai import analyst_facts, ceiling_reasons, evidence_review
+from studio_ai import analyst_facts, ceiling_reasons, evidence_review, read_committee_decisions
 from studio_catalog import build_catalog
 from studio_chat import show_chat
 from studio_controls import ORIGINAL, apply_preset, controls, go_to_tab
@@ -53,9 +52,7 @@ try:
 except (OSError, ValueError):
     aligned = None
 
-memo = (Path(__file__).resolve().parent / "docs" / "decision-memo.md").read_text(encoding="utf-8")
-section = memo.split("## Committee Decision\n", 1)[1].split("\n## Model Evidence", 1)[0]
-decisions = [entry.strip().split("\n\n", 1) for entry in section.split("### ")[1:]]
+decisions = read_committee_decisions()
 
 cached_preset = st.cache_data(show_spinner=False)(preset_case)
 original_scenario = next(iter(PRESETS))
@@ -151,7 +148,7 @@ with ai_tab:
     client_context_cards("Ask the AI", result, inputs, analyst_view=analyst_view)
     st.header("Ask the AI")
     st.markdown("[Evidence Review (guarded source check)](#ai-evidence)")
-    catalog = build_catalog(result, inputs, after, aligned, decisions, analyst_facts(result, inputs, after), before=before)
+    catalog = build_catalog(result, inputs, after, aligned, decisions, analyst_facts(result, inputs, after, decisions), before=before)
     show_agent(result, inputs, catalog, tab="Ask the AI", surface="page")
     with st.expander("Reference-case evidence browser"):
         show_chat(catalog, inputs["theme"])

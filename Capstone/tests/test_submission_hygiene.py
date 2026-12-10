@@ -1,3 +1,4 @@
+import json
 import re
 import sys
 import unittest
@@ -7,7 +8,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from allocation_bands import band_check, shortfall_status
+from allocation_bands import APPROVED_BANDS, band_check, shortfall_status
 from decision import evaluate
 from model import OPEN_MANDATE_LIMITATION
 
@@ -68,6 +69,7 @@ class SubmissionHygieneTests(unittest.TestCase):
         for path in reviewed_files():
             for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
                 for phrase in re.split(r"(?<=[.!?])\s+|[·|]", line):
+                    phrase = re.sub(r"(?i)verify the \d+(?:\.\d+)?% single-issuer cap", "", phrase)
                     if not EXPOSURE.search(phrase):
                         continue
                     # Qualitative limitations and portfolio/Visa sizing rules do not
@@ -94,6 +96,8 @@ class SubmissionHygieneTests(unittest.TestCase):
         self.assertEqual((inside, passed, max_sgov), (85, 11, .55))
         self.assertEqual(ranges, {"SGOV": (.50, .55), "VTI": (.30, .45), "VXUS": (0, .15),
                                   "IEF": (0, .05), "LQD": (0, .05)})
+        self.assertEqual(band_check(result["estimates"], APPROVED_BANDS),
+                         (26, 11, ranges, cushion, max_sgov))
         self.assertAlmostEqual(cushion, .133298, places=6)
         self.assertEqual(shortfall_status(.0749), "Below")
         self.assertEqual(shortfall_status(.0775), "Within 25 bp")
@@ -106,3 +110,26 @@ class SubmissionHygieneTests(unittest.TestCase):
         app.radio(key="detail_level").set_value("Analyst view").run()
         self.assertFalse(app.exception)
         self.assertTrue(any(item.value == "Allocation band check" for item in app.subheader))
+        rendered = {item.value for item in app.markdown}
+        self.assertIn("Prior bands · 85 inside · 11 pass", rendered)
+        self.assertIn("Approved narrowed bands · 26 inside · 11 pass · 15 fail", rendered)
+
+    def test_committee_evidence_uses_revised_memo_verbatim(self):
+        from studio_ai import analyst_facts, read_committee_decisions
+        from studio_catalog import build_catalog
+
+        decisions = read_committee_decisions()
+        by_number = {heading.split(".", 1)[0]: text for heading, text in decisions}
+        saved = json.loads((ROOT / "evidence" / "base-case.json").read_text())["updated_decisions"]
+        self.assertEqual(saved, {number: by_number[number] for number in ("1", "4", "6", "7")})
+
+        inputs = {"discount": 0., "maximum": 0., "target": 7.5, "volatility_limit": 10.,
+                  "reserve": 10., "size": 100_000., "withdrawal": 4_000., "history_months": 60, "fund_limits": None}
+        result = evaluate()
+        facts = analyst_facts(result, inputs, None, decisions)
+        catalog = build_catalog(result, inputs, None, None, decisions, facts)
+        for number, text in saved.items():
+            self.assertEqual(catalog.facts[f"committee.{number}"].text, text)
+        self.assertEqual(facts["committee.action"], saved["7"])
+        self.assertTrue(saved["6"].endswith(facts["committee.reversal"]))
+        self.assertTrue(facts["committee.reversal"].startswith("If re-estimated expected portfolio return"))

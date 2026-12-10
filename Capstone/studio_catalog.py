@@ -190,7 +190,7 @@ def build_catalog(result, inputs, after, aligned, decisions, base_facts, *, befo
         "Portfolio", "benchmark", "60/40 comparison")
 
     for heading, decision in decisions:
-        add("committee." + heading.split(".", 1)[0], decision.split(". ", 1)[0] + ".",
+        add("committee." + heading.split(".", 1)[0], decision,
             "Committee", "committee", heading)
     for term, meaning in GLOSSARY.items():
         add("glossary." + slug(term), f"{term}: {meaning}", "Methods", "glossary", "Studio glossary")

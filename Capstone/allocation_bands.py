@@ -8,16 +8,19 @@ from portfolio import (
     portfolio_volatility,
 )
 
-BANDS = {"SGOV": (.50, .65), "VTI": (.25, .45), "VXUS": (0, .15),
+PRIOR_BANDS = {"SGOV": (.50, .65), "VTI": (.25, .45), "VXUS": (0, .15),
          "IEF": (0, .10), "LQD": (0, .10)}
 
+APPROVED_BANDS = {"SGOV": (.50, .55), "VTI": (.30, .45), "VXUS": (0, .15),
+                  "IEF": (0, .05), "LQD": (0, .05)}
 
-def band_check(estimates):
-    """Screen the current historical estimates against fixed Decision 4 policy."""
+
+def band_check(estimates, bands=PRIOR_BANDS):
+    """Screen the current historical estimates against the selected Decision 4 bands."""
     settings = Settings()
     vehicles = estimates["vehicles"]
     tickers = [vehicle[0] for vehicle in vehicles]
-    limits = [BANDS[ticker] for ticker in tickers]
+    limits = [bands[ticker] for ticker in tickers]
     covariance = covariance_matrix(vehicles, estimates["correlations"])
     sgov = tickers.index("SGOV")
     passing = []

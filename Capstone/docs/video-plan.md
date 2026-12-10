@@ -19,4 +19,22 @@ I will use my exact opening decision sentences for Video 3.
 
 > I vote to approve the app for research and screening use only.
 
+### Revised supporting passages for Video 3
+
+**Decision 1**
+
+> The $100,000 account size, $4,000 annual ($1,000 quarterly) withdrawal, and 10% volatility ceiling come from my Project 2 client memo, while the 7.5% return target, ≥10% Treasury bill reserve, and 7% single-issuer cap come from my Lab 13 mandate specification.
+
+**Decision 4**
+
+> Approved allocation bands are narrowed to SGOV 50%–55%, VTI 30%–45%, VXUS 0%–15%, IEF 0%–5%, and LQD 0%–5%, and any proposed mix inside those ranges must also pass the ≥7.5% expected return, ≤10% volatility, and ≥10% T-bill reserve checks because no mix above 55% SGOV can reach 7.5% and 15 of the 26 combinations inside the narrowed bands still fall short of the return target.
+
+**Decision 6**
+
+> If re-estimated expected portfolio return falls below 7.50% (eliminating our thin 0.13 bp buffer inside the app's "Within 25 bp" cushion monitor), checked quarterly alongside each $1,000 withdrawal, I will re-optimize weights within the narrowed Decision 4 bands subject to passing the ≥7.5% return, ≤10% volatility, and ≥10% T-bill reserve checks, and bring a mandate-review memo to the committee if no compliant mix reaches 7.50%.
+
+**Decision 7**
+
+> I ask the committee to approve the 55% SGOV / 30% VTI / 15% VXUS allocation, the narrowed allocation bands (50%–55% SGOV ceiling) with mandatory return, volatility, and reserve pass checks, keeping the ETF-only mandate with Visa on the watchlist at a 0% ceiling until price reaches $267 or below, approving the app strictly for committee research and screening rather than trading, the quarterly return-shortfall and risk triggers, and collecting underlying ETF holdings data to verify the 7% single-issuer cap.
+
 Use the full seven decisions for the supporting statements. [Decision memo](decision-memo.md#committee-decision)

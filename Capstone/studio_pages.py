@@ -5,7 +5,7 @@ from pathlib import Path
 import plotly.graph_objects as go
 import streamlit as st
 
-from allocation_bands import BANDS, band_check, shortfall_status
+from allocation_bands import APPROVED_BANDS, PRIOR_BANDS, band_check, shortfall_status
 from model import IMPLEMENTED_CHECKS_PASS, OPEN_MANDATE_LIMITATION, Settings
 from help_text import GLOSSARY
 from model import Settings, sensitivity_grid, stress_suite
@@ -112,11 +112,11 @@ def overview(result, decisions, inputs):
                  "The committee calls for a separate review of withdrawal sustainability.")
     st.markdown("**Visa verdict**")
     st.write(f"At the {share(result['price'])} comparison price, the current research ceiling is "
-             f"{pct(result['cap'])}. The committee would reopen research at $267 or below with updated financials.")
+             f"{pct(result['cap'])}.")
+    reversal = next(text for heading, text in decisions if heading.startswith("6. "))
+    st.write(reversal.split(". ", 1)[0] + ".")
     st.markdown("**What could change the decision**")
-    st.write("Recheck the ETF mix if its trailing annual volatility exceeds 10% or its Treasury bill reserve "
-             "falls below 10% after withdrawals. A direct Visa decision requires dated fund holdings and "
-             "a mandate amendment. See Committee for the full reversal conditions.")
+    st.write(". ".join(reversal.rsplit(". ", 2)[-2:]))
     st.subheader("How this app works")
     st.html("""<div class="studio-flow">
         <div><strong>Valuation →</strong><span>Estimate value per share</span></div>
@@ -302,15 +302,23 @@ def portfolio(result, inputs, aligned, theme, trial=None, *, analyst_view=False)
         st.warning("No ETF mix meets the return target with the selected fund caps and SGOV minimum.")
     if analyst_view:
         st.subheader("Allocation band check")
-        inside, passed, ranges, cushion, max_sgov = band_check(result["estimates"])
-        st.write(f"{passed} of {inside} grid mixes pass the Decision 4 screens "
-                 "(return ≥7.5%, volatility ≤10%, SGOV ≥10%).")
-        table([{"Fund": fund, "Decision 4 band": f"{low:.0%}–{high:.0%}",
-                "Passing range": f"{ranges[fund][0]:.0%}–{ranges[fund][1]:.0%}" if fund in ranges else "—"}
-               for fund, (low, high) in BANDS.items()],
+        prior_inside, prior_passed, _, _, _ = band_check(result["estimates"], PRIOR_BANDS)
+        inside, passed, ranges, cushion, max_sgov = band_check(result["estimates"], APPROVED_BANDS)
+        st.write(f"Prior bands · {prior_inside} inside · {prior_passed} pass")
+        st.write(f"Approved narrowed bands · {inside} inside · {passed} pass · {inside - passed} fail")
+        st.caption("Return ≥7.5%, volatility ≤10%, and SGOV ≥10% are required in both checks.")
+
+        def band_label(bounds):
+            return f"{bounds[0]:.0%}–{bounds[1]:.0%}"
+
+        table([{"Fund": fund, "Prior band": band_label(PRIOR_BANDS[fund]),
+                "Approved band": band_label(approved),
+                "Passing range": band_label(ranges[fund]) if fund in ranges else "—"}
+               for fund, approved in APPROVED_BANDS.items()],
               {"Fund": "Exchange-traded fund ticker.",
-               "Decision 4 band": "Weight range in the committee memo.",
-               "Passing range": "Weight extrema across mixes that pass all three screens."},
+               "Prior band": "Weight range in the original Project 2 committee memo.",
+               "Approved band": "Narrowed weight range in Capstone Decision 4.",
+               "Passing range": "Weight extrema across approved mixes passing all three screens."},
               key="policy-bands")
         st.caption(f"55/30/15 return margin on this history: {cushion:+.3f} bp. "
                    + (f"Highest SGOV reaching 7.5% across the full grid: {max_sgov:.0%}."

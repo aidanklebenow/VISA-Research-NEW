@@ -117,9 +117,19 @@ def initial_facts(question, result, inputs, catalog):
         if result["price"] > result["value"]:
             visa("The Visa comparison price is above its modeled base value, so it fails the price screen.")
         catalog_fact("visa.rule")
-    elif "worth reviewing" in q or "make visa" in q or "committee's decision" in q or "committee’s decision" in q:
+    elif "allocation bands" in q or "decision 4" in q:
+        catalog_fact("committee.4")
+    elif "mandate sources" in q or "decision 1" in q:
+        catalog_fact("committee.1")
+    elif "committee ask" in q or "decision 7" in q:
+        catalog_fact("committee.7")
+    elif ("would change" in q or "shortfall" in q or "decision 6" in q
+          or "committee's decision" in q or "committee’s decision" in q):
         catalog_fact("visa.review_trigger")
         catalog_fact("committee.reversal")
+        catalog_fact("committee.6")
+    elif "worth reviewing" in q or "make visa" in q:
+        catalog_fact("visa.review_trigger")
     elif "wacc" in q:
         visa(f"Visa’s weighted average cost of capital (WACC) is {result['wacc']:.2%}.")
         visa("WACC is the rate the model uses to translate future cash into today’s dollars.")

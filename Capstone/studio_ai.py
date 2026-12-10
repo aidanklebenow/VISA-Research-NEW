@@ -42,7 +42,16 @@ def _margin(gap):
     return f"by {points:.1f} percentage points" if points else "at the threshold"
 
 
-def analyst_facts(result, inputs, after):
+def read_committee_decisions():
+    memo = (Path(__file__).resolve().parent / "docs" / "decision-memo.md").read_text(encoding="utf-8")
+    section = memo.split("## Committee Decision\n", 1)[1].split("\n## Model Evidence", 1)[0]
+    return [entry.strip().split("\n\n", 1) for entry in section.split("### ")[1:]]
+
+
+def analyst_facts(result, inputs, after, decisions=None):
+    decisions = read_committee_decisions() if decisions is None else decisions
+    by_number = {heading.split(".", 1)[0]: text for heading, text in decisions}
+    reversal = by_number["6"]
     price, low, base, high = (result[key] for key in ("price", "low", "value", "high"))
     discount = inputs["discount"] / 100
     position = ("above the high case" if price > high else "at the high case" if price == high else
@@ -52,9 +61,9 @@ def analyst_facts(result, inputs, after):
         "visa.discount": f"The {pct(discount)} minimum discount and high-case hurdle require a price strictly below the cutoff of about {share(min(high, base * (1 - discount)))}.",
         "visa.ceiling": f"The calculated Visa ceiling is {pct(result['cap'])}, and the selected trial maximum is {pct(inputs['maximum'] / 100)}.",
         "visa.rule": "The ETF screen and price hurdles must pass, then the modeled discount scales the trial maximum unless the price is below the low case, where the full trial maximum applies up to 7.0%.",
-        "visa.review_trigger": "My committee decision calls for renewed research at $267.00 or below, subject to refreshed analysis and portfolio evidence.",
-        "committee.action": "The committee recommendation is to retain the ETF allocation, keep Visa on the watchlist, and approve the app for research and screening only.",
-        "committee.reversal": "Changing the decision requires updated valuation evidence, verified holdings and portfolio checks, and a separate mandate amendment before any direct Visa purchase.",
+        "visa.review_trigger": reversal.split(". ", 1)[0] + ".",
+        "committee.action": by_number["7"],
+        "committee.reversal": reversal.rsplit(". ", 1)[-1],
         "risk.valuation": "Visa's valuation is uncertain because its cash flows and discount rate are modeled, so the price-to-value gap does not establish that the price will fall.",
         "mandate.issuer": "Direct Visa ownership requires a mandate change, and checking the 7.0% issuer exposure limit requires dated ETF holdings.",
         "benchmark.6040": f"The fixed 60/40 VTI–IEF benchmark estimates {pct(result['benchmark']['expected_return'])} return and {pct(result['benchmark']['volatility'])} volatility.",

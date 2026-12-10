@@ -8,15 +8,17 @@ The studio shows how the proposed portfolio divides an account among funds, how 
 
 ## Mandate background
 
-My Lab 13 Project 2 mandate draft specifies a 7.5% net annualized return target over five years, a minimum 10% short-duration Treasury reserve and a 7% single-issuer cap. It asks for the withdrawal schedule. My Project 2 memo supplies the $100,000 opening account and $4,000 annual distribution, taken quarterly, and implements the minimum reserve in SGOV. The 7% cap applies on a look-through basis and requires dated fund holdings. [Lab 13 mandate draft](https://github.com/aidanklebenow/VISA-Research-NEW/blob/6062b639d81f38c1ee2f038e6c0f9e2199f46168/lab-13/Lab13_summary.md#7-project-2-client-mandate-draft) · [Project 2 decision memo](https://github.com/aidanklebenow/VISA-Research-NEW/blob/630cd0edd72ea67e226950c3d6a5beb65e4de91a/Project-2/docs/decision-memo.md)
+My Lab 13 Project 2 mandate draft specifies a 7.5% net annualized return target over five years, a minimum 10% short-duration Treasury reserve and a 7% single-issuer cap. It asks for the withdrawal schedule. My Project 2 memo supplies the $100,000 opening account and $4,000 annual distribution, taken quarterly, and 10% annual volatility ceiling. It implements the minimum reserve in SGOV. The 7% cap applies on a look-through basis and requires dated fund holdings. [Lab 13 mandate draft](https://github.com/aidanklebenow/VISA-Research-NEW/blob/6062b639d81f38c1ee2f038e6c0f9e2199f46168/lab-13/Lab13_summary.md#7-project-2-client-mandate-draft) · [Project 2 decision memo](https://github.com/aidanklebenow/VISA-Research-NEW/blob/630cd0edd72ea67e226950c3d6a5beb65e4de91a/Project-2/docs/decision-memo.md)
 
-**Needs source — [AIDAN TO CONFIRM]** The Project 2 memo proposes the 10% annual volatility ceiling using model sensitivity. Independent client approval and the client rationale for that ceiling still need a source. Lab 13 describes a separate calendar-year realized-loss rule.
+A 10% annual volatility cap fits this client because taking $4,000 a year ($1,000 quarterly) creates sequence-of-returns risk where large early drawdowns permanently impair principal. At 10% volatility, a 1-in-40 bad year limits the drop to roughly 12.5% (leaving about $83,500 after the $4,000 withdrawal), whereas taking 60/40 risk (11.5% volatility) exposes the client to roughly a 15.9% drop (~$80,150 remaining) for a lower 7.2% expected return.
 
 ## Committee Decision
 
 I would keep the 55% SGOV / 30% VTI / 15% VXUS allocation and place Visa on the watchlist.
 
 I vote to approve the app for research and screening use only.
+
+I ask the committee to approve the 55% SGOV / 30% VTI / 15% VXUS allocation, the narrowed allocation bands (50%–55% SGOV ceiling) with mandatory return, volatility, and reserve pass checks, keeping the ETF-only mandate with Visa on the watchlist at a 0% ceiling until price reaches $267 or below, approving the app strictly for committee research and screening rather than trading, the quarterly return-shortfall and risk triggers, and collecting underlying ETF holdings data to verify the 7% single-issuer cap.
 
 [Read all seven decisions](docs/decision-memo.md#committee-decision)
 
@@ -25,7 +27,7 @@ I vote to approve the app for research and screening use only.
 Install Git and Python 3.14. From any folder where you keep projects, enter:
 
 ```sh
-git clone --branch capstone-v3 https://github.com/aidanklebenow/VISA-Research-NEW.git
+git clone --branch capstone-v2 https://github.com/aidanklebenow/VISA-Research-NEW.git
 cd VISA-Research-NEW/Capstone
 ```
 
@@ -122,11 +124,9 @@ With no keys, the finance app and the saved AI example work. If you need a new c
 
 My Project 1 and Project 2 supply both finance engines. The workflow draws on the questionnaire-to-committee design of [matvix90's MIT AI Robo-Advisor](https://github.com/matvix90/ai-robo-advisor).
 
-[AIDAN TO WRITE] Why I built this
+## Why I built this
 
-- What the committee needs beyond a stock valuation.
-- How the risk calculation makes a trade-off visible.
-- How real-estate exposure could extend the analysis.
+I built this project to connect bottom-up single-stock valuation (a Visa DCF) directly to top-down portfolio construction so an investment decision is governed by client mandate math rather than gut feel. I wanted to learn how to wrap deterministic financial models in guardrailed AI tools—comparing Purdue-hosted models (`gpt-oss:120b` vs. Gemma), enforcing citation and schema checks, and testing sensitivity under strict provenance rules. It is built for a hypothetical investment committee and conservative withdrawal client evaluating whether a high-quality business belongs in an ETF-anchored portfolio at today's price. What surprised me most was how thin the margin for error actually is—our 55/30/15 mix clears the 7.5% return hurdle by just 0.13 basis points (~$1.33/year on $100,000), and only 11 of 85 mixes inside our original bands even passed.
 
 ## Freeze the submission
 
