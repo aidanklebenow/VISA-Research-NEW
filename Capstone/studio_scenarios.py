@@ -37,7 +37,7 @@ PRESETS = {
                             "Compare dollar amounts and the relative size of the same withdrawal."),
     "Visa on sale": Preset({"price": 165., "maximum": 5.},
                           "A committee member testing the conditional research ceiling.",
-                          "Watch the Visa ceiling and try a trial allocation on the stock tab."),
+                          "Open Add an Investment to see the 5% Visa trial allocation."),
     "Visa at fair value": Preset({"price": 267.}, "A committee member testing the published review trigger.",
                                 "Compare the price with the base value and distinguish review from position size."),
     "Pessimistic Visa": Preset({"growth_shift": -2., "wacc_shift": 1.},

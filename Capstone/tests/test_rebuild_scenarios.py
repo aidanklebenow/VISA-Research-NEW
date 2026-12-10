@@ -1,3 +1,4 @@
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 
@@ -23,3 +24,23 @@ class ScenarioTests(unittest.TestCase):
         with patch("studio_scenarios.evaluate", wraps=__import__("decision").evaluate) as evaluate:
             preset_case("Rates up 1%")
             self.assertEqual(evaluate.call_args.kwargs["overrides"], {"wacc_shift": .01})
+
+    def test_visa_on_sale_selects_trial_weight_and_original_resets_it(self):
+        from streamlit.testing.v1 import AppTest
+
+        app_path = Path(__file__).resolve().parents[1] / "app.py"
+        app = AppTest.from_file(str(app_path), default_timeout=30).run()
+        app.selectbox(key="scenario_name").set_value("Visa on sale").run()
+        self.assertFalse(app.exception)
+        self.assertFalse(app.slider(key="sleeve").proto.disabled)
+        self.assertEqual(app.slider(key="sleeve").value, 5.)
+        self.assertTrue(any("$5,000" in element.proto.body for element in app.get("html")
+                            if "aria-label='after'" in element.proto.body))
+
+        app.slider(key="sleeve").set_value(3.).run()
+        self.assertEqual(app.slider(key="sleeve").value, 3.)
+        next(button for button in app.button if button.label == "Back to original case").click().run()
+        self.assertFalse(app.exception)
+        self.assertEqual(app.selectbox(key="scenario_name").value, "Original committee case")
+        self.assertTrue(app.slider(key="sleeve").proto.disabled)
+        self.assertEqual(app.slider(key="sleeve").value, 0.)

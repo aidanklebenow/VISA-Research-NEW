@@ -30,6 +30,8 @@ def apply_preset(name=None):
     for key in fields - {"appearance"}:
         st.session_state.pop(key, None)
     st.session_state.update(PRESETS[name].changes)
+    if name == "Visa on sale":
+        st.session_state["select_preview_weight"] = True
     if not st.session_state.get("scenario_name") == name:
         st.session_state["scenario_name"] = name
 
