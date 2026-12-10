@@ -2,6 +2,12 @@ I used OpenAI Codex to build and test the software, Claude to plan, review and i
 
 # Investment Committee Memorandum
 
+## Mandate background
+
+My Lab 13 Project 2 mandate draft specifies a 7.5% net annualized return target over five years, a minimum 10% short-duration Treasury reserve and a 7% single-issuer cap. It asks for the withdrawal schedule. My Project 2 memo supplies the $100,000 opening account and $4,000 annual distribution, taken quarterly, and implements the minimum reserve in SGOV. The 7% cap applies on a look-through basis and requires dated fund holdings. [Lab 13 mandate draft](https://github.com/aidanklebenow/VISA-Research-NEW/blob/6062b639d81f38c1ee2f038e6c0f9e2199f46168/lab-13/Lab13_summary.md#7-project-2-client-mandate-draft) · [Project 2 decision memo](https://github.com/aidanklebenow/VISA-Research-NEW/blob/630cd0edd72ea67e226950c3d6a5beb65e4de91a/Project-2/docs/decision-memo.md)
+
+**Needs source — [AIDAN TO CONFIRM]** The Project 2 memo proposes the 10% annual volatility ceiling using model sensitivity. Independent client approval and the client rationale for that ceiling still need a source. Lab 13 describes a separate calendar-year realized-loss rule.
+
 ## Committee Decision
 
 ### 2. Investment action: Keep the ETFs and place Visa on the watchlist

@@ -7,6 +7,8 @@ from dataclasses import dataclass, replace
 import portfolio as p
 
 ROOT = Path(__file__).resolve().parent
+IMPLEMENTED_CHECKS_PASS = 'Passes the implemented checks (return, volatility, reserve).'
+OPEN_MANDATE_LIMITATION = 'Five-year compounded growth and withdrawal sustainability are not established by this model — an open limitation, not a failed check.'
 AS_OF = '2026-10-30'
 
 
@@ -57,12 +59,12 @@ def evaluate(name, weights, estimates, settings, max_weights=None):
             weight <= cap + 1e-12 for weight, cap in zip(weights, max_weights))
     return dict(name=name, **result, net_return_proxy=net, rules=rules,
                 model_verdict='PASS' if all(rules.values()) else 'FAIL',
-                full_mandate_verdict='FAIL — five-year compounded growth not established',
+                full_mandate_verdict=OPEN_MANDATE_LIMITATION,
                 mandate_policy={'issuer_rule': '7% look-through cap on corporate holdings; U.S. Treasuries exempt',
                                 'liquidity_rule': 'Minimum 10% in SGOV replaces the zero-loss rule',
                                 'benchmark': '60% VTI / 40% IEF, rebalanced annually',
                                 'risk_limit': '10% annual volatility', 'withdrawals': '$4,000 per year, taken quarterly'},
-                unresolved=['The arithmetic estimate does not prove five-year compounded growth'])
+                unresolved=[OPEN_MANDATE_LIMITATION])
 
 
 def run(settings=Settings(), last_36=False, vti_shift=0, *,

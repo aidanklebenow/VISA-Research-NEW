@@ -5,6 +5,8 @@ from pathlib import Path
 import plotly.graph_objects as go
 import streamlit as st
 
+from allocation_bands import BANDS, band_check, shortfall_status
+from model import IMPLEMENTED_CHECKS_PASS, OPEN_MANDATE_LIMITATION, Settings
 from help_text import GLOSSARY
 from model import Settings, sensitivity_grid, stress_suite
 from sleeve import allocation, frontier, sensitivity
@@ -287,12 +289,35 @@ def portfolio(result, inputs, aligned, theme, trial=None, *, analyst_view=False)
                   {"Fund": "Ticker for the exchange-traded fund.", "Weight": WEIGHT_HELP,
                    "Allocation": DOLLAR_HELP, "What it holds": "Summary of the assets the fund owns."}, key="etf-allocation", formulas=formulas)
         status("ETF model checks", result["portfolio_passes"])
+        explanation = [OPEN_MANDATE_LIMITATION]
+        if result["portfolio_passes"]:
+            explanation.insert(0, IMPLEMENTED_CHECKS_PASS)
+        st.caption(" ".join(explanation))
+
         checks_table, notable = portfolio_flags(candidate, inputs)
         table(checks_table, {"Check": "Portfolio assumption tested.", "Estimate": "Current modeled percentage.",
                              "Threshold": "Minimum for reserve and return, maximum for volatility."},
               key="portfolio-checks", flags=notable, formulas=formulas)
     else:
         st.warning("No ETF mix meets the return target with the selected fund caps and SGOV minimum.")
+    if analyst_view:
+        st.subheader("Allocation band check")
+        inside, passed, ranges, cushion, max_sgov = band_check(result["estimates"])
+        st.write(f"{passed} of {inside} grid mixes pass the Decision 4 screens "
+                 "(return ≥7.5%, volatility ≤10%, SGOV ≥10%).")
+        table([{"Fund": fund, "Decision 4 band": f"{low:.0%}–{high:.0%}",
+                "Passing range": f"{ranges[fund][0]:.0%}–{ranges[fund][1]:.0%}" if fund in ranges else "—"}
+               for fund, (low, high) in BANDS.items()], {}, key="policy-bands")
+        st.caption(f"55/30/15 return margin on this history: {cushion:+.3f} bp. "
+                   + (f"Highest SGOV reaching 7.5% across the full grid: {max_sgov:.0%}."
+                      if max_sgov is not None else "No grid mix reaches 7.5%."))
+        st.subheader("Return shortfall monitor")
+        target = Settings.target
+        if candidate:
+            annual_return = candidate["net_return_proxy"]
+            st.write(f"{shortfall_status(annual_return)} · {annual_return:.5%} estimated vs {target:.2%} target")
+        else:
+            st.write(f"No selected mix · {target:.2%} policy target")
     st.subheader("60/40 comparison", anchor="benchmark")
     benchmark = result["benchmark"]
     benchmark_formulas = allocation_provenance(benchmark, result["estimates"], inputs["size"])

@@ -10,7 +10,7 @@ Resume on `capstone-v3` in the `VISA-Research-NEW-v3/Capstone` worktree. Continu
 - [x] F — Cold-run handoff and Windows
 - [x] G — Manifest and freezing tool
 - [x] H — Transcript checker
-- [ ] I — Verdicts, mandate sources and allocation bands
+- [x] I — Verdicts, mandate sources and allocation bands
 - [ ] J — Secret scan and prevention test
 - [ ] K — Standing instructions and submission tests
 - [ ] L — Final verification, restart and branch fast-forward

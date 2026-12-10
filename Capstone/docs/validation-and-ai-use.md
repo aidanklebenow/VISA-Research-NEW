@@ -121,6 +121,22 @@ Excerpt: Client incentives increased in fiscal 2025 over the prior year primaril
 ```
 ````
 
+## Allocation band check
+
+On the October 30, 2026 estimates, 85 fully invested mixes fit the current Decision 4 bands on the 5-percentage-point grid. **11 of 85** meet all three screens (return ≥7.5%, volatility ≤10%, and SGOV ≥10%), confirming Project 2's count. The ranges below are the extrema across the passing mixes. Individual extrema can come from different mixes.
+
+| Fund | Decision 4 band | Range among passing mixes |
+| --- | --- | --- |
+| SGOV | 50–65% | 50–55% |
+| VTI | 25–45% | 30–45% |
+| VXUS | 0–15% | 0–15% |
+| IEF | 0–10% | 0–5% |
+| LQD | 0–10% | 0–5% |
+
+The 55/30/15 mix estimates **7.50133%** against the 7.5% target, a **0.1333 bp** cushion before display rounding. **55% SGOV** is the highest weight reaching 7.5% across the full five-fund grid. The return shortfall monitor shows **Within 25 bp** for the reference mix. It flags estimates below 7.5% as **Below**, estimates from the target through 25 bp above as **Within 25 bp**, and estimates more than 25 bp above as **Above**. [Bundled price provenance](../data/price-sources.json) · [Band computation](../allocation_bands.py)
+
+Passes the implemented checks (return, volatility, reserve). Five-year compounded growth and withdrawal sustainability are not established by this model — an open limitation, not a failed check. Issuer exposure requires dated fund holdings.
+
 ## Projection band display
 
 Each year's deterministic after-withdrawal ending balance is the median of the display illustration. The lower and upper bounds are that median multiplied by `exp(−σ√t)` and `exp(+σ√t)`, respectively. The app uses historical annual portfolio volatility as a proxy for log-space σ, and t is the number of years. Both bounds stay at zero when the illustrated balance is exhausted. The chart starts at $0 and the table uses the same bounds. The approximate two-in-three coverage comes from the assumed lognormal model.
