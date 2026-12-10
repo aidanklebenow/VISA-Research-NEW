@@ -200,10 +200,28 @@ def style(theme):
     .stApp [class*="st-key-guide-tools-"] {padding:.2rem 0 0 2.35rem}
     .stApp [class*="st-key-guide-tools-"] button {min-height:1.75rem;padding:.15rem .5rem}
     .stApp [class*="st-key-guide-tools-"] button p {color:var(--studio-muted);font-size:.77rem}
-    .stApp .st-key-top_ask_ai {position:fixed;top:4.25rem;right:1.5rem;z-index:50;width:auto}
-    .stApp .st-key-top_ask_ai button {background:var(--studio-gold);color:var(--studio-bg);
-      border-color:var(--studio-gold);font-weight:700}
+    .stApp .st-key-top_ask_ai {width:fit-content!important;margin-left:auto}
+    .stApp .st-key-top_ask_ai button {
+        display:flex;align-items:center;gap:.55rem;padding:.16rem .35rem .16rem .16rem;
+        background:transparent;border:1px solid transparent;border-radius:100px;
+        color:var(--studio-gold);font-weight:700;white-space:nowrap;min-height:3rem;
+    }
     .stApp .st-key-top_ask_ai button p {color:inherit}
+    .stApp .st-key-top_ask_ai button:hover {border-color:var(--studio-line);background:var(--studio-soft)}
+    .stApp .st-key-top_ask_ai button:focus-visible {outline:2px solid var(--studio-gold);outline-offset:2px}
+    .stApp .st-key-top_ask_ai button::before {
+        content:"";display:block;flex:0 0 2.55rem;width:2.55rem;height:2.55rem;border-radius:50%;
+        border:1px solid #d1ad64;box-shadow:0 0 .65rem #d1ad6459;
+        background:#24211b center / 1.65rem no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23d1ad64' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7' y='10' width='18' height='14' rx='4'/%3E%3Cpath d='M16 10V6m-9 9H4v5h3m18-5h3v5h-3M11 27h10'/%3E%3Ccircle cx='16' cy='4.7' r='1.1'/%3E%3Cpath d='M11 17h2l2-2 2 4 2-2h2'/%3E%3C/svg%3E");
+        animation:studio-assistant-glow 5s ease-in-out infinite;
+    }
+    @keyframes studio-assistant-glow {
+        0%, 70%, 100% {transform:translateY(0);box-shadow:0 0 .65rem #d1ad6459}
+        35% {transform:translateY(-2px);box-shadow:0 0 .95rem #d1ad6480}
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .stApp .st-key-top_ask_ai button::before {animation:none}
+    }
     .studio-hero {border-bottom:1px solid var(--studio-line);padding:.35rem 0 .85rem;margin-bottom:.15rem}
     .studio-hero p {margin:.65rem 0 0;color:var(--studio-muted);font-size:.88rem}
     .studio-hero h1 {max-width:950px}
