@@ -20,8 +20,8 @@ Open every video with this spoken disclosure:
 | --- | --- |
 | 0:00–0:30 | Opening disclosure and what the two source projects contributed |
 | 0:30–1:45 | Overview guide card, then the gold robot **Ask AI** button |
-| 1:45–3:25 | Ask about SGOV. Show **Answer**, **In depth**, and the collapsed **Sources** list. Open one source and follow **Go to chart**. |
-| 3:25–5:05 | Open [Drew’s Windows Run 1](cold-run-record.md#run-1) and the README fix. Show the launch failure and the independent human check. |
+| 1:45–3:25 | Ask about SGOV. Show **Quick answer**, **The details**, and the collapsed **Sources** list. Open one source and follow **Go to chart**. |
+| 3:25–5:05 | Open [Drew’s Windows Run 1](cold-run-record.md#run-1) and [Run 2](cold-run-record.md#run-2-after-fix). Show the launch failure, the README fix and the passing independent rerun. |
 | 5:05–6:00 | Open guarded Evidence Review and show the exact-quote check and interpretation limit. |
 
 ## Video 2 — Technical overview · up to 10:00

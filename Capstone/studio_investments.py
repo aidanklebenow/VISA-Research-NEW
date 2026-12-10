@@ -8,7 +8,7 @@ from investment_research import (
 )
 from studio_sources import view_attribution
 from studio_provenance import allocation_provenance
-from studio_ui import kpi, money, number_note, pct, status, table
+from studio_ui import kpi, literal_currency, money, number_note, pct, status, table
 
 cached_candidate = st.cache_data(show_spinner=False)(added_candidate)
 
@@ -136,7 +136,7 @@ def comparison_view(record, comparison, result, inputs):
         risk_diff = 100 * (candidate["volatility"] - before["volatility"])
         weight = candidate["weights"][-1]
         change = f"Annual volatility changes by {risk_diff:+.2f} percentage points."
-        st.write(f"The screen assigns {ticker} {pct(weight)} of the account, or {money(weight * size)}. {change}")
+        st.write(literal_currency(f"The screen assigns {ticker} {pct(weight)} of the account, or {money(weight * size)}. {change}"))
     provenance = allocation_provenance(candidate, comparison["metrics"]["estimates"], size)
     st.html("Estimated annual return · " + number_note(f"{candidate['expected_return']:.2%}",
             provenance["Annual return", "Estimate"], dated_source(record)) + " · Volatility · " +

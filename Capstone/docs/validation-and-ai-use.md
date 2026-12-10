@@ -61,6 +61,8 @@ Codex launch times below identify local December 2026 rollout files in `~/.codex
 | Purdue GenAI Studio | `gpt-oss:120b` | Dec 10, 2026 | Generated supporting detail for the agent reliability check | Asked two versions of each of eight questions in Chrome and checked the visible Answer, In depth and Sources. [Questions and answers](../evidence/agent-reliability-check.md) |
 | OpenAI Codex | GPT-6.2-Sol | Dec 10, 2026 | Polished the Ask AI panel and rewrote the common questions in client language | Tested the new and legacy question routes, checked citation navigation, and inspected both themes at 1280 and 1440 pixels. [Chrome captures](../evidence/screenshots/ask-ai-polish/) |
 | Purdue GenAI Studio | `gpt-oss:120b` | Dec 10, 2026 | Generated supporting detail for “How sensitive is Visa's value to the discount rate (WACC) and long-term growth?” | Opened the numbered citation in Chrome and verified the answer presentation and provider footer at both widths and in both themes. [Chrome captures](../evidence/screenshots/ask-ai-polish/) |
+| OpenAI Codex | GPT-6.2-Sol | Dec 10, 2026 | Audited the assignment evidence, repaired literal currency in the app and fixed citation navigation | Compared the local and public course instructions, exercised both themes and views in Chrome, and ran key-free verification. [Pre-recording audit](pre-recording-audit.md) |
+| Purdue GenAI Studio | `gpt-oss:120b` | Dec 10, 2026 | Returned live Ask AI detail for the SGOV reserve, the Visa ceiling and valuation sensitivity | Checked three spaced responses, their mini charts and their source links in Chrome. [Exact questions and checks](pre-recording-audit.md#link-and-browser-audit) |
 
 ## Key prompts I gave the AI
 

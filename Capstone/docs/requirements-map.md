@@ -50,7 +50,7 @@
 | Video 2 and corrected transcript | Technical overview, ≤10:00. YouTube link and `docs/transcript-video-2.txt` pending. |
 | Video 3 and corrected transcript | Live opening and committee recommendation, ≤8:00. YouTube link and `docs/transcript-video-3.txt` pending. |
 | Launch post | [`docs/launch-post.md`](launch-post.md) contains opening disclosures and headings. Article pending. |
-| Fourteen-row manifest and Brightspace bundle | [Manifest](manifest.md). Freeze stable links and submit matching Markdown and transcript evidence per the assignment. |
+| Manifest and Brightspace bundle | [Manifest](manifest.md). Freeze stable links and submit matching Markdown and transcript evidence per the assignment. |
 
 [Capstone brief](https://github.com/CinderZhang/FIN43900-Fall2026/blob/main/projects/capstone-integrated-financial-analysis-system.md) · [Submission architecture and rubric criteria](https://github.com/CinderZhang/FIN43900-Fall2026/blob/main/PROJECT-SUBMISSION-ARCHITECTURE.md)
 

@@ -51,7 +51,10 @@ class SubmissionHygieneTests(unittest.TestCase):
                 }
                 with self.subTest(file=path.name, line=number):
                     if not quoted_email_name:
-                        self.assertIsNone(THIRD_PERSON.search(normalize(line)))
+                        wording = normalize(line)
+                        if path == ROOT / "docs" / "pre-recording-audit.md":
+                            wording = re.sub(r"\| NEEDS AIDAN \|$|^\*\*NEEDS AIDAN:\*\*", "", wording)
+                        self.assertIsNone(THIRD_PERSON.search(wording))
                     self.assertIsNone(re.search(r"model\s+(?:unrecorded|not captured)", line, re.I))
 
     def test_disclosure_opens_submission_documents(self):

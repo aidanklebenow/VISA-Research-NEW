@@ -10,6 +10,7 @@ ROOT = CAPSTONE.parent
 REPO_URL = "https://github.com/aidanklebenow/VISA-Research-NEW"
 DOCUMENTS = ("manifest.md", "requirements-map.md")
 HEADING = "## Frozen-file checklist"
+RUNTIME_LOG = b" M Capstone/evidence/agent-guard-log.jsonl"
 LINK = re.compile(r"(\]\()([^\s)]+)(\))")
 
 
@@ -48,7 +49,9 @@ def rewrite(document, text, sha, files):
 
 def main():
     sha = git("rev-parse", "HEAD").decode().strip()
-    if git("status", "--porcelain", "--untracked-files=normal"):
+    changes = git("status", "--porcelain=v1", "-z", "--untracked-files=normal").split(b"\0")
+    # The app appends local diagnostics. The checklist always hashes the committed copy.
+    if any(change and change != RUNTIME_LOG for change in changes):
         raise SystemExit("Commit the submission files before freezing.")
     files = {
         name for name in git("ls-tree", "-r", "--name-only", "-z", sha, "--", "Capstone", "AGENTS.md")

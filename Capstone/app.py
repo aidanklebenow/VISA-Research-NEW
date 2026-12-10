@@ -17,7 +17,7 @@ from studio_guides import guide
 from studio_investments import comparison_view, investment_panel
 from studio_scenarios import PRESETS, preset_case, scenario_table, summarize
 from studio_pages import client_context_cards, committee, methods, mix_checks, overview, portfolio, projections, sleeve_page, valuation
-from studio_ui import DISCLOSURE, PAGES, TITLE, hero, pct, style
+from studio_ui import DISCLOSURE, PAGES, TITLE, hero, literal_currency, pct, style
 
 st.set_page_config(page_title=TITLE, page_icon="◈", layout="wide")
 
@@ -119,7 +119,8 @@ with sleeve_tab:
 
 if inputs["changes"] or inputs["scenario"] != original_scenario:
     with banner:
-        st.info("Modified case · " + inputs["scenario"] + " · " + " · ".join(inputs["changes"]))
+        summary = " · ".join(("Modified case", inputs["scenario"], *inputs["changes"]))
+        st.info(literal_currency(summary))
         st.button("Back to original case", on_click=apply_preset, args=(original_scenario,))
         with st.expander("Current case compared with the original"):
             case = summarize(result, inputs["size"], inputs["withdrawal"])

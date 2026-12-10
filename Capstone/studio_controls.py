@@ -3,7 +3,7 @@ import streamlit as st
 
 from help_text import help_for
 from studio_analysis import pro_forma
-from studio_ui import FUNDS, money, pct, share
+from studio_ui import FUNDS, literal_currency, money, pct, share
 from studio_scenarios import ORIGINAL, PRESETS, original_settings, describe_change
 
 
@@ -60,7 +60,7 @@ def controls(visa):
         with st.container(border=True):
             st.write(preset.for_client)
             for key, value in preset.changes.items():
-                st.caption(describe_change(key, original_settings()[key], value))
+                st.caption(literal_currency(describe_change(key, original_settings()[key], value)))
             st.write(preset.watch)
             if scenario == "Rates up 1%":
                 st.markdown("[Locked risk-free-rate test](https://github.com/aidanklebenow/VISA-Research-NEW/blob/capstone-v3/Capstone/lab/prediction.md)")
@@ -69,9 +69,10 @@ def controls(visa):
         st.button("Reset to Original Inputs", on_click=reset,
                   help="Restore the published valuation, allocation, presentation and AI form defaults.")
         with st.expander("Original case"):
-            st.write(f"{money(original['portfolio_size'])} starting portfolio · {money(original['withdrawal'])}/year withdrawals")
+            starting = f"{money(original['portfolio_size'])} starting portfolio · {money(original['withdrawal'])}/year withdrawals"
+            st.write(literal_currency(starting))
             st.write("55% SGOV / 30% VTI / 15% VXUS · 60 monthly returns")
-            st.write(f"{share(original['price'])} Visa reference price · 0.0% direct Visa")
+            st.write(literal_currency(f"{share(original['price'])} Visa reference price · 0.0% direct Visa"))
 
         with st.expander("Client & Mandate", expanded=True):
             size = number("Portfolio size ($)", "portfolio_size",

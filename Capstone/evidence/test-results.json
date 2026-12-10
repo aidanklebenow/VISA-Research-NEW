@@ -1,10 +1,10 @@
 {
-  "total": 71,
-  "passed": 71,
+  "total": 72,
+  "passed": 72,
   "failed": 0,
   "skipped": 0,
   "run_date": "2026-12-10",
-  "run_at_utc": "2026-12-10T21:41:02+00:00",
+  "run_at_utc": "2026-12-10T21:54:25+00:00",
   "command": "python verify.py",
   "provider_mode": "key-free",
   "independent_recalculation": {
@@ -87,6 +87,15 @@
       ],
       "citation_link_opens_source": true,
       "screenshots": "evidence/screenshots/ask-ai-polish/"
+    },
+    "pre_recording_audit": {
+      "tab_checks": 32,
+      "live_questions_passed": 3,
+      "viewport_px": 1280,
+      "local_ignored_screenshots": 44,
+      "secret_scan": "pass",
+      "transcript_checker": "expected fail on three placeholders",
+      "report": "docs/pre-recording-audit.md"
     }
   }
 }

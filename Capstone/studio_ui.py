@@ -82,7 +82,7 @@ def style(theme):
     }
     .agent-provenance,.agent-source {color:var(--studio-muted);font-size:.78rem}
     .agent-provenance {display:block;margin:0 0 .35rem}
-    .agent-source:target {outline:2px solid var(--studio-gold);outline-offset:3px;border-radius:2px}
+    .agent-source:is(:target,:focus) {outline:2px solid var(--studio-gold);outline-offset:3px;border-radius:2px}
     .agent-detail sup {vertical-align:super;font-size:.73em;line-height:0}
     .agent-citation {
         margin-inline-start:.18em;color:var(--studio-gold);
@@ -330,6 +330,11 @@ def hero():
 
 def pct(value):
     return f"{value:.1%}" if value is not None else "—"
+
+
+def literal_currency(text):
+    """Keep dollar amounts literal in Streamlit Markdown surfaces."""
+    return text.replace("$", r"\$")
 
 
 def money(value):

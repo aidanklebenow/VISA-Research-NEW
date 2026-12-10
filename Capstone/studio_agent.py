@@ -161,7 +161,7 @@ def show_reply(entry, key, theme):
                 ref = next(ref for ref, index in citations.items() if index == number)
                 item = evidence[ref]
                 with st.container(horizontal=True, vertical_alignment="center", gap="xsmall"):
-                    st.html(f'<small class="agent-source" id="{key}-{number}">{number} · {escape(source)} · {escape(date)}</small>')
+                    st.html(f'<small class="agent-source" tabindex="-1" id="{key}-{number}">{number} · {escape(source)} · {escape(date)}</small>')
                     if item.tab and st.button("Go to chart", key=f"{key}_{ref}_goto", type="tertiary"):
                         go_to_tab(item.tab, item.anchor)
                         st.rerun()
@@ -186,6 +186,30 @@ def show_reply(entry, key, theme):
         st.caption("Education, not investment advice.")
 
 
+CITATION_NAVIGATION = """
+<script>
+if (!window.portfolioCitationNavigation) {
+    window.portfolioCitationNavigation = true;
+    document.addEventListener("click", event => {
+        const citation = event.target.closest("a.agent-citation");
+        if (!citation) return;
+        const reply = citation.closest('[data-testid="stChatMessage"]');
+        const id = citation.getAttribute("href").slice(1);
+        const source = reply?.querySelector("#" + CSS.escape(id));
+        if (!source) return;
+        const disclosure = source.closest("details");
+        event.preventDefault();
+        if (disclosure && !disclosure.open) disclosure.querySelector("summary")?.click();
+        requestAnimationFrame(() => {
+            source.focus({preventScroll: true});
+            source.scrollIntoView({block: "nearest"});
+        });
+    }, true);
+}
+</script>
+"""
+
+
 def show_agent(result, inputs, catalog, *, tab, surface):
     st.caption(f"Current context · {tab}")
     options = available_providers()
@@ -198,6 +222,7 @@ def show_agent(result, inputs, catalog, *, tab, surface):
     else:
         provider = st.selectbox("Agent provider", options, key=f"agent_provider_{surface}")
         st.caption(f"Model · {provider_model(provider)}")
+    st.html(CITATION_NAVIGATION, unsafe_allow_javascript=True)
     question = None
     selected = st.selectbox("Commonly Asked Portfolio Questions", QUESTION_CHOICES, index=None,
                             format_func=lambda pair: f"{pair[0]} · {pair[1]}",

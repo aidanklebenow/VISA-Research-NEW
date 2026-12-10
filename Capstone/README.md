@@ -126,7 +126,7 @@ Methods shows the independent recalculation result, source register and filing r
 
 ## Combined Portfolio
 
-The original ETF allocation remains visible. Funding Visa proportionally from the ETFs lets you compare weights, dollars, historical return and volatility. The reference case uses 60 common monthly returns. Full corporate issuer clearance requires holdings data. Visa is the only stock with a linked valuation and bundled history. [Data card](docs/data-card.md)
+The original ETF allocation remains visible. Funding Visa proportionally from the ETFs lets you compare weights, dollars, historical return and volatility. The reference case uses 60 common monthly returns. Full corporate issuer clearance requires holdings data. The app fully values only Visa; other tickers can be researched and screened, but not valued. [Data card](docs/data-card.md)
 
 ## Optional AI
 

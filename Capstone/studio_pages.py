@@ -17,7 +17,7 @@ from studio_provenance import allocation_provenance, ceiling_provenance, correla
 from studio_sources import CAPSTONE, reconciliation_rows, source_rows, view_attribution
 from studio_tables import bridge_table, grid_flags, operating_table, portfolio_flags, projection_flags, valuation_signals
 from studio_validation import read_test_results, show_validation
-from studio_ui import DISCLOSURE, FUNDS, PALETTES, chart, kpi, line, money, number_note, pct, share, status, table
+from studio_ui import DISCLOSURE, FUNDS, PALETTES, chart, kpi, line, literal_currency, money, number_note, pct, share, status, table
 
 ROOT = Path(__file__).resolve().parent
 
@@ -111,12 +111,12 @@ def overview(result, decisions, inputs):
         st.write(f"The central year's growth {'covers' if covers else 'falls short of'} that withdrawal. "
                  "The committee calls for a separate review of withdrawal sustainability.")
     st.markdown("**Visa verdict**")
-    st.write(f"At the {share(result['price'])} comparison price, the current research ceiling is "
-             f"{pct(result['cap'])}.")
+    st.write(literal_currency(f"At the {share(result['price'])} comparison price, the current research ceiling is "
+                              f"{pct(result['cap'])}."))
     reversal = next(text for heading, text in decisions if heading.startswith("6. "))
-    st.write(reversal.split(". ", 1)[0] + ".")
+    st.write(literal_currency(reversal.split(". ", 1)[0] + "."))
     st.markdown("**What could change the decision**")
-    st.write(". ".join(reversal.rsplit(". ", 2)[-2:]))
+    st.write(literal_currency(". ".join(reversal.rsplit(". ", 2)[-2:])))
     st.subheader("How this app works")
     st.html("""<div class="studio-flow">
         <div><strong>Valuation →</strong><span>Estimate value per share</span></div>
@@ -160,7 +160,7 @@ def valuation(result, theme, *, analyst_view=False):
                    f"{case['economic_shares']:,.4f}m = {share(value)}")
         fig.add_trace(go.Scatter(x=[0, value], y=[label, label], mode="lines+markers+text",
                                 line=dict(color=p["gold"] if label == "Base" else p["muted"], width=3),
-                                text=["", share(value)], textposition="top left",
+                                text=["", share(value)], textposition="top left", cliponaxis=False,
                                 showlegend=False, name=label, hovertemplate=formula + "<extra>%{fullData.name}</extra>"))
     fig.add_vline(x=result["price"], line_dash="dot", line_color=p["gold"])
     comparison = number_note(share(result["price"]),
@@ -168,6 +168,7 @@ def valuation(result, theme, *, analyst_view=False):
                              "Comparison price")
     st.html(f'<div class="studio-chart-price">Dotted line · Comparison price {comparison}</div>')
     fig.update_xaxes(range=[0, max(result["price"], result["high"], result["value"]) * 1.17])
+    fig.update_yaxes(range=[-.42, len(series) - .58])
     chart(fig, theme, "visa-cases", x_title="Value (USD per share)", y_title="Valuation case", x_nonnegative=True)
 
     with st.expander("Show the detailed numbers", expanded=analyst_view):
@@ -178,7 +179,7 @@ def valuation(result, theme, *, analyst_view=False):
         table(formatted, {}, key="visa-pro-forma", row_help=GLOSSARY, flags=flags,
               formulas=operating_provenance(visa, list(formatted[0])[1:]))
         st.caption("Operating margins summarize Visa’s network economics. Small changes can move free cash flow substantially.")
-        st.caption(f"Present value of years 1–5: {money(estimates['explicit_pv'])}m · Present value of terminal cash flows: {money(estimates['terminal_pv'])}m")
+        st.caption(literal_currency(f"Present value of years 1–5: {money(estimates['explicit_pv'])}m · Present value of terminal cash flows: {money(estimates['terminal_pv'])}m"))
 
         st.subheader("Enterprise-to-equity bridge", anchor="visa-bridge")
         table(bridge_table(estimates), {}, key="visa-bridge", row_help=GLOSSARY,
@@ -480,7 +481,7 @@ def mix_checks(mix, inputs):
 def projections(result, inputs, before, after, theme, *, analyst_view=False, added=None):
     st.header("Projections", anchor="projection-chart")
     st.caption("Illustration from historical estimates, not a forecast.")
-    st.write(f"{money(inputs['size'])} starting value · {money(inputs['withdrawal'])} scheduled year-end withdrawal")
+    st.write(literal_currency(f"{money(inputs['size'])} starting value · {money(inputs['withdrawal'])} scheduled year-end withdrawal"))
     candidate = result["candidate"]
     added_candidate = added[1]["candidate"] if added else None
     if not candidate and not added_candidate:
@@ -554,7 +555,7 @@ def committee(decisions):
     st.caption("My committee decisions for the original reference case")
     for heading, decision in decisions:
         with st.expander(heading):
-            st.markdown(decision)
+            st.markdown(literal_currency(decision))
 
 
 def methods(result, inputs):
@@ -598,6 +599,7 @@ def methods(result, inputs):
             st.write(definition)
             st.caption(f"Appears in {appears}.")
     st.subheader("Assumptions and limits")
+    st.write("The app fully values only Visa; other tickers can be researched and screened, but not valued.")
     st.write(f"This case uses {inputs['history_months']} monthly returns. The portfolio search is long-only, fully invested and uses five-percentage-point weight steps. The fixed 60/40 benchmark has its own weights.")
     st.write("DCF values are scenario estimates from dated inputs. The app does not establish future compounded growth, issuer look-through, or cash-flow sufficiency for withdrawals. Direct Visa exposure remains a research scenario.")
     st.write("Projection display: each after-withdrawal ending balance is the median. The shaded bounds multiply it by exp(±σ√t), where σ is the historical annual volatility used as a log-space proxy and t is the year. An exhausted balance stays at zero. The central path, portfolio estimates and decision rules are unaffected.")
@@ -607,7 +609,7 @@ def methods(result, inputs):
         base = CAPSTONE
         st.markdown(card.removeprefix("# Data Card\n").replace("](../", f"]({base}"))
     st.write(DISCLOSURE)
-    st.markdown("### The agent confused Visa with the portfolio\n\nCodex's Dec 8 Phase 5 checkpoint reported, “Live end-to-end answers for all seven prompts remain open.” Claude's Dec 8 live test surfaced a draft the guard rejected: “The current model values the portfolio at $267.46 per share, and over the next five years it could range from roughly $103,369 on the low end to $140,092 on the high end.”\n\n$267.46 is the model's value per Visa share. The portfolio projections are account balances. The repaired agent labels each figure with its entity and unit, checks the citations sentence by sentence, and retries unsupported sentences. The Dec 9 Purdue evaluation passed manual review on 11 of 12 questions. [Phase 5 checkpoint](https://github.com/aidanklebenow/VISA-Research-NEW/blob/capstone-v3/Capstone/docs/rebuild-plan.md#phase-5-checkpoint) · [Live evaluation](https://github.com/aidanklebenow/VISA-Research-NEW/blob/capstone-v3/Capstone/evidence/agent-live-eval.md)")
+    st.markdown(literal_currency("### The agent confused Visa with the portfolio\n\nCodex's Dec 8 Phase 5 checkpoint reported, “Live end-to-end answers for all seven prompts remain open.” Claude's Dec 8 live test surfaced a draft the guard rejected: “The current model values the portfolio at $267.46 per share, and over the next five years it could range from roughly $103,369 on the low end to $140,092 on the high end.”\n\n$267.46 is the model's value per Visa share. The portfolio projections are account balances. The repaired agent labels each figure with its entity and unit, checks the citations sentence by sentence, and retries unsupported sentences. The Dec 9 Purdue evaluation passed manual review on 11 of 12 questions. [Phase 5 checkpoint](https://github.com/aidanklebenow/VISA-Research-NEW/blob/capstone-v3/Capstone/docs/rebuild-plan.md#phase-5-checkpoint) · [Live evaluation](https://github.com/aidanklebenow/VISA-Research-NEW/blob/capstone-v3/Capstone/evidence/agent-live-eval.md)"))
     st.subheader("Reproduce the studio")
     st.code("./run_app.sh", language="bash")
     st.markdown("[Launch instructions and sources](https://github.com/aidanklebenow/VISA-Research-NEW/tree/capstone-v3/Capstone) · [Data card](https://github.com/aidanklebenow/VISA-Research-NEW/blob/capstone-v3/Capstone/docs/data-card.md)")

@@ -44,3 +44,16 @@ class ScenarioTests(unittest.TestCase):
         self.assertEqual(app.selectbox(key="scenario_name").value, "Original committee case")
         self.assertTrue(app.slider(key="sleeve").proto.disabled)
         self.assertEqual(app.slider(key="sleeve").value, 0.)
+
+    def test_two_changed_dollar_inputs_render_as_literal_currency(self):
+        from streamlit.testing.v1 import AppTest
+
+        app_path = Path(__file__).resolve().parents[1] / "app.py"
+        app = AppTest.from_file(str(app_path), default_timeout=30).run()
+        app.number_input(key="portfolio_size").set_value(250_000.)
+        app.number_input(key="withdrawal").set_value(6_000.).run()
+        self.assertFalse(app.exception)
+        banner = next(info.value for info in app.info if info.value.startswith("Modified case"))
+        self.assertIn(r"\$100,000 → \$250,000", banner)
+        self.assertIn(r"\$4,000 → \$6,000", banner)
+        self.assertEqual(banner.count("$"), banner.count(r"\$"))

@@ -13,10 +13,12 @@
 | Locked record | [Prediction](https://github.com/aidanklebenow/VISA-Research-NEW/blob/capstone-v3/Capstone/lab/prediction.md) | |
 | AI component | [Evidence review](https://github.com/aidanklebenow/VISA-Research-NEW/blob/capstone-v3/Capstone/evidence_review.py), `request_studio_review` and `validate_response` · [Portfolio agent and number guard](../portfolio_agent.py) · `run_agent` and `claim_error` · [Smoke record](../evidence/agent-smoke/purdue-transcript.json) · [Validation evidence](https://github.com/aidanklebenow/VISA-Research-NEW/blob/capstone-v3/Capstone/docs/validation-and-ai-use.md) | |
 | Launch post | [`docs/launch-post.md`](https://github.com/aidanklebenow/VISA-Research-NEW/blob/capstone-v3/Capstone/docs/launch-post.md) · Launch post [AIDAN TO ADD] | Opened logged-out on &lt;date&gt;: [ ] yes |
-| Video 1 · Build With AI · ≤6:00 | YouTube link [AIDAN TO ADD] · Runtime [AIDAN TO ADD] · [Transcript](transcript-video-1.txt) [AIDAN TO ADD] | Opened logged-out on &lt;date&gt;: [ ] yes |
-| Video 2 · Technical Overview · ≤10:00 | YouTube link [AIDAN TO ADD] · Runtime [AIDAN TO ADD] · [Transcript](transcript-video-2.txt) [AIDAN TO ADD] | Opened logged-out on &lt;date&gt;: [ ] yes |
-| Video 3 · Committee · ≤8:00 | YouTube link [AIDAN TO ADD] · Runtime [AIDAN TO ADD] · [Transcript](transcript-video-3.txt) [AIDAN TO ADD] | Opened logged-out on &lt;date&gt;: [ ] yes |
+| Video 1 · Build With AI · ≤6:00 | YouTube link [AIDAN TO ADD] · Runtime [AIDAN TO ADD] · Timestamp index [AIDAN TO ADD] · [Transcript](transcript-video-1.txt) [AIDAN TO ADD] | Opened logged-out on &lt;date&gt;: [ ] yes |
+| Video 2 · Technical Overview · ≤10:00 | YouTube link [AIDAN TO ADD] · Runtime [AIDAN TO ADD] · Timestamp index [AIDAN TO ADD] · [Transcript](transcript-video-2.txt) [AIDAN TO ADD] | Opened logged-out on &lt;date&gt;: [ ] yes |
+| Video 3 · Committee · ≤8:00 | YouTube link [AIDAN TO ADD] · Runtime [AIDAN TO ADD] · Timestamp index [AIDAN TO ADD] · [Transcript](transcript-video-3.txt) [AIDAN TO ADD] | Opened logged-out on &lt;date&gt;: [ ] yes |
 | Corrected Video 1 transcript | [Video 1 transcript](transcript-video-1.txt) [AIDAN TO ADD] | Opened logged-out on &lt;date&gt;: [ ] yes |
 | Corrected Video 2 transcript | [Video 2 transcript](transcript-video-2.txt) [AIDAN TO ADD] | Opened logged-out on &lt;date&gt;: [ ] yes |
 | Corrected Video 3 transcript | [Video 3 transcript](transcript-video-3.txt) [AIDAN TO ADD] | Opened logged-out on &lt;date&gt;: [ ] yes |
 | Access and frozen package | Verify grader repo access, all three videos and captions logged out, GitHub commit and matching Brightspace attachments. Record the final receipt privately. | |
+
+The [pre-recording link inventory](pre-recording-audit.md#manifest-links-to-freeze) identifies the local and branch-based links for the final freeze.
