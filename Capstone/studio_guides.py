@@ -66,7 +66,8 @@ def _snapshot(tab, result, inputs, trial):
     valuation = [f"Visa value: {share(result['value'])}", f"Price: {share(result['price'])}"]
     if tab == "Projections":
         if not candidate:
-            return [], "A qualifying mix is needed to project balances."
+            return [f"Starting balance: {money(inputs['size'])}",
+                    f"Annual withdrawal: {money(inputs['withdrawal'])}"], "A qualifying mix is needed to project balances."
         mix = trial if trial and trial["weights"][-1] else candidate
         year = project_balance(inputs["size"], mix["expected_return"], mix["volatility"], inputs["withdrawal"])[-1]
 
@@ -75,11 +76,14 @@ def _snapshot(tab, result, inputs, trial):
 
         return [f"Year 5: {money(year['Ending balance'])}",
                 f"Range: {compact(year['Low'])}–{compact(year['High'])}"], (
-                    f"Likely balance range after five years of {money(inputs['withdrawal'])} withdrawals.")
+                    f"Likely balance after five years of {money(inputs['withdrawal'])} annual withdrawals.")
+    benchmark = result["benchmark"]
+    benchmark_risk = f"60/40 risk: {benchmark['volatility']:.2%}"
     return {
-        "Overview": ([*fit, ceiling], "See the ETF estimates and Visa research limit."),
+        "Overview": ([*fit, ceiling] if candidate else [*valuation, ceiling],
+                     "See the ETF estimates and Visa research limit." if candidate else "No ETF mix clears the current screen."),
         "Valuation": (valuation + [f"WACC: {result['wacc']:.2%}"], "Compare modeled value with the selected price."),
-        "Portfolio": (fit + [f"60/40 risk: {result['benchmark']['volatility']:.2%}"],
+        "Portfolio": ([*fit, benchmark_risk] if candidate else [f"60/40 return: {benchmark['expected_return']:.2%}", benchmark_risk],
                       "Compare the current mix with the benchmark." if candidate else "No mix clears the current screen."),
         "Add an Investment": ([ceiling, f"Price: {share(result['price'])}"],
                               "ETF holdings fund any permitted Visa trial."),
