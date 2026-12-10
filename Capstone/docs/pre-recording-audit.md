@@ -18,7 +18,7 @@
 
 ## Requirements and rubric
 
-Reviewed both the course-spec checkout at `bb73c5f` and the public GitHub copy. The public copy updates the Purdue API guide link. The requirements otherwise match. The rubric names, weights and 360/400 Decision-ready threshold come from the supplied Brightspace summary. This audit makes no scoring claim. The detailed public rubric file returned 404. [Capstone brief](https://github.com/CinderZhang/FIN43900-Fall2026/blob/main/projects/capstone-integrated-financial-analysis-system.md) · [Student checklist](https://github.com/CinderZhang/FIN43900-Fall2026/blob/main/projects/major-project-student-checklist.md) · [Submission architecture](https://github.com/CinderZhang/FIN43900-Fall2026/blob/main/PROJECT-SUBMISSION-ARCHITECTURE.md)
+Reviewed both the course-spec checkout at `bb73c5f` and the public GitHub copy. The public copy updates the Purdue API guide link. The requirements otherwise match. The supplied Brightspace rubric provides the exact criteria, descriptors and tier thresholds. [Rubric self-check](rubric-self-check.md) records the Decision-ready wording and links to the evidence. This audit makes no scoring claim. [Capstone brief](https://github.com/CinderZhang/FIN43900-Fall2026/blob/main/projects/capstone-integrated-financial-analysis-system.md) · [Student checklist](https://github.com/CinderZhang/FIN43900-Fall2026/blob/main/projects/major-project-student-checklist.md) · [Submission architecture](https://github.com/CinderZhang/FIN43900-Fall2026/blob/main/PROJECT-SUBMISSION-ARCHITECTURE.md)
 
 | Required deliverable or criterion | Course wording | Where to check | Status |
 | --- | --- | --- | --- |
@@ -45,12 +45,12 @@ Reviewed both the course-spec checkout at `bb73c5f` and the public GitHub copy. 
 | Manifest, stable links, AI file/function, timestamp indices, frozen files and access | “every location a GitHub link, except the videos” | [Manifest](manifest.md) with timestamp slots and [link inventory below](#manifest-links-to-freeze). Pin after final authorship edits and confirm access. | NEEDS AIDAN |
 | Matching Brightspace package | “Attach the same `.md` files” | [Manifest](manifest.md). Submit matching files and links and keep the receipt. | NEEDS AIDAN |
 | Credentials and secret scan | “No password, key, token, credential, private data, or `.env` is committed/submitted.” (checklist) | [Scanner](../tools/scan_secrets.py), [tests](../tests/test_no_secrets.py), filename history and ignore checks. | PASS |
-| Problem definition · 60 | “Problem definition” (Brightspace) | [Mandate](../README.md#mandate-background), [two decisions](decision-memo.md#committee-decision), Overview. | PASS |
-| Data integrity · 60 | “Data integrity” (Brightspace) | [Data card](data-card.md), valuation sources and dated ETF history. | PASS |
-| Financial soundness · 80 | “Financial soundness” (Brightspace) | [Baseline](../evidence/base-case.json), live valuation, risk, benchmark, and [memo](decision-memo.md). | PASS |
-| Technical execution · 60 | “Technical execution” (Brightspace) | Launch instructions, independent rerun, [tests](../evidence/test-results.json) and live UI. Fixed literal dollar rendering. Video 2 is pending. | FIXED |
-| Validation · 100 | “Validation” (Brightspace) | [Locked result, model comparisons and validation](validation-and-ai-use.md), automated regressions and [independent recomputation](../tests/test_independent_recalc.py). Video evidence is pending. | PASS |
-| Communication · 40 | “Communication” (Brightspace) | [Memo](decision-memo.md), [recording plan](video-plan.md), [manifest](manifest.md). Videos, transcripts and launch post pending. | NEEDS AIDAN |
+| Problem definition and decision usefulness · 60 | “Intended user, action, horizon, constraints, Edition A/B boundary, and committee ask are explicit; analysis changes a real decision.” (Brightspace) | [Mandate](../README.md#mandate-background), [two decisions](decision-memo.md#committee-decision), Overview. | PASS |
+| Data integrity and traceability · 60 | “Material inputs have source, as-of date, definitions, transformations, exclusions, and reproducible lineage; revisions/licensing/privacy are handled.” (Brightspace) | [Data card](data-card.md), valuation sources and dated ETF history. | PASS |
+| Financial soundness and judgment · 80 | “Conventions, units, bridges, benchmarks, constraints, and scenarios are correct; recommendation is a defensible range/action with risks and reversal triggers.” (Brightspace) | [Baseline](../evidence/base-case.json), live valuation, risk, benchmark, and [memo](decision-memo.md). | PASS |
+| Technical execution and usability · 60 | “Clean user can reproduce the visible result; architecture/data flow are coherent; errors, credentials, dependencies, and output are handled safely.” (Brightspace) | Launch instructions, independent rerun, [tests](../evidence/test-results.json) and live UI. Fixed literal dollar rendering. Video 2 is pending. | FIXED |
+| Validation, sensitivity, and reproducibility · 100 | “Known answers, a complete Locked Changed-Input Record with a human-authored AI-off prediction plus predicted and actual decision effect, robustness/failure tests, AI-output checks, and cold-run evidence target the highest-risk claims; limitations drive action.” (Brightspace) | [Locked result, model comparisons and validation](validation-and-ai-use.md), automated regressions and [independent recomputation](../tests/test_independent_recalc.py). Video evidence is pending. | PASS |
+| Professional communication · 40 | “Memo/deck, README, manifest, transcripts, and three distinct videos are accurate, concise, internally consistent, accessible, and fit their audiences.” (Brightspace) | [Memo](decision-memo.md), [recording plan](video-plan.md), [manifest](manifest.md). Videos, transcripts and launch post pending. | NEEDS AIDAN |
 
 ## Number and wording checks
 
@@ -89,6 +89,6 @@ The production freeze command was left for the final submission. The committed d
 
 **NEEDS AIDAN:** Record three videos with disclosures, add durations, timestamps and corrected transcripts, complete the launch-post draft, verify logged-out access, freeze the manifest and submit the matching Brightspace bundle.
 
-**MISSING:** Exact Brightspace performance-level descriptors were unavailable from the course materials. The six supplied labels, weights and the 360/400 threshold are recorded.
+**MISSING:** No rubric wording is missing. Submission work is listed above.
 
 **Human-written text:** No conflicting actual reference-case figure found. The 1-in-40 stress examples in the README and memo need a source or method before presenting them as model findings. The allocation-band screen is an eligibility check. The decisions describe re-optimizing as a committee response.
