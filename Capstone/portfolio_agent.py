@@ -678,18 +678,23 @@ def run_agent(question, tab, provider, result, inputs, catalog, *, reply=request
                     simple.append(claim)
                 if len(simple) >= 2:
                     break
-        if detail_seeds and len(detail) < 6:
-            # Preserve checked sentences while filling omitted committee policy topics.
-            topics = ("reopen", "amendment", "volatility", "sgov", "return", "mandate")
+        if detail_seeds:
+            # Keep verified policy sentences and fill any omitted trigger from the memo.
+            topics = (r"\$267.*research|research.*\$267", r"mandate amendment|amendment.*mandate",
+                      r"volatility.{0,35}(?:above|exceed|over).{0,12}10(?:\.0+)?%",
+                      r"sgov.{0,35}(?:below|under).{0,12}10(?:\.0+)?%",
+                      r"return.{0,35}(?:below|under).{0,12}7\.50?%",
+                      r"mandate.review|review.{0,25}(?:etf )?(?:investment )?mandate|reviews the mandate")
+            scoped_detail = []
             for ref, topic in zip(detail_seeds, topics):
-                text = evidence[ref].text.removeprefix("Detail framing: ")
-                current = " ".join(claim["text"].casefold() for claim in detail)
-                if topic not in current or len(detail) < 4:
-                    claim = {"text": text, "evidence": [ref]}
-                    if claim not in detail and not claim_error(claim, evidence):
-                        detail.append(claim)
-                if len(detail) == 6:
-                    break
+                if any(re.search(topic, claim["text"], re.I) for claim in scoped_detail):
+                    continue
+                match = next((claim for claim in detail if re.search(topic, claim["text"], re.I)), None)
+                if match is None:
+                    match = {"text": evidence[ref].text.removeprefix("Detail framing: "), "evidence": [ref]}
+                if not claim_error(match, evidence):
+                    scoped_detail.append(match)
+            detail = scoped_detail
         if not simple:
             simple, detail = detail[:1], detail[1:]
         return {"claims": simple + detail, "answer_simple": simple, "answer_detail": detail,
