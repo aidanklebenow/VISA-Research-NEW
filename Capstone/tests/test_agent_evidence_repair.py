@@ -95,3 +95,15 @@ class EvidenceRepairTests(unittest.TestCase):
                        "SGOV below 10%", "return below 7.50%", "reviews the mandate"):
             self.assertIn(phrase, detail)
         self.assertTrue(all(claim_error(item, answer["evidence"]) is None for item in answer["answer_detail"]))
+
+    def test_guide_prompt_sets_widget_text_and_header_clears_it(self):
+        from studio_agent import open_agent
+
+        state = {"agent_question_dialog": "A stale value"}
+        with patch("studio_agent.st.session_state", state):
+            open_agent("Portfolio")
+            self.assertEqual(state["open_agent_context"], "Portfolio")
+            self.assertEqual(state["agent_question_dialog"], "Help me understand the current case on the Portfolio tab.")
+            open_agent("Valuation", prefill=False)
+            self.assertEqual(state["open_agent_context"], "Valuation")
+            self.assertEqual(state["agent_question_dialog"], "")
