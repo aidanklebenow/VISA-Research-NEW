@@ -52,6 +52,21 @@ Codex launch times below identify local December 2026 rollout files in `~/.codex
 | Purdue GenAI Studio | `gpt-oss:120b` | Dec 6, 8 and 9, 2026 | In-app Evidence Review and portfolio agent | [Evidence Review comparison](#model-comparison), [Dec 8 smoke record](../evidence/agent-smoke/purdue-transcript.json) and [Dec 9 live evaluation](../evidence/agent-live-eval.md) |
 | Purdue GenAI Studio | `gemma4:26b-a4b` | Dec 6, 2026 | Ran the same Evidence Review prompt | [Raw reply and exact-quote guard result](#model-comparison) |
 
+## Key prompts I gave the AI
+
+| Date | Verbatim excerpt | Output and verification |
+| --- | --- | --- |
+| Dec 6, 2026 | “REDESIGN THE CAPSTONE APP. Make it look and feel like a premium financial product, not a project report.” | Eight-tab studio. Checked both themes in the browser and reviewed the captures. |
+| Dec 6, 2026 | “1. CRASH ON CLEARED INPUT (top priority)” | Handled cleared controls in `bdc0fe0`. Checked the invalid and cleared input paths in the [studio tests](../tests/test_studio.py). |
+| Dec 8, 2026 | “You are rebuilding the user experience of my FIN 43900 Capstone app (Purdue, Dr. Xinde Zhang).” | Rebuilt v3 for client and analyst views. Compared it with the [locked and reference cases](../tests/test_rebuild_reference.py). |
+| Dec 8–9, 2026 | “PART A — MAKE THE LIVE AGENT ACTUALLY ANSWER (top priority)” | Added labeled evidence, numerical checks and targeted repair. Reviewed the [12-question Purdue run](../evidence/agent-live-eval.md). |
+| Dec 8, 2026 | “with a summary copied EXACTLY from lab/prediction.md (no rewording)” | Copied the changed-input record in `11cf9f1`. Compared with the [locked source](../lab/prediction.md). |
+| Dec 9, 2026 | “Apply my Project 2 grading feedback to my FIN 43900 Capstone, finish any unfinished agent work, protect my API key, and make sure these mistakes can't come back.” | Applied the feedback and added repeatable checks. Evidence is in the [checklist](p2-feedback-fixes.md) and [test record](../evidence/test-results.json). |
+
+## My reflection: what the AI did well and where it struggled
+
+[AIDAN TO WRITE — 4–6 sentences]
+
 ## Model comparison
 
 On **December 6, 2026**, both models received the exact prompt below via Purdue GenAI Studio and the app's `request_studio_review` function. The comparison used the `GENAI_MODEL` set in the local environment file for the first model and a process-only override for the second. Times are end-to-end wall-clock measurements for one successful request per model. The initial attempts failed Python's certificate verification before returning any model output. For both measured requests, the process used the installed `certifi` CA bundle through `SSL_CERT_FILE`, with TLS verification enabled.
