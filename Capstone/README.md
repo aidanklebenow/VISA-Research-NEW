@@ -1,8 +1,6 @@
+I used OpenAI Codex to build and test the software, Claude to plan, review and independently check my numbers, and Purdue GenAI Studio (gpt-oss:120b) inside the app for source review. The analysis and the decisions are mine. This is education, not investment advice.
+
 # Portfolio Trust — Valuation & Allocation Studio
-
-OpenAI Codex assisted with the build, validation and documentation. Purdue GenAI Studio with gpt-oss:120b is the default in-app research provider. Claude assisted with review and prompt design.
-
-The analysis and committee decision belong to Aidan Klebenow. Education, not investment advice.
 
 **Built by Aidan Klebenow · Purdue University · FIN 43900 Capstone**
 
@@ -68,7 +66,7 @@ Run the installation and launch commands with no `.env` and no provider keys set
 | Add an Investment | Ticker research, dated cache, session-only fund screen and the proportionally funded Visa trial |
 | Projections | Five-year illustration using the selected portfolio size, historical return, volatility and withdrawals |
 | Ask the AI | Shared research chat, questions, what-ifs, dated evidence and guarded source review |
-| Committee Decision | Aidan’s seven verbatim decisions |
+| Committee Decision | My seven committee decisions |
 | Data & Methods | Sources, as-of dates, limits, current test evidence and the locked-record status |
 
 Dark is the default. Change the palette in **Display**. Clearing a number uses its original value and shows an inline note. The shared sidebar lists changes above the tabs and **Reset to Original Inputs** restores the starting case, including display and AI form controls. The portfolio window can use 60, 48 or 36 aligned monthly returns. The projection uses constant illustrative returns, year-end withdrawals and a zero balance floor. Its lognormal display band uses the after-withdrawal balance as the median and widens with historical annual volatility times the square root of elapsed years.
@@ -113,7 +111,7 @@ With no keys, the finance app and the saved AI example work. If you need a new c
 
 ## Built On
 
-Aidan Klebenow's Project 1 and Project 2 supply both finance engines. The workflow draws on the questionnaire-to-committee design of [matvix90's MIT AI Robo-Advisor](https://github.com/matvix90/ai-robo-advisor).
+My Project 1 and Project 2 supply both finance engines. The workflow draws on the questionnaire-to-committee design of [matvix90's MIT AI Robo-Advisor](https://github.com/matvix90/ai-robo-advisor).
 
 [AIDAN TO WRITE] Why I built this
 

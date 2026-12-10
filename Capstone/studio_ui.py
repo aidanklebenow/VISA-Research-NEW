@@ -8,6 +8,7 @@ import streamlit as st
 from studio_sources import SOURCES, VIEWS, view_attribution
 
 TITLE = "Portfolio Trust — Valuation & Allocation Studio"
+DISCLOSURE = 'I used OpenAI Codex to build and test the software, Claude to plan, review and independently check my numbers, and Purdue GenAI Studio (gpt-oss:120b) inside the app for source review. The analysis and the decisions are mine. This is education, not investment advice.'
 SUBTITLE = "Built by Aidan Klebenow · Purdue University · FIN 43900 Capstone"
 PAGES = ("Overview", "Valuation", "Portfolio", "Add an Investment", "Projections",
          "Ask the AI", "Committee", "Methods")

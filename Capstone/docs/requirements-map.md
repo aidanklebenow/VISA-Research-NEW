@@ -21,7 +21,7 @@
 | Add an Investment | Proportional funding, current numerical checks and aligned correlations |
 | Projections | [Five-year balance arithmetic](../studio_analysis.py) using annual historical estimates and year-end withdrawals |
 | Ask the AI | Evidence guard, saved example, current facts and [model comparison](validation-and-ai-use.md#model-comparison) |
-| Committee Decision | [Aidan’s exact seven decisions](decision-memo.md) |
+| Committee Decision | [My seven committee decisions](decision-memo.md) |
 | Data & Methods | [Data card](data-card.md), as-of dates, sources and instructions |
 
 [Regression tests](../tests/test_studio.py) check the reference numbers, pro forma and bridge ties, projection arithmetic, key-free rendering and reset. The [browser evidence](../evidence/ui/) includes both themes across all eight pages.

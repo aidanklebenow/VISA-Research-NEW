@@ -2,6 +2,6 @@
 
 “Edition A and Edition B are yours to keep and compare; neither is submitted.” The capstone-specific instructions retire the separate Edition A checkpoint. [Capstone brief](https://github.com/CinderZhang/FIN43900-Fall2026/blob/main/projects/capstone-integrated-financial-analysis-system.md) · [Submission architecture](https://github.com/CinderZhang/FIN43900-Fall2026/blob/main/PROJECT-SUBMISSION-ARCHITECTURE.md)
 
-Aidan reports sending Dr. Z an email and awaiting his reply.
+I sent Dr. Z an email and am awaiting a reply.
 
 Not required — Edition A/B are not submitted for the capstone

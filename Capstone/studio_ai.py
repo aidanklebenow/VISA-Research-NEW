@@ -52,7 +52,7 @@ def analyst_facts(result, inputs, after):
         "visa.discount": f"The {pct(discount)} minimum discount and high-case hurdle require a price strictly below the cutoff of about {share(min(high, base * (1 - discount)))}.",
         "visa.ceiling": f"The calculated Visa ceiling is {pct(result['cap'])}, and the selected trial maximum is {pct(inputs['maximum'] / 100)}.",
         "visa.rule": "The ETF screen and price hurdles must pass, then the modeled discount scales the trial maximum unless the price is below the low case, where the full trial maximum applies up to 7.0%.",
-        "visa.review_trigger": "Aidan's committee decision calls for renewed research at $267.00 or below, subject to refreshed analysis and portfolio evidence.",
+        "visa.review_trigger": "My committee decision calls for renewed research at $267.00 or below, subject to refreshed analysis and portfolio evidence.",
         "committee.action": "The committee recommendation is to retain the ETF allocation, keep Visa on the watchlist, and approve the app for research and screening only.",
         "committee.reversal": "Changing the decision requires updated valuation evidence, verified holdings and portfolio checks, and a separate mandate amendment before any direct Visa purchase.",
         "risk.valuation": "Visa's valuation is uncertain because its cash flows and discount rate are modeled, so the price-to-value gap does not establish that the price will fall.",

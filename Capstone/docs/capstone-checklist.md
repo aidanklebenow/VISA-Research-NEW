@@ -44,16 +44,16 @@ The in-app AI component must do work the calculations cannot, have an output gua
 
 | Item | Owner | Needed by | Status |
 | --- | --- | --- | --- |
-| Explain how AI, corporate finance and investing connect and where the work needs guidance | AI-allowed preparation, Aidan presents | Dec 1 | Class brief |
-| README-startable version and live changed-input demo | AI-allowed build, Aidan presents | Dec 3 | Demonstrate a development input |
-| Consult on weak evidence, AI challenge and portfolio limits | AI-allowed preparation, Aidan attends | Dec 8 | Consultation studio |
+| Explain how AI, corporate finance and investing connect and where the work needs guidance | AI-allowed preparation, I present | Dec 1 | Class brief |
+| README-startable version and live changed-input demo | AI-allowed build, I present | Dec 3 | Demonstrate a development input |
+| Consult on weak evidence, AI challenge and portfolio limits | AI-allowed preparation, I attend | Dec 8 | Consultation studio |
 | Mandate, investment action, system vote and reasons | HUMAN-ONLY | Dec 10 | [Recorded in the decision memo](decision-memo.md#committee-decision) |
 | Locked prediction and AI-off run | HUMAN-ONLY | Dec 10 | Done — see lab/prediction.md |
 | Memo, validation, launch post and manifest assembly | AI-allowed with human decisions | Dec 10 | See repository documents |
 | Three recordings and corrected transcripts | HUMAN-ONLY narration, AI-allowed transcript cleanup | Dec 10 | Pending |
 | Brightspace submission | HUMAN-ONLY | Dec 10 | Pending |
 
-December 1 discussion covers the AI, finance and investment links and the questions keeping you from finishing. December 3 demonstration starts the app from the README and changes a material development input live. Keep the locked input separate. These studio prompts follow the assignment brief supplied by Aidan.
+December 1 discussion covers the AI, finance and investment links and the questions keeping you from finishing. December 3 demonstration starts the app from the README and changes a material development input live. Keep the locked input separate. These studio prompts follow the assignment brief I supplied.
 
 [Capstone brief](https://github.com/CinderZhang/FIN43900-Fall2026/blob/main/projects/capstone-integrated-financial-analysis-system.md) · [Student checklist](https://github.com/CinderZhang/FIN43900-Fall2026/blob/main/projects/major-project-student-checklist.md) · [Submission architecture](https://github.com/CinderZhang/FIN43900-Fall2026/blob/main/PROJECT-SUBMISSION-ARCHITECTURE.md)
 

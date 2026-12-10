@@ -1,3 +1,5 @@
+I used OpenAI Codex to build and test the software, Claude to plan, review and independently check my numbers, and Purdue GenAI Studio (gpt-oss:120b) inside the app for source review. The analysis and the decisions are mine. This is education, not investment advice.
+
 # Validation And AI Use
 
 ## Sources And Interface
@@ -30,7 +32,7 @@ OpenAI Codex assisted with architecture, code, tests, and class materials on Dec
 
 The [manual AI evidence record](../evidence/ai-manual-review.json) preserves the exact prompt and unedited Codex response for the Visa FY2025 filing excerpt. The quote passed the automated check. Comparing it with the filing narrowed the use of the response. Incentives offset some revenue growth, but the short excerpt alone does not establish how accounting recognition maps to cash-payment timing. The response supplies a diligence question, with no adjustment to valuation or weights. The Purdue account route uses the same prompt and guard. Credentialed execution requires a Purdue key and an account model ID. [Visa FY2025 filing](https://www.sec.gov/Archives/edgar/data/1403161/000140316125000089/v-20250930.htm) · [Purdue GenAI Studio API](https://docs.rcac.purdue.edu/services/genai/api/)
 
-Aidan used Claude to review the wording of his human-authored committee decisions for consistency. The decisions and final wording are Aidan’s. [Decision memo](decision-memo.md#committee-decision)
+I used Claude to review the consistency of my committee decision wording. [Decision memo](decision-memo.md#committee-decision)
 
 ## Model comparison
 
@@ -41,7 +43,7 @@ On **December 6, 2026**, both models received the exact prompt below via Purdue 
 | `gpt-oss:120b` | **Pass.** Plain JSON with all three required fields and a verbatim quote. | 2.39 s | Explains how incentives could offset the benefit of greater payment volume and asks how management would protect margins. The excerpt supports the volume link. The margin and cash-flow effects are hypotheses, and the excerpt gives no payment schedule. Retain for diligence with that qualification. |
 | `gemma4:26b-a4b` | **Fail.** The enclosed object has all three fields and a verbatim quote, but the raw reply is wrapped in Markdown fences. The app rejected it without editing. | 1.28 s | Asks a sharper question about profitable volume versus competitive pressure. It asserts a need to pay banks and merchants to defend market share, a motive the excerpt does not establish. Retain the competition idea as a question only. |
 
-**Aidan’s model choice:** Use `gpt-oss:120b` for Evidence Review. It passed the guard and made fewer unsupported assumptions than Gemma in this comparison. Aidan still validates the interpretation before advancing a case. One prompt provides limited evidence about general quality or speed. No finance assumptions or weights changed.
+**My model choice:** Use `gpt-oss:120b` for Evidence Review. It passed the guard and made fewer unsupported assumptions than Gemma in this comparison. I still validate the interpretation before advancing a case. One prompt provides limited evidence about general quality or speed. No finance assumptions or weights changed.
 
 ### Exact prompt sent to both models
 

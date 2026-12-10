@@ -16,4 +16,4 @@ Visa Portfolio Review helps a committee decide whether a direct Visa position wa
 2. What would establish that a proposed sleeve fits the risk limits once Visa is included in the portfolio risk calculation?
 3. Does the filing excerpt give enough context to clear the diligence gate, or should the gate require a dated cash-flow reconciliation?
 
-The demonstration uses development inputs. The locked prediction and AI-off run, investment action, and system-use vote belong to Aidan.
+The demonstration uses development inputs. The locked prediction and AI-off run, investment action, and system-use vote are mine.

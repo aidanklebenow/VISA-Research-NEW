@@ -1,6 +1,6 @@
 # Integration Plan
 
-The committee needs two answers. What should it do about a direct Visa position, and should it approve, revise, defer, or reject this system for decision use? Aidan supplies both decisions and the mandate.
+The committee needs two answers. What should it do about a direct Visa position, and should it approve, revise, defer, or reject this system for decision use? I supply both decisions and the mandate.
 
 | Design | Data flow and committee question | Strengths and limitations | Build time and tier fit |
 | --- | --- | --- | --- |

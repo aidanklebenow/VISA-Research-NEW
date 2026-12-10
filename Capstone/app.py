@@ -18,7 +18,7 @@ from studio_guides import guide
 from studio_investments import comparison_view, investment_panel
 from studio_scenarios import PRESETS, preset_case, scenario_table, summarize
 from studio_pages import client_context_cards, committee, methods, mix_checks, overview, portfolio, projections, sleeve_page, valuation
-from studio_ui import PAGES, TITLE, hero, pct, style
+from studio_ui import DISCLOSURE, PAGES, TITLE, hero, pct, style
 
 st.set_page_config(page_title=TITLE, page_icon="◈", layout="wide")
 
@@ -165,6 +165,10 @@ with methods_tab:
     guide("Methods", result, inputs)
     client_context_cards("Methods", result, inputs, analyst_view=analyst_view)
     methods(result, inputs)
+
+
+for tab in (overview_tab, value_tab, portfolio_tab, sleeve_tab, projection_tab, ai_tab, committee_tab, methods_tab):
+    tab.caption(DISCLOSURE)
 
 
 if agent_context := st.session_state.pop("open_agent_context", None):

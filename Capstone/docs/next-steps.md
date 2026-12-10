@@ -1,6 +1,6 @@
 # December 2–10
 
-| When | Codex does | Aidan does |
+| When | Codex does | I do |
 |---|---|---|
 | Dec 2 | Check reproducibility · 20 min | Practice launch and demo · 15 min |
 | Dec 3 | Verify demo instructions · 10 min | Show the demo in class · 5 min |

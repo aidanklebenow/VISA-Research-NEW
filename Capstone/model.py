@@ -15,7 +15,7 @@ class Settings:
     target: float = .075
     reserve: float = .10
     annual_cost: float = 0
-    volatility_limit: float = .10  # Aidan’s policy limit for the original case.
+    volatility_limit: float = .10  # My policy limit for the original case.
 
 
 def available_return_months():

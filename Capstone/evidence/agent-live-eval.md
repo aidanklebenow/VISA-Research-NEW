@@ -55,7 +55,7 @@ PASS · provider answer
 - Visa would be worth reviewing at a price of $267.00 or below. [E1]
 
 ### Cited evidence
-- E1 · Aidan's committee decision calls for renewed research at $267.00 or below, subject to refreshed analysis and portfolio evidence. (Capstone · decision memo, 2026-12-06 (recorded))
+- E1 · My committee decision calls for renewed research at $267.00 or below, subject to refreshed analysis and portfolio evidence. (Capstone · decision memo, 2026-12-06 (recorded))
 
 ### Tool steps
 - ground_question · Selected question-specific facts from the active case
@@ -190,7 +190,7 @@ FAIL · manual review of provider answer
 - The decision would only change if renewed research shows Visa at $267.00 or below and is backed by updated valuation evidence, verified holdings, portfolio checks, and a separate mandate amendment before any direct Visa purchase. [E1, E2]
 
 ### Cited evidence
-- E1 · Aidan's committee decision calls for renewed research at $267.00 or below, subject to refreshed analysis and portfolio evidence. (Capstone · decision memo, 2026-12-06 (recorded))
+- E1 · My committee decision calls for renewed research at $267.00 or below, subject to refreshed analysis and portfolio evidence. (Capstone · decision memo, 2026-12-06 (recorded))
 - E2 · Changing the decision requires updated valuation evidence, verified holdings and portfolio checks, and a separate mandate amendment before any direct Visa purchase. (Capstone · decision memo, 2026-12-06 (recorded))
 
 ### Tool steps

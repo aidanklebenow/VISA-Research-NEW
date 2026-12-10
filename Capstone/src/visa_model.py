@@ -292,7 +292,7 @@ def scenario_inputs(a,name):
 
 
 def action(price,base,low,high):
-    # Explicit assistant-proposed decision rule; Aidan owns adoption/revision.
+    # Explicit assistant-proposed decision rule; I own adoption and revision.
     if price<=.85*base and low/price>=.75: return 'INITIATE (conditional)'
     if price>high: return 'DO NOT INITIATE at reference price'
     return 'WATCH / DEFER'

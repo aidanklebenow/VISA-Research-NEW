@@ -87,5 +87,5 @@ def conclusion(c,a):
     return dict(action=action(a['reference_price'],b,l,hi),base=b,low=l,high=hi,
                 downside=c['downside']['valuation']['per_share'],reference_price=a['reference_price'],
                 potential_entry=min(.85*b,l/.75),
-                ownership='Assistant-proposed rule and interpretation; Aidan adoption/revision pending',
+                ownership='Assistant-proposed rule and interpretation; my adoption or revision pending',
                 range_policy='Low/high causal envelope; not a probability confidence interval; downside reported separately')

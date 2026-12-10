@@ -15,7 +15,7 @@ from studio_provenance import allocation_provenance, ceiling_provenance, correla
 from studio_sources import CAPSTONE, reconciliation_rows, source_rows, view_attribution
 from studio_tables import bridge_table, grid_flags, operating_table, portfolio_flags, projection_flags, valuation_signals
 from studio_validation import read_test_results, show_validation
-from studio_ui import FUNDS, PALETTES, chart, kpi, line, money, number_note, pct, share, status, table
+from studio_ui import DISCLOSURE, FUNDS, PALETTES, chart, kpi, line, money, number_note, pct, share, status, table
 
 ROOT = Path(__file__).resolve().parent
 
@@ -514,7 +514,7 @@ def projections(result, inputs, before, after, theme, *, analyst_view=False, add
 def committee(decisions):
     st.header("Committee Decision", anchor="committee")
     st.write("Decisions 2 and 3 are the two required recommendations, so they are shown first.")
-    st.caption("Aidan Klebenow’s decisions for the original reference case")
+    st.caption("My committee decisions for the original reference case")
     for heading, decision in decisions:
         with st.expander(heading):
             st.markdown(decision)
@@ -563,8 +563,7 @@ def methods(result, inputs):
         card = (ROOT / "docs" / "data-card.md").read_text(encoding="utf-8")
         base = CAPSTONE
         st.markdown(card.removeprefix("# Data Card\n").replace("](../", f"]({base}"))
-    st.write("OpenAI Codex assisted with implementation, validation and documentation. Purdue GenAI Studio supports source review. Claude reviewed the wording of Aidan's committee decisions for consistency.")
-    st.write("The analysis and committee decisions belong to Aidan Klebenow. Education, not investment advice.")
+    st.write(DISCLOSURE)
     st.subheader("Reproduce the studio")
     st.code("./run_app.sh", language="bash")
     st.markdown("[Launch instructions and sources](https://github.com/aidanklebenow/VISA-Research-NEW/tree/capstone-v3/Capstone) · [Data card](https://github.com/aidanklebenow/VISA-Research-NEW/blob/capstone-v3/Capstone/docs/data-card.md)")
