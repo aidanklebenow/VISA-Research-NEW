@@ -34,6 +34,13 @@ def main():
                 expect(selected).to_have_attribute("aria-selected", "true")
                 panel = page.get_by_role("tabpanel")
                 expect(panel.get_by_text("The question", exact=True)).to_be_visible()
+                assert panel.locator(".studio-guide-question").evaluate("""row => {
+                    const text = row.querySelector('p');
+                    const label = row.querySelector('.studio-guide-label');
+                    return row.clientWidth > 500 && label.clientWidth === 140 &&
+                        text.scrollWidth <= text.clientWidth + 1 &&
+                        text.clientHeight <= parseFloat(getComputedStyle(text).lineHeight) + 1;
+                }"""), f"Collapsed guide layout on {tab}"
                 if view == "Analyst view" and tab in ("Valuation", "Portfolio", "Projections"):
                     details = panel.locator("details[open]").filter(has_text="Show the detailed numbers")
                     expect(details.first).to_be_visible()

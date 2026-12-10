@@ -4,7 +4,7 @@ Resume from the first unfinished part on `capstone-v2`. Keep `capstone-v3` fast-
 
 - [x] A — Guide layout, Ask AI contrast, guarded reply layout and header button
 - [x] B — Drew’s Windows Run 1, launcher fix, tests and Run 2 worksheet
-- [ ] C — Chrome interaction checks, live AI and key-free cold clone
+- [x] C — Chrome interaction checks, live AI and key-free cold clone
 - [x] D — Submission links, video paths, rubric self-check and transcript placeholders
 - [ ] E — Final tests, report, branch sync and guided app restart
 
@@ -15,3 +15,5 @@ Part B records the actual Windows failure and links launcher fix `e8e2953`. The 
 Part D includes the manifest slots, current recording route, transcript placeholders and evidence map. The exact Brightspace Decision-ready descriptors were unavailable. The transcript checker correctly flags the three placeholders as incomplete.
 
 Part A checked guide widths and one-line labels/questions at 1280, 1440 and 1920 px, the header button in both themes, and the themed Ask AI panel. The live replies distinguish the price screen, trial maximum, research trigger and mandate amendment. [Chrome captures](../evidence/screenshots/final-qa/)
+
+Part C verified all presets and resets, 10 sourced number popovers, both football-field layouts, the band check, seven verbatim decisions, Methods links, SCHD and AAPL, seven distinct live prompts, and eight key-free cold-clone tabs. [Final Chrome captures](../evidence/screenshots/final-qa/) · [Live answers](../evidence/agent-final-check.md)

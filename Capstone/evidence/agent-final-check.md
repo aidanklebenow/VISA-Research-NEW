@@ -63,3 +63,29 @@ The committee would review the ETF mandate if rebalancing cannot produce a mix t
 Visa trading at or below $267 [E3] reopens research. An actual Visa purchase still needs a separate amendment to the ETF-only mandate. Portfolio volatility above 10% calls for trimming equity within the approved bands. SGOV below 10% triggers immediate rebalancing to restore the cash reserve. Estimated return below 7.50% calls for re-optimizing the mix within the approved bands. If no mix meets the return and risk checks, the committee reviews the mandate after receiving a mandate-review memo.
 
 Sources (1)
+
+## Help me understand the current case on the Portfolio tab.
+
+**Answer**
+
+The portfolio is 55% SGOV, 30% VTI, and 15% VXUS. It targets a 7.5% annual return with about 6.8% volatility.
+
+**In depth**
+
+VTI makes up 30% [E2] for broad U.S. market growth potential. VXUS contributes 15% to provide international diversification. Overall the mix is projected to earn 7.5% [E4] per year. The expected volatility is 6.8%, though past performance does not guarantee future results. SGOV accounts for 55.00% of the portfolio.
+
+Sources (2)
+
+## Help me understand the current case on the Valuation tab.
+
+**Answer**
+
+The model estimates what each Visa share could be worth from future cash flows. The selected comparison price is above the modeled value, so the price screen blocks a research trial.
+
+**In depth**
+
+The base case valuation is $267.46 [E3] per share. The low‑case estimate is $179.08 and the high‑case estimate is $374.73. Visa's comparison price is $402.61 per share. Visa's WACC is 8.74%.
+
+Sources (1)
+
+The seven distinct checks used ten submitted browser prompts including the focused corrections. The app spaces Purdue requests by at least four seconds. The provider may also receive a bounded repair request when a figure fails the guard.

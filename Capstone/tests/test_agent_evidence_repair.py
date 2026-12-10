@@ -21,6 +21,8 @@ class EvidenceRepairTests(unittest.TestCase):
         for text, refs in (
             (" portfolio value is $267.46 per share.", ["E2"]),
             ("Visa is worth $267 per share.", ["E2"]),
+            ("Visa's modeled $267.46 per share is the cutoff for buying.", ["E2"]),
+            ("The comparison price from analysts is $267.46 per share.", ["E2"]),
             ("Portfolio volatility is 7.5%.", ["E1"]),
             ("The baseline risk-free rate is 6.09%.", ["E4"]),
             ("The portfolio weight in VTI is 55%.", ["E3"]),
