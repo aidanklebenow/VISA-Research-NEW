@@ -4,6 +4,8 @@ I used OpenAI Codex to build and test the software, Claude to plan, review and i
 
 ## Sources And Interface
 
+[Licensing, revisions and privacy](data-card.md#licensing-revisions-and-privacy) documents the data vintages, reuse terms and credential handling.
+
 | Claim | Source and date | Component and convention | Evidence and reversal |
 | --- | --- | --- | --- |
 | Visa base value $267.46 versus reference $402.61 | Project 1 source register, Oct 19 valuation anchor and Oct 16 close | Five years of company cash flows, USD per share at a fixed financing basis | Known-answer test. Recheck after a material price, business or financing change. |

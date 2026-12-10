@@ -8,6 +8,10 @@ My Lab 13 Project 2 mandate draft specifies a 7.5% net annualized return target 
 
 A 10% annual volatility cap fits this client because taking $4,000 a year ($1,000 quarterly) creates sequence-of-returns risk where large early drawdowns permanently impair principal. At 10% volatility, a 1-in-40 bad year limits the drop to roughly 12.5% (leaving about $83,500 after the $4,000 withdrawal), whereas taking 60/40 risk (11.5% volatility) exposes the client to roughly a 15.9% drop (~$80,150 remaining) for a lower 7.2% expected return.
 
+## Edition A/B boundary
+
+My pre-Capstone baseline consists of my completed Project 1 Visa DCF valuation and Project 2 client ETF portfolio work (each with its own disclosed AI use), while all Capstone-specific AI-assisted development begins with the Capstone application build using OpenAI Codex, Claude, and Purdue's GenAI Studio. I did not create a separate Edition A app during the Nov 19–24 window—when I emailed Dr. Z to check whether Edition A was a separate submission, he replied referencing the prior night's lecture clarifying how the project structure works. Per the Capstone brief ("Edition A and Edition B are yours to keep and compare; neither is submitted"), neither edition is submitted, and this statement documents the exact boundary between my prior baseline work and the AI-assisted Capstone build.
+
 ## Committee Decision
 
 ### 2. Investment action: Keep the ETFs and place Visa on the watchlist

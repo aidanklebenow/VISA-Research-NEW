@@ -596,6 +596,7 @@ def methods(result, inputs):
     st.write(f"This case uses {inputs['history_months']} monthly returns. The portfolio search is long-only, fully invested and uses five-percentage-point weight steps. The fixed 60/40 benchmark has its own weights.")
     st.write("DCF values are scenario estimates from dated inputs. The app does not establish future compounded growth, issuer look-through, or cash-flow sufficiency for withdrawals. Direct Visa exposure remains a research scenario.")
     st.write("Projection display: each after-withdrawal ending balance is the median. The shaded bounds multiply it by exp(±σ√t), where σ is the historical annual volatility used as a log-space proxy and t is the year. An exhausted balance stays at zero. The central path, portfolio estimates and decision rules are unaffected.")
+    st.markdown(f"[Licensing, revisions and privacy]({CAPSTONE}docs/data-card.md#licensing-revisions-and-privacy)")
     with st.expander("Data card"):
         card = (ROOT / "docs" / "data-card.md").read_text(encoding="utf-8")
         base = CAPSTONE
