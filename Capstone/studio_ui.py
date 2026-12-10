@@ -175,6 +175,31 @@ def style(theme):
     .stApp [role="tab"] {background:transparent;padding:.55rem .48rem;white-space:nowrap}
     .stApp [role="tab"][aria-selected="true"] p {color:var(--studio-gold);font-weight:700}
     .stApp [data-testid="stTabContent"] {padding-top:1rem}
+    .stApp [class*="st-key-guide-"]:has(.studio-guide-question) {
+        border:1px solid var(--studio-line);border-left:4px solid var(--studio-gold);
+        border-radius:12px;background:var(--studio-surface);padding:.35rem .9rem .5rem 1rem;
+        gap:0;box-shadow:0 8px 24px #0001;
+    }
+    .studio-guide-row {display:grid;grid-template-columns:1.85rem minmax(0,1fr);
+        align-items:start;gap:.65rem;padding:.48rem 0}
+    .studio-guide-row > svg {width:1.75rem;height:1.75rem;padding:.24rem;
+        color:var(--studio-gold);background:var(--studio-soft);border-radius:8px}
+    .studio-guide-row p {margin:.13rem 0 0;font-size:.89rem;line-height:1.35}
+    .studio-guide-question p {font:500 clamp(1.18rem,1.55vw,1.55rem)/1.18 Georgia,serif}
+    .studio-guide-label {display:block;color:var(--studio-muted);font-size:.68rem;
+        font-weight:700;letter-spacing:.065em;text-transform:uppercase}
+    .studio-guide-now, .stApp [class*="st-key-guide-action-"],
+    .stApp [class*="st-key-guide-tools-"] {border-top:1px solid var(--studio-line)}
+    .studio-guide-chips {display:flex;flex-wrap:wrap;gap:.3rem .42rem;margin:.32rem 0 .26rem}
+    .studio-guide-chips strong {color:var(--studio-gold);background:var(--studio-soft);
+        border:1px solid var(--studio-line);border-radius:100px;padding:.17rem .58rem;
+        font-size:.82rem;line-height:1.35;font-variant-numeric:tabular-nums}
+    .stApp [class*="st-key-guide-try-"] button {min-height:1.85rem;width:1.9rem;
+        border-radius:50%;padding:0;color:var(--studio-gold);background:var(--studio-soft)}
+    .stApp [class*="st-key-guide-try-"] button p {color:inherit;font-weight:700}
+    .stApp [class*="st-key-guide-tools-"] {padding:.2rem 0 0 2.35rem}
+    .stApp [class*="st-key-guide-tools-"] button {min-height:1.75rem;padding:.15rem .5rem}
+    .stApp [class*="st-key-guide-tools-"] button p {color:var(--studio-muted);font-size:.77rem}
     .stApp .st-key-top_ask_ai {position:fixed;top:4.25rem;right:1.5rem;z-index:50;width:auto}
     .stApp .st-key-top_ask_ai button {background:var(--studio-gold);color:var(--studio-bg);
       border-color:var(--studio-gold);font-weight:700}

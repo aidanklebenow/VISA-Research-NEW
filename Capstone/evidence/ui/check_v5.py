@@ -33,7 +33,7 @@ def main():
                 selected.click()
                 expect(selected).to_have_attribute("aria-selected", "true")
                 panel = page.get_by_role("tabpanel")
-                expect(panel.get_by_text("What this tab shows", exact=True)).to_be_visible()
+                expect(panel.get_by_text("The question", exact=True)).to_be_visible()
                 if view == "Analyst view" and tab in ("Valuation", "Portfolio", "Projections"):
                     details = panel.locator("details[open]").filter(has_text="Show the detailed numbers")
                     expect(details.first).to_be_visible()
