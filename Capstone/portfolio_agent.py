@@ -701,6 +701,17 @@ def run_agent(question, tab, provider, result, inputs, catalog, *, reply=request
                 if not claim_error(match, evidence):
                     scoped_detail.append(match)
             detail = scoped_detail
+        elif chart_key == "visa-sensitivity" and len(detail) < 4:
+            sensitivity_cases = {}
+            for ref in initial:
+                item = evidence[ref]
+                _, _, text = item.text.partition(" · ")
+                if item.anchor == "visa-sensitivity" and text.startswith("At WACC "):
+                    sensitivity_cases.setdefault(text, []).append(ref)
+            checked_cases = [{"text": text, "evidence": refs} for text, refs in sensitivity_cases.items()
+                             if not claim_error({"text": text, "evidence": refs}, evidence)]
+            if len(checked_cases) >= 4:
+                detail = checked_cases[:4]
         elif initial and (saved["answer_simple"] or saved["answer_detail"]) and len(detail) < 4:
             used = {normalized_number(number.group()) for claim in simple + detail
                     for number in measurements(claim["text"])}
