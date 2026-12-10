@@ -22,3 +22,5 @@ Part J found no tracked or unignored credential-shaped matches. Both installed w
 Part L verified 59 key-free tests and 32 cold-clone tab renders on macOS. The independent tester, Windows run, launch post, videos, transcripts, access confirmations and final manifest freeze are submission handoffs. The app starts in key-free mode for the local QA restart.
 
 The author supplied exact revisions to Decisions 1, 4, 6 and 7, the volatility rationale, the reflection and the README project motivation. Both allocation-band sets are documented and shown in Analyst view.
+
+The author supplied a replacement Decision 6 trigger for Visa research, volatility and the SGOV reserve. The memo, recording plan, README and agent evidence use the exact sentence.

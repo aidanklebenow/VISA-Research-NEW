@@ -20,6 +20,8 @@ I vote to approve the app for research and screening use only.
 
 I ask the committee to approve the 55% SGOV / 30% VTI / 15% VXUS allocation, the narrowed allocation bands (50%–55% SGOV ceiling) with mandatory return, volatility, and reserve pass checks, keeping the ETF-only mandate with Visa on the watchlist at a 0% ceiling until price reaches $267 or below, approving the app strictly for committee research and screening rather than trading, the quarterly return-shortfall and risk triggers, and collecting underlying ETF holdings data to verify the 7% single-issuer cap.
 
+Visa trading at or below $267 reopens research; portfolio volatility rising above 10% triggers trimming equity exposure within the narrowed Decision 4 bands (shifting toward IEF/LQD up to 5% or SGOV up to its 55% ceiling) and escalating a mandate review to the committee if no compliant mix holds volatility ≤10% and return ≥7.5%, while SGOV falling below 10% triggers an immediate rebalance to restore the mandate's cash reserve floor.
+
 [Read all seven decisions](docs/decision-memo.md#committee-decision)
 
 ## Start The App

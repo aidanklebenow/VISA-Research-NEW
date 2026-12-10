@@ -31,6 +31,8 @@ I will use my exact opening decision sentences for Video 3.
 
 **Decision 6**
 
+> Visa trading at or below $267 reopens research; portfolio volatility rising above 10% triggers trimming equity exposure within the narrowed Decision 4 bands (shifting toward IEF/LQD up to 5% or SGOV up to its 55% ceiling) and escalating a mandate review to the committee if no compliant mix holds volatility ≤10% and return ≥7.5%, while SGOV falling below 10% triggers an immediate rebalance to restore the mandate's cash reserve floor.
+
 > If re-estimated expected portfolio return falls below 7.50% (eliminating our thin 0.13 bp buffer inside the app's "Within 25 bp" cushion monitor), checked quarterly alongside each $1,000 withdrawal, I will re-optimize weights within the narrowed Decision 4 bands subject to passing the ≥7.5% return, ≤10% volatility, and ≥10% T-bill reserve checks, and bring a mandate-review memo to the committee if no compliant mix reaches 7.50%.
 
 **Decision 7**

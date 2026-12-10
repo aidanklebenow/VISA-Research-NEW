@@ -63,7 +63,7 @@ def analyst_facts(result, inputs, after, decisions=None):
         "visa.rule": "The ETF screen and price hurdles must pass, then the modeled discount scales the trial maximum unless the price is below the low case, where the full trial maximum applies up to 7.0%.",
         "visa.review_trigger": reversal.split(". ", 1)[0] + ".",
         "committee.action": by_number["7"],
-        "committee.reversal": reversal.rsplit(". ", 1)[-1],
+        "committee.reversal": ". ".join(reversal.rsplit(". ", 2)[-2:]),
         "risk.valuation": "Visa's valuation is uncertain because its cash flows and discount rate are modeled, so the price-to-value gap does not establish that the price will fall.",
         "mandate.issuer": "Direct Visa ownership requires a mandate change, and checking the 7.0% issuer exposure limit requires dated ETF holdings.",
         "benchmark.6040": f"The fixed 60/40 VTI–IEF benchmark estimates {pct(result['benchmark']['expected_return'])} return and {pct(result['benchmark']['volatility'])} volatility.",

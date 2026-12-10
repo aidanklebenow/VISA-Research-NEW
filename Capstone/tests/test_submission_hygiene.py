@@ -132,4 +132,7 @@ class SubmissionHygieneTests(unittest.TestCase):
             self.assertEqual(catalog.facts[f"committee.{number}"].text, text)
         self.assertEqual(facts["committee.action"], saved["7"])
         self.assertTrue(saved["6"].endswith(facts["committee.reversal"]))
-        self.assertTrue(facts["committee.reversal"].startswith("If re-estimated expected portfolio return"))
+        revised_trigger = "Visa trading at or below $267 reopens research; portfolio volatility rising above 10% triggers trimming equity exposure within the narrowed Decision 4 bands (shifting toward IEF/LQD up to 5% or SGOV up to its 55% ceiling) and escalating a mandate review to the committee if no compliant mix holds volatility ≤10% and return ≥7.5%, while SGOV falling below 10% triggers an immediate rebalance to restore the mandate's cash reserve floor."
+        self.assertTrue(facts["committee.reversal"].startswith(revised_trigger + " "))
+        for path in (ROOT / "README.md", ROOT / "docs" / "video-plan.md"):
+            self.assertIn(revised_trigger, path.read_text(encoding="utf-8"))
