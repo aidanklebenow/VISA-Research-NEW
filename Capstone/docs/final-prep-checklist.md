@@ -2,7 +2,7 @@
 
 Resume from the first unfinished part on `capstone-v2`. Keep `capstone-v3` fast-forwarded to match.
 
-- [ ] A — Guide layout, Ask AI contrast, guarded reply layout and header button
+- [x] A — Guide layout, Ask AI contrast, guarded reply layout and header button
 - [x] B — Drew’s Windows Run 1, launcher fix, tests and Run 2 worksheet
 - [ ] C — Chrome interaction checks, live AI and key-free cold clone
 - [x] D — Submission links, video paths, rubric self-check and transcript placeholders
@@ -13,3 +13,5 @@ Keep the human-written passages, locked record and math intact. The author owns 
 Part B records the actual Windows failure and links launcher fix `e8e2953`. The portable launcher reached Streamlit on macOS, and both launcher tests passed. PowerShell is unavailable here. Drew’s Run 2 and the Run 1 timestamp belong to the author.
 
 Part D includes the manifest slots, current recording route, transcript placeholders and evidence map. The exact Brightspace Decision-ready descriptors were unavailable. The transcript checker correctly flags the three placeholders as incomplete.
+
+Part A checked guide widths and one-line labels/questions at 1280, 1440 and 1920 px, the header button in both themes, and the themed Ask AI panel. The live replies distinguish the price screen, trial maximum, research trigger and mandate amendment. [Chrome captures](../evidence/screenshots/final-qa/)

@@ -56,6 +56,7 @@ Codex launch times below identify local December 2026 rollout files in `~/.codex
 | Purdue GenAI Studio | `gpt-oss:120b` | Dec 6, 8 and 9, 2026 | In-app Evidence Review and portfolio agent | [Evidence Review comparison](#model-comparison), [Dec 8 smoke record](../evidence/agent-smoke/purdue-transcript.json) and [Dec 9 live evaluation](../evidence/agent-live-eval.md) |
 | Purdue GenAI Studio | `gemma4:26b-a4b` | Dec 6, 2026 | Ran the same Evidence Review prompt | [Raw reply and exact-quote guard result](#model-comparison) |
 | Purdue GenAI Studio | `gpt-oss:120b` | Dec 9, 2026, live demo check | Answered “Why is so much in SGOV?” and “Why is the Visa ceiling 0%?” in the running app | The Streamlit response identified the provider and model and returned 3 citation panels for the first answer and 6 across both answers. Neither answer used the local fallback. |
+| Purdue GenAI Studio | `gpt-oss:120b` | Dec 10, 2026 | Answered five recording-demo questions in the live Ask AI panel | Rechecked directness, figure citations, committee triggers and the visible reply layout in Chrome. [Live replies](../evidence/agent-final-check.md) · [Browser captures](../evidence/screenshots/ui-final/) |
 
 ## Key prompts I gave the AI
 
