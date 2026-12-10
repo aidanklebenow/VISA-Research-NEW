@@ -1,14 +1,48 @@
 {
-  "total": 51,
-  "passed": 51,
+  "total": 59,
+  "passed": 59,
   "failed": 0,
   "skipped": 0,
-  "run_date": "2026-12-09",
-  "run_at_utc": "2026-12-09T16:02:13+00:00",
+  "run_date": "2026-12-10",
+  "run_at_utc": "2026-12-10T02:44:20+00:00",
   "command": "python verify.py",
   "provider_mode": "key-free",
   "independent_recalculation": {
     "total": 2,
     "passed": 2
+  },
+  "cold_clone": {
+    "source_commit": "7115f69c5945f1dd7a66f484507904e1ec442533",
+    "platform": "macOS",
+    "launcher": "./run_app.sh",
+    "browser": "Chrome (headless)",
+    "provider_mode": "key-free",
+    "tabs": [
+      "Add an Investment",
+      "Ask the AI",
+      "Committee",
+      "Methods",
+      "Overview",
+      "Portfolio",
+      "Projections",
+      "Valuation"
+    ],
+    "views": [
+      "Analyst view",
+      "Client view"
+    ],
+    "themes": [
+      "Dark",
+      "Light"
+    ],
+    "passed_renders": 32,
+    "streamlit_errors": 0,
+    "browser_page_errors": 0,
+    "overview": [
+      "$267.46",
+      "0.0%",
+      "7.50%",
+      "6.80%"
+    ]
   }
 }

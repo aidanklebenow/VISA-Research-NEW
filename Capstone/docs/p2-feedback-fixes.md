@@ -13,8 +13,10 @@ Resume on `capstone-v3` in the `VISA-Research-NEW-v3/Capstone` worktree. Continu
 - [x] I — Verdicts, mandate sources and allocation bands
 - [x] J — Secret scan and prevention test
 - [x] K — Standing instructions and submission tests
-- [ ] L — Final verification, restart and branch fast-forward
+- [x] L — Final verification, restart and branch fast-forward
 
 Part E reused the Dec 9 live evaluation because 11/12 passed manual review. The existing agent, repair loop, guard logging and dialog theme were already shipped.
 
 Part J found no tracked or unignored credential-shaped matches. Both installed worktrees ignore their local credential paths, and reachable Git history contains no path ending in `.env`.
+
+Part L verified 59 key-free tests and 32 cold-clone tab renders on macOS. The independent tester, Windows run, launch post, videos, transcripts, access confirmations and final manifest freeze are submission handoffs. The app starts in key-free mode for the local QA restart.
