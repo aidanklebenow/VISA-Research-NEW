@@ -49,6 +49,11 @@ def initial_facts(question, result, inputs, catalog):
 
     matched = True
     if "current case on the valuation tab" in q:
+        visa("Plain-language framing: The model estimates what each Visa share could be worth from future cash flows.")
+        if result["price"] > result["value"]:
+            visa("Plain-language framing: The selected comparison price is above the modeled value, so the price screen blocks a research trial.")
+        else:
+            visa("Plain-language framing: The selected comparison price is one input to the research screen, and a trial still has to satisfy the other checks.")
         visa(f"Visa's modeled base value is {dollars(result['value'])} per share.")
         visa(f"Visa's comparison price is {dollars(result['price'])} per share.")
         visa(f"Visa's modeled low case is {dollars(result['low'])} per share.")

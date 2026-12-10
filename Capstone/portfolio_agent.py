@@ -228,6 +228,9 @@ def claim_error(claim, evidence):
     if (re.search(r"(?:sets?|caus\w+|forc\w+).{0,35}trial maximum", lower)
             or re.search(r"(?:because|since|therefore).{0,150}(?:price|discount).{0,90}trial maximum", lower)):
         return None, "The trial maximum is an independent scenario input. The price screen does not set it."
+    if (re.search(r"(?:cutoff|threshold).{0,20}(?:for buying|to buy|for a purchase)", lower)
+            or re.search(r"comparison price.{0,25}(?:from analysts|analyst consensus)", lower)):
+        return None, "The selected price is a scenario input and the valuation screen only permits research."
     if re.search(r"trial maximum.{0,35}(?:scale up|increase|rise)", lower):
         return None, "A favorable price cannot increase the selected trial maximum."
     if "$267" in lower and ("committee" in lower or "decision" in lower) and "research" not in lower:
@@ -673,6 +676,8 @@ def run_agent(question, tab, provider, result, inputs, catalog, *, reply=request
         legacy = saved["answer"]
         simple = saved["answer_simple"] or legacy[:2]
         detail = saved["answer_detail"] or legacy[2:8]
+        if "current case on the valuation tab" in topic and simple_seeds:
+            simple = []
         if "visa ceiling" in topic and len(simple_seeds) == 2:
             # A zero-cap response needs both independent reasons when both are present.
             summary = " ".join(claim["text"].casefold() for claim in simple)
