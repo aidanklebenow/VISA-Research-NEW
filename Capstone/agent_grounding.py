@@ -48,7 +48,20 @@ def initial_facts(question, result, inputs, catalog):
         return run_what_if(result, inputs, changes)
 
     matched = True
-    if "withdraw" in q and (amount := re.search(r"\$\s*([\d,]+)", q)) and "what if" in q:
+    if "current case on the valuation tab" in q:
+        visa(f"Visa's modeled base value is {dollars(result['value'])} per share.")
+        visa(f"Visa's comparison price is {dollars(result['price'])} per share.")
+        visa(f"Visa's modeled low case is {dollars(result['low'])} per share.")
+        visa(f"Visa's modeled high case is {dollars(result['high'])} per share.")
+        visa(f"Visa's WACC is {result['wacc']:.2%}.")
+        catalog_fact("visa.discount")
+    elif "current case on the portfolio tab" in q and candidate:
+        for ticker, weight in zip(result["tickers"], candidate["weights"]):
+            if weight:
+                add(f"The portfolio weight in {ticker} is {weight:.2%}.")
+        portfolio(candidate)
+        add("Historical return and volatility estimates do not guarantee future results.")
+    elif "withdraw" in q and (amount := re.search(r"\$\s*([\d,]+)", q)) and "what if" in q:
         withdrawal = float(amount[1].replace(",", ""))
         cases = what_if({"withdrawal": withdrawal})
         add(f"Hypothetical annual withdrawal is {dollars(withdrawal)}.", "Projections", "projection-chart")
@@ -136,7 +149,7 @@ def initial_facts(question, result, inputs, catalog):
         committee("Detail framing: Portfolio volatility above 10% calls for trimming equity within the approved bands.")
         committee("Detail framing: SGOV below 10% triggers immediate rebalancing to restore the cash reserve.")
         committee("Detail framing: Estimated return below 7.50% calls for re-optimizing the mix within the approved bands.")
-        committee("Detail framing: If no mix meets the return and risk checks, the committee reviews the mandate.")
+        committee("Detail framing: If no mix meets the return and risk checks, the committee reviews the mandate after receiving a mandate-review memo.")
         catalog_fact("visa.review_trigger")
         catalog_fact("committee.reversal")
         catalog_fact("committee.6")

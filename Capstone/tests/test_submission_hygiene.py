@@ -35,7 +35,7 @@ def reviewed_files():
 
 def normalize(line):
     line = re.sub(r"https?://[^\s)]+|`[^`]+`|/Users/[^\n`]+", "", line)
-    line = re.sub(r"\[AIDAN TO (?:WRITE|CONFIRM)[^]]*\]", "", line)
+    line = re.sub(r"\[(?:TIME — )?AIDAN TO (?:WRITE|CONFIRM|ADD)[^]]*\]", "", line)
     return line.replace("Built by Aidan Klebenow · Purdue University · FIN 43900 Capstone", "")
 
 

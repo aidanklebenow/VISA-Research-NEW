@@ -228,6 +228,8 @@ def claim_error(claim, evidence):
     if (re.search(r"(?:sets?|caus\w+|forc\w+).{0,35}trial maximum", lower)
             or re.search(r"(?:because|since|therefore).{0,150}(?:price|discount).{0,90}trial maximum", lower)):
         return None, "The trial maximum is an independent scenario input. The price screen does not set it."
+    if re.search(r"trial maximum.{0,35}(?:scale up|increase|rise)", lower):
+        return None, "A favorable price cannot increase the selected trial maximum."
     if "$267" in lower and ("committee" in lower or "decision" in lower) and "research" not in lower:
         return "$267", "The price is a trigger for renewed research, separate from the purchase decision."
     if text.strip() in (evidence[ref].text.strip() for ref in refs):
@@ -685,22 +687,12 @@ def run_agent(question, tab, provider, result, inputs, catalog, *, reply=request
                 if len(simple) >= 2:
                     break
         if detail_seeds:
-            # Keep verified policy sentences and fill any omitted trigger from the memo.
-            topics = (r"\$267.*research|research.*\$267", r"mandate amendment|amendment.*mandate",
-                      r"volatility.{0,35}(?:above|exceed|over).{0,12}10(?:\.0+)?%",
-                      r"sgov.{0,35}(?:below|under).{0,12}10(?:\.0+)?%",
-                      r"return.{0,35}(?:below|under).{0,12}7\.50?%",
-                      r"mandate.review|review.{0,25}(?:etf )?(?:investment )?mandate|reviews the mandate")
-            scoped_detail = []
-            for ref, pattern in zip(detail_seeds, topics):
-                if any(re.search(pattern, claim["text"], re.I) for claim in scoped_detail):
-                    continue
-                match = next((claim for claim in detail if re.search(pattern, claim["text"], re.I)), None)
-                if match is None:
-                    match = {"text": evidence[ref].text.removeprefix("Detail framing: "), "evidence": [ref]}
-                if not claim_error(match, evidence):
-                    scoped_detail.append(match)
-            detail = scoped_detail
+            # Committee policy needs the precise distinction between research, action and escalation.
+            simple = [{"text": evidence[ref].text.removeprefix("Plain-language framing: "), "evidence": [ref]}
+                      for ref in simple_seeds]
+            scoped_detail = [{"text": evidence[ref].text.removeprefix("Detail framing: "), "evidence": [ref]}
+                             for ref in detail_seeds]
+            detail = [claim for claim in scoped_detail if not claim_error(claim, evidence)]
         elif chart_key == "visa-sensitivity" and len(detail) < 4:
             sensitivity_cases = {}
             for ref in initial:
@@ -790,7 +782,8 @@ def run_agent(question, tab, provider, result, inputs, catalog, *, reply=request
                 failed_in_section = False
                 for claim in claims:
                     sentences = ([claim | {"text": sentence}
-                                  for sentence in re.split(r"(?<![A-Z]\.[A-Z])(?<=[.!?])\s+(?=[A-Z])", claim["text"])]
+                                  for sentence in re.split(r"(?<![A-Z]\.[A-Z])(?<=[.!?])\s+(?=[A-Z0-9])",
+                                                         re.sub(r"\s*[\[(]E\d+(?:\s*,\s*E\d+)*[\])]", "", claim["text"]))]
                                  if isinstance(claim, dict) and isinstance(claim.get("text"), str) else [claim])
                     for sentence in sentences:
                         if failure := claim_error(sentence, evidence):

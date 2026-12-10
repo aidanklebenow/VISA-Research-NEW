@@ -572,6 +572,11 @@ def methods(result, inputs):
         "Filing": "Direct link to the SEC filing.",
     }, key="filing-reconciliation", link_column="Filing")
     show_validation()
+    st.markdown(
+        f"[AI tools, models and dates]({CAPSTONE}docs/validation-and-ai-use.md#ai-tools-models-and-dates)"
+        f" · [Two independent AI systems compared]({CAPSTONE}docs/validation-and-ai-use.md#two-independent-ai-systems-compared)"
+        f" · [Independent cold-run record]({CAPSTONE}docs/cold-run-record.md)"
+    )
     st.subheader("Glossary", anchor="glossary")
     search = st.text_input("Search terms and definitions", key="glossary_search").strip().casefold()
     matches = [(term, definition) for term, definition in sorted(GLOSSARY.items())

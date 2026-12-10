@@ -26,8 +26,9 @@ QUESTION_CHOICES = tuple((group, question) for group, questions in QUESTIONS.ite
 
 def open_agent(tab, *, prefill=True):
     st.session_state["open_agent_context"] = tab
-    st.session_state["agent_prefill"] = f"Help me understand the current case on the {tab} tab." if prefill else ""
-    st.session_state.pop("agent_question_dialog", None)
+    st.session_state["agent_question_dialog"] = (
+        f"Help me understand the current case on the {tab} tab." if prefill else ""
+    )
 
 
 def clear_agent():
@@ -200,11 +201,9 @@ def show_agent(result, inputs, catalog, *, tab, surface):
         st.button("Clear agent history", on_click=clear_agent, key=f"agent_clear_{surface}")
     if surface == "dialog":
         with st.form("agent_dialog_question", clear_on_submit=True):
-            prompt = st.text_area("Ask about this portfolio", key="agent_question_dialog",
-                                  value=st.session_state.get("agent_prefill", ""), max_chars=1500)
+            prompt = st.text_area("Ask about this portfolio", key="agent_question_dialog", max_chars=1500)
             if st.form_submit_button("Send"):
                 question = prompt
-                st.session_state["agent_prefill"] = ""
     else:
         question = st.chat_input("Ask the portfolio agent", key="portfolio_agent_input", max_chars=1500) or question
     if question and question.strip():
