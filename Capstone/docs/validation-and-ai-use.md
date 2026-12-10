@@ -22,6 +22,8 @@ The sidebar price is an independent scenario comparison. Project 1 retains its O
 | 2 | ETF holdings already include Visa | Direct and indirect exposure could exceed a concentration limit | Obtain dated holdings and calculate total Visa exposure and portfolio risk. |
 | 3 | An AI response makes a plausible claim from an exact but incomplete quote | A case could move forward on weak evidence | Check the full filing context and separate an open question from a verified financial fact. |
 
+The [independent cold-run record](cold-run-record.md) is ready for a second person using another machine. The Windows PowerShell route has not been verified on Windows.
+
 ## Automated Checks
 
 All 13 tests passed on December 6, 2026 using the fresh Python 3.14 environment outside iCloud. They cover the baseline, scaled sizing and ETF veto, missing and invalid inputs, synchronized allocation and risk, invalid sensitivity cells, issuer exposure arithmetic, AI guard behavior, and a key-free Streamlit scenario. Chrome rendered every section of the December 6 README cold clone with provider variables unset. The $165 and $220 prices and 100% ETF target are development cases. [Original tests](../tests/test_capstone.py) · [Integrated tests](../tests/test_v2.py) · [Reserved inputs](reserved-inputs.md)

@@ -7,7 +7,7 @@ Resume on `capstone-v3` in the `VISA-Research-NEW-v3/Capstone` worktree. Continu
 - [x] C — Key prompts and reflection placeholder
 - [x] D — Independent AI comparisons
 - [x] E — Agent verification and UI
-- [ ] F — Cold-run handoff and Windows
+- [x] F — Cold-run handoff and Windows
 - [ ] G — Manifest and freezing tool
 - [ ] H — Transcript checker
 - [ ] I — Verdicts, mandate sources and allocation bands

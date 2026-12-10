@@ -2,6 +2,7 @@
 
 | Item | Location |
 |---|---|
+| Independent cold-run record | [Tester worksheet](cold-run-record.md) |
 | Repository and launch | [README](https://github.com/aidanklebenow/VISA-Research-NEW/blob/capstone-v3/Capstone/README.md) |
 | Visible executed output | [Baseline](https://github.com/aidanklebenow/VISA-Research-NEW/blob/capstone-v3/Capstone/evidence/base-case.json) |
 | Committee recommendation | [Decision memo](https://github.com/aidanklebenow/VISA-Research-NEW/blob/capstone-v3/Capstone/docs/decision-memo.md#committee-decision) · I would keep the 55% SGOV / 30% VTI / 15% VXUS allocation and place Visa on the watchlist. I vote to approve the app for research and screening use only. |

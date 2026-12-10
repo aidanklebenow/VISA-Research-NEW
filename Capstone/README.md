@@ -23,6 +23,8 @@ git clone --branch capstone-v3 https://github.com/aidanklebenow/VISA-Research-NE
 cd VISA-Research-NEW/Capstone
 ```
 
+### macOS
+
 On Mac, keep the virtual environment outside iCloud Drive and other synced folders:
 
 ```sh
@@ -31,14 +33,15 @@ python3.14 -m venv "$HOME/.venvs/capstone"
 ./run_app.sh
 ```
 
-On Windows PowerShell:
+### Windows
+
+After cloning, run this in PowerShell from `Capstone`:
 
 ```powershell
-$capstoneVenv = Join-Path $env:LOCALAPPDATA "venvs\capstone"
-py -3.14 -m venv $capstoneVenv
-& "$capstoneVenv\Scripts\python.exe" -m pip install -r requirements.txt
-& "$capstoneVenv\Scripts\python.exe" -m streamlit run app.py
+powershell -NoProfile -ExecutionPolicy Bypass -File .\run_app.ps1
 ```
+
+The Windows runner creates the virtual environment if needed and installs dependencies. Windows execution is awaiting an independent run.
 
 From `Capstone/` on Mac, run `./run_app.sh`. The script loads the ignored `.env` when present. Open **Ask AI** at the top right or **Ask the AI** for the full research workspace.
 
