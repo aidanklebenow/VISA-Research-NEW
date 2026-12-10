@@ -8,23 +8,23 @@ from studio_analysis import project_balance
 
 def explanation_topic(question):
     q = question.casefold().replace("’", "'")
-    if re.search(r"what (?:would|could|will) (?:change|reverse)|reversal|decision 6|shortfall trigger", q):
+    if re.search(r"what (?:would|could|will) (?:change|reverse)|make .*change (?:its|the) decision|reversal|decision 6|shortfall trigger", q):
         return "decision"
-    if re.search(r"worth reviewing|research[- ]review trigger|reopen|review price|what price.*(?:review|research|watchlist)|price.*(?:revisit|look again)", q):
+    if re.search(r"worth reviewing|research[- ]review trigger|reopen|review price|what price.*(?:review|research|watchlist)|price.*(?:revisit|look again|closer look)", q):
         return "review"
-    if re.search(r"60\s*[/–-]\s*40|sixty.forty|balanced benchmark|\bbenchmark\b", q):
+    if re.search(r"60\s*[/–-]\s*40|60\s*%\s*stocks?\s*/\s*40\s*%\s*bonds?|comparison portfolio|sixty.forty|balanced benchmark|\bbenchmark\b", q):
         return "benchmark"
     if re.search(r"biggest risks?|main risks?|key risks?|principal risks?|risk should|what.*risks? (?:matter|watch|worry)", q):
         return "risks"
-    if re.search(r"withdraw|withdrawal|projection|ending balance|five.year balance|take (?:out|\$)", q):
+    if re.search(r"withdraw|withdrawal|projection|ending balance|five.year balance|balance.*(?:five years|ending)|ending balances|take (?:out|\$)", q):
         return "withdrawals"
-    if re.search(r"\bwacc\b|terminal growth|discount rate.*growth|\bg\b.*sensitiv", q):
+    if re.search(r"\bwacc\b|terminal growth|growth after the forecast|discount rate.*growth|\bg\b.*sensitiv", q):
         return "sensitivity"
-    if "visa" in q and re.search(r"ceiling|zero|0\s*%|no allocation|no visa|keeps.*out|not.*(?:hold|own)|why.*(?:out|exclude)", q):
+    if "visa" in q and re.search(r"ceiling|zero|0\s*%|no allocation|no visa|keeps.*out|not.*(?:hold|own)|why.*(?:out|exclude)|can.t.*buy|good fit.*(?:portfolio|today)", q):
         return "visa"
     if re.search(r"\bsgov\b|treasury[ -]bills?|\bt[ -]bills?|cash reserve", q):
         return "sgov"
-    if (re.search(r"adding (?:a|an|another) (?:fund|etf|investment)|add (?:a|an|another) (?:fund|etf|investment)|fund fit|new (?:fund|etf)", q)
+    if (re.search(r"adding (?:a|an|another) (?:fund|etf|investment)|add (?:a|an|another) (?:fund|etf|investment)|fund fit|bond fund.*(?:reduce|lower) risk|new (?:fund|etf)", q)
             or fund_ticker(question)):
         return "fund"
     if re.search(r"new to investing|explain my portfolio|beginner.*portfolio", q):
@@ -33,7 +33,9 @@ def explanation_topic(question):
 
 
 def fund_ticker(question):
-    match = re.search(r"\b(?i:research|add|look up)\s+([A-Z][A-Z0-9.-]{0,7})\b", question)
+    match = re.search(r"\b(?i:research|add|added|look up)\s+([A-Z][A-Z0-9.-]{0,7})\b", question)
+    if match is None:
+        match = re.search(r"\b(?:fund|stock) \(([A-Z][A-Z0-9.-]{0,7})\)", question)
     return match.group(1) if match and match.group(1) not in {"ETF", "ETFS", "DCF"} else None
 
 

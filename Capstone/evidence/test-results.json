@@ -1,10 +1,10 @@
 {
-  "total": 70,
-  "passed": 70,
+  "total": 71,
+  "passed": 71,
   "failed": 0,
   "skipped": 0,
   "run_date": "2026-12-10",
-  "run_at_utc": "2026-12-10T21:27:23+00:00",
+  "run_at_utc": "2026-12-10T21:41:02+00:00",
   "command": "python verify.py",
   "provider_mode": "key-free",
   "independent_recalculation": {
@@ -74,6 +74,19 @@
       "passed": 16,
       "total": 16,
       "evidence": "evidence/agent-reliability-check.md"
+    },
+    "ask_ai_polish": {
+      "browser": "Chrome",
+      "themes": [
+        "Dark",
+        "Light"
+      ],
+      "widths_px": [
+        1280,
+        1440
+      ],
+      "citation_link_opens_source": true,
+      "screenshots": "evidence/screenshots/ask-ai-polish/"
     }
   }
 }

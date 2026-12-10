@@ -16,10 +16,10 @@ from studio_ui import PALETTES, chart
 QUESTIONS = {
     **{category: tuple(questions) for category, questions in COMMON_QUESTIONS.items()},
     "Getting started": ("Explain my portfolio like I'm new to investing.", "Where do I find an explanation of a number?"),
-    "Adding investments": ("Research SCHD and tell me if it fits.", "Find a cheap bond ETF that might lower risk.",
-                           "What would happen if we added AAPL?"),
+    "Adding investments": ("Would the Schwab U.S. Dividend Equity fund (SCHD) fit my portfolio?", "Is there a low-cost bond fund that could lower my risk?",
+                           "What would happen if we added Apple stock (AAPL)?"),
     "Scenarios": ("What if I withdraw $6,000 a year?", "What if interest rates rise 1%?",
-                  "Compare the original committee case with Cautious retiree."),
+                  "How would the plan change if I chose the Cautious retiree scenario?"),
 }
 QUESTION_CHOICES = tuple((group, question) for group, questions in QUESTIONS.items() for question in questions)
 
@@ -42,7 +42,7 @@ def apply_proposal(record):
     st.rerun()
 
 
-def _paragraph(claims, evidence, citations=None):
+def _paragraph(claims, evidence, citations=None, *, source_prefix=""):
     chips = set()
     numeric_sources = {
         citations[ref] for claim in claims for ref in claim["evidence"]
@@ -62,7 +62,8 @@ def _paragraph(claims, evidence, citations=None):
             if canonical in chips:
                 return ""
             chips.add(canonical)
-            return f' <span class="agent-citation" aria-label="Source {canonical}">[{canonical}]</span>'
+            return (f'<sup><a class="agent-citation" href="#{source_prefix}-{canonical}" '
+                    f'aria-label="Source {canonical}">{canonical}</a></sup>')
 
         for number in measurements(text):
             parts.append(escape(text[cursor:number.start()]))
@@ -130,16 +131,15 @@ TOOL_LABELS = {
 
 def show_reply(entry, key, theme):
     with st.chat_message("user"):
-        st.text(entry["question"])
+        st.html(f'<div class="agent-user-bubble">{escape(entry["question"])}</div>')
     with st.chat_message("assistant"):
         if "error" in entry:
-            st.html('<div class="agent-answer"><h4>Answer</h4><p>I don’t have enough verified evidence to answer that question. Try a common question about the active portfolio or valuation.</p></div>')
+            st.html('<div class="agent-answer"><h4>Quick answer</h4><p>I don’t have enough verified evidence to answer that question. Try a common question about the active portfolio or valuation.</p></div>')
             with st.expander("Sources (0)"):
                 st.caption(entry["error"])
             st.caption("Education, not investment advice.")
             return
         answer = entry["answer"]
-        st.caption(f"{answer['provider']} · {answer['model']} · {answer['date']}")
         evidence = answer["evidence"]
         simple = answer.get("answer_simple", answer["claims"][:2])
         detail = answer.get("answer_detail", answer["claims"][2:8])
@@ -148,17 +148,20 @@ def show_reply(entry, key, theme):
         for ref in refs:
             item = evidence[ref]
             source = (item.source, item.date, item.url)
-            citations[ref] = sources.setdefault(source, ref)
-        heading = "Answer (from verified app facts)" if answer.get("fallback") else "Answer"
-        st.html(f'<div class="agent-answer"><h4>{heading}</h4><p>{_paragraph(simple, evidence)}</p></div>')
-        detail_text = _paragraph(detail, evidence, citations) if detail else "No additional detail cleared the evidence check."
-        st.html(f'<div class="agent-detail"><h4>In depth</h4><p>{detail_text}</p></div>')
+            citations[ref] = sources.setdefault(source, len(sources) + 1)
+        provenance = ("<small class='agent-provenance'>Checked against the app's numbers</small>"
+                      if answer.get("fallback") else "")
+        st.html(f'<div class="agent-answer"><h4>Quick answer</h4>{provenance}<p>{_paragraph(simple, evidence)}</p></div>')
+        detail_text = (_paragraph(detail, evidence, citations, source_prefix=key)
+                       if detail else "No additional detail cleared the evidence check.")
+        st.html(f'<div class="agent-detail"><h4>The details</h4><p>{detail_text}</p></div>')
         _mini_chart(answer, f"{key}_mini", theme)
         with st.expander(f"Sources ({len(sources)})"):
-            for ref in sources.values():
+            for (source, date, _), number in sources.items():
+                ref = next(ref for ref, index in citations.items() if index == number)
                 item = evidence[ref]
                 with st.container(horizontal=True, vertical_alignment="center", gap="xsmall"):
-                    st.caption(f"{ref} · {item.source} · {item.date}")
+                    st.html(f'<small class="agent-source" id="{key}-{number}">{number} · {escape(source)} · {escape(date)}</small>')
                     if item.tab and st.button("Go to chart", key=f"{key}_{ref}_goto", type="tertiary"):
                         go_to_tab(item.tab, item.anchor)
                         st.rerun()
@@ -169,8 +172,6 @@ def show_reply(entry, key, theme):
                 st.caption("Some sentences were omitted because their evidence could not be verified.")
             if answer.get("guard_note"):
                 st.caption(answer["guard_note"])
-            if answer.get("fallback"):
-                st.caption("The short answer uses verified facts from the app.")
             effects = answer["effects"]
             if effects.get("comparison"):
                 scenario_table(effects["comparison"])
@@ -181,6 +182,7 @@ def show_reply(entry, key, theme):
                 if st.button(f"Go to {tab}", key=f"{key}_nav_{index}"):
                     go_to_tab(tab, anchor)
                     st.rerun()
+        st.caption(f"{answer['provider']} · {answer['model']} · {answer['date']}")
         st.caption("Education, not investment advice.")
 
 
@@ -197,7 +199,7 @@ def show_agent(result, inputs, catalog, *, tab, surface):
         provider = st.selectbox("Agent provider", options, key=f"agent_provider_{surface}")
         st.caption(f"Model · {provider_model(provider)}")
     question = None
-    selected = st.selectbox("Agent common questions", QUESTION_CHOICES, index=None,
+    selected = st.selectbox("Commonly Asked Portfolio Questions", QUESTION_CHOICES, index=None,
                             format_func=lambda pair: f"{pair[0]} · {pair[1]}",
                             key=f"agent_common_{surface}")
     if st.button("Ask this question", key=f"agent_ask_common_{surface}", disabled=selected is None):
@@ -206,11 +208,11 @@ def show_agent(result, inputs, catalog, *, tab, surface):
     st.button("Clear agent history", on_click=clear_agent, key=f"agent_clear_{surface}", disabled=not history)
     if surface == "dialog":
         with st.form("agent_dialog_question", clear_on_submit=True):
-            prompt = st.text_area("Ask about this portfolio", key="agent_question_dialog", max_chars=1500)
+            prompt = st.text_area("Or ask your own question", key="agent_question_dialog", max_chars=1500)
             if st.form_submit_button("Send"):
                 question = prompt
     else:
-        question = st.chat_input("Ask the portfolio agent", key="portfolio_agent_input", max_chars=1500) or question
+        question = st.chat_input("Or ask your own question", key="portfolio_agent_input", max_chars=1500) or question
     responses = st.empty()
     if question and question.strip():
         responses.empty()

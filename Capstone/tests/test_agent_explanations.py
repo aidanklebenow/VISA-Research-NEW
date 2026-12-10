@@ -38,6 +38,29 @@ class ExplanationTests(unittest.TestCase):
                     self.assertEqual(sum(item.framing == "summary" for item in rows), 2)
                     self.assertGreaterEqual(sum(item.framing == "detail" for item in rows), 4)
 
+    def test_client_questions_keep_their_verified_routes(self):
+        from studio_agent import QUESTION_CHOICES
+
+        questions = (
+            ("How sensitive is Visa's value to the discount rate (WACC) and long-term growth?", "sensitivity"),
+            ("Why is so much of my money in Treasury bills (SGOV)?", "sgov"),
+            ("Why can't the portfolio buy Visa right now?", "visa"),
+            ("At what price would Visa be worth a closer look?", "review"),
+            ("How does my portfolio compare with a standard 60% stock / 40% bond mix?", "benchmark"),
+            ("What are the biggest risks to my plan?", "risks"),
+            ("Can I keep withdrawing $4,000 a year?", "withdrawals"),
+            ("What would make the committee change its decision?", "decision"),
+            ("Would the Schwab U.S. Dividend Equity fund (SCHD) fit my portfolio?", "fund"),
+            ("What would happen if we added Apple stock (AAPL)?", "fund"),
+        )
+        choices = {question for _, question in QUESTION_CHOICES}
+        for question, topic in questions:
+            with self.subTest(question=question):
+                self.assertIn(question, choices)
+                self.assertEqual(explanation_topic(question), topic)
+        self.assertEqual(explanation_topic("Why is so much in SGOV?"), "sgov")
+        self.assertEqual(explanation_topic("Why is the Visa ceiling 0%?"), "visa")
+
     def test_guard_failure_keeps_two_cited_reason_sentences_and_detail(self):
         malformed = {"answer_simple": [{"text": "SGOV has 99% volatility.", "evidence": ["E1"]}],
                      "answer_detail": []}

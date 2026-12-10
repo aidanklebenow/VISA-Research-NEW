@@ -74,9 +74,20 @@ def style(theme):
     :is(.agent-answer,.agent-detail) h4 {font:600 1.08rem Georgia,serif;margin:0 0 .3rem;color:var(--studio-text)}
     :is(.agent-answer,.agent-detail) p {font-size:.92rem;line-height:1.55;margin:0;color:var(--studio-text)}
     .agent-number {color:var(--studio-gold)!important;-webkit-text-fill-color:var(--studio-gold)!important;font-weight:750}
-    .agent-citation {display:inline-block;padding:0 .32rem;border:1px solid var(--studio-line);
-        border-radius:5px;color:var(--studio-gold);-webkit-text-fill-color:var(--studio-gold)!important;
-        background:var(--studio-soft);font-size:.7rem;white-space:nowrap}
+    .agent-user-bubble {
+        background:var(--studio-soft);color:var(--studio-text);
+        -webkit-text-fill-color:var(--studio-text);
+        border:1px solid var(--studio-line);border-radius:.75rem;
+        padding:.6rem .85rem;white-space:pre-wrap;overflow-wrap:anywhere
+    }
+    .agent-provenance,.agent-source {color:var(--studio-muted);font-size:.78rem}
+    .agent-provenance {display:block;margin:0 0 .35rem}
+    .agent-source:target {outline:2px solid var(--studio-gold);outline-offset:3px;border-radius:2px}
+    .agent-detail sup {vertical-align:super;font-size:.73em;line-height:0}
+    .agent-citation {
+        margin-inline-start:.18em;color:var(--studio-gold);
+        -webkit-text-fill-color:var(--studio-gold);text-decoration:underline
+    }
     .studio-chart-price {text-align:right;margin:.15rem .55rem .35rem;color:var(--studio-muted)}
     .stApp,[data-testid="stHeader"] {background:var(--studio-bg);color:var(--studio-text)}
     .stApp [data-testid="stSidebar"] {background:var(--studio-surface);border-right:1px solid var(--studio-line)}

@@ -63,7 +63,7 @@ class UiV3Tests(unittest.TestCase):
             self.assertFalse(app.exception)
             self.assertIn("Ask the AI", [tab.label for tab in app.tabs])
             self.assertTrue(any("add GENAI_API_KEY to .env" in row.value for row in app.info))
-            app.selectbox(key="common_question").set_value(("Visa decision", "Why is the Visa ceiling 0% today?")).run(timeout=90)
+            app.selectbox(key="common_question").set_value(("Visa decision", "Why can't the portfolio buy Visa right now?")).run(timeout=90)
             self.assertTrue(any("[visa.price_cases]" in row.value and "$374.73" in row.value for row in app.markdown))
             self.assertTrue(any(row.value.startswith("Pre-written fact summary (no AI)") for row in app.caption))
             next(button for button in app.button if button.label == "Load saved example").click().run(timeout=90)
@@ -162,9 +162,9 @@ class UiV3Tests(unittest.TestCase):
         with patch.dict(os.environ, {"GENAI_API_KEY": "dummy", "GENAI_MODEL": "test"}):
             app = AppTest.from_file(str(path)).run(timeout=90)
             with patch("studio_chat.request_analysis", side_effect=BlockedAnswer(["Rejected content"])) as send:
-                app.selectbox(key="common_question").set_value(("Visa decision", "Why is the Visa ceiling 0% today?")).run(timeout=90)
+                app.selectbox(key="common_question").set_value(("Visa decision", "Why can't the portfolio buy Visa right now?")).run(timeout=90)
             self.assertEqual(send.call_count, 1)
-            self.assertEqual(send.call_args.args[3], "Why is the Visa ceiling 0% today?")
+            self.assertEqual(send.call_args.args[3], "Why can't the portfolio buy Visa right now?")
             self.assertTrue(any(row.value == BLOCKED for row in app.warning))
             self.assertTrue(any(item.label == "Rejected AI reply" for item in app.expander))
             self.assertFalse(any("Pre-written fact summary" in row.value for row in app.caption))

@@ -59,6 +59,8 @@ Codex launch times below identify local December 2026 rollout files in `~/.codex
 | Purdue GenAI Studio | `gpt-oss:120b` | Dec 10, 2026 | Answered five recording-demo questions in the live Ask AI panel | Rechecked directness, figure citations, committee triggers and the visible reply layout in Chrome. [Live replies](../evidence/agent-final-check.md) · [Browser captures](../evidence/screenshots/ui-final/) |
 | OpenAI Codex | GPT-6.2-Sol | Dec 10, 2026 | Added topic routing and verified explanations for the short Ask AI answer | Forced guard rejection and provider failure in tests, checked the existing financial regressions and reviewed the replies in Chrome. [Reliability check](../evidence/agent-reliability-check.md) |
 | Purdue GenAI Studio | `gpt-oss:120b` | Dec 10, 2026 | Generated supporting detail for the agent reliability check | Asked two versions of each of eight questions in Chrome and checked the visible Answer, In depth and Sources. [Questions and answers](../evidence/agent-reliability-check.md) |
+| OpenAI Codex | GPT-6.2-Sol | Dec 10, 2026 | Polished the Ask AI panel and rewrote the common questions in client language | Tested the new and legacy question routes, checked citation navigation, and inspected both themes at 1280 and 1440 pixels. [Chrome captures](../evidence/screenshots/ask-ai-polish/) |
+| Purdue GenAI Studio | `gpt-oss:120b` | Dec 10, 2026 | Generated supporting detail for “How sensitive is Visa's value to the discount rate (WACC) and long-term growth?” | Opened the numbered citation in Chrome and verified the answer presentation and provider footer at both widths and in both themes. [Chrome captures](../evidence/screenshots/ask-ai-polish/) |
 
 ## Key prompts I gave the AI
 
