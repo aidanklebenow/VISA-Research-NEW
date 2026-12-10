@@ -696,15 +696,19 @@ def run_agent(question, tab, provider, result, inputs, catalog, *, reply=request
                     scoped_detail.append(match)
             detail = scoped_detail
         elif initial and (saved["answer_simple"] or saved["answer_detail"]) and len(detail) < 4:
-            used = set().union(*(tokens(claim["text"]) for claim in simple + detail))
+            used = {normalized_number(number.group()) for claim in simple + detail
+                    for number in measurements(claim["text"])}
             for ref in initial:
                 item = evidence[ref]
-                if not item.number or item.text.startswith("Figure ") or tokens(item.text) & used:
+                if not item.number or item.text.startswith("Figure "):
+                    continue
+                figure = normalized_number(item.number)
+                if figure in used:
                     continue
                 claim = {"text": item.text, "evidence": [ref]}
                 if not claim_error(claim, evidence):
                     detail.append(claim)
-                    used.update(tokens(item.text))
+                    used.add(figure)
                 if len(detail) == 4:
                     break
         if not simple:
