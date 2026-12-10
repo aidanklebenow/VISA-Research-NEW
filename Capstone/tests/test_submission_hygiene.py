@@ -98,3 +98,11 @@ class SubmissionHygieneTests(unittest.TestCase):
         self.assertEqual(shortfall_status(.0749), "Below")
         self.assertEqual(shortfall_status(.0775), "Within 25 bp")
         self.assertEqual(shortfall_status(.0776), "Above")
+
+    def test_analyst_portfolio_renders_band_table(self):
+        from streamlit.testing.v1 import AppTest
+
+        app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+        app.radio(key="detail_level").set_value("Analyst view").run()
+        self.assertFalse(app.exception)
+        self.assertTrue(any(item.value == "Allocation band check" for item in app.subheader))

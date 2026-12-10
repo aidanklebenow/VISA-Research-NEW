@@ -307,7 +307,11 @@ def portfolio(result, inputs, aligned, theme, trial=None, *, analyst_view=False)
                  "(return ≥7.5%, volatility ≤10%, SGOV ≥10%).")
         table([{"Fund": fund, "Decision 4 band": f"{low:.0%}–{high:.0%}",
                 "Passing range": f"{ranges[fund][0]:.0%}–{ranges[fund][1]:.0%}" if fund in ranges else "—"}
-               for fund, (low, high) in BANDS.items()], {}, key="policy-bands")
+               for fund, (low, high) in BANDS.items()],
+              {"Fund": "Exchange-traded fund ticker.",
+               "Decision 4 band": "Weight range in the committee memo.",
+               "Passing range": "Weight extrema across mixes that pass all three screens."},
+              key="policy-bands")
         st.caption(f"55/30/15 return margin on this history: {cushion:+.3f} bp. "
                    + (f"Highest SGOV reaching 7.5% across the full grid: {max_sgov:.0%}."
                       if max_sgov is not None else "No grid mix reaches 7.5%."))
