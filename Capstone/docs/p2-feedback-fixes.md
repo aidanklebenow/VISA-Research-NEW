@@ -12,7 +12,7 @@ Resume on `capstone-v3` in the `VISA-Research-NEW-v3/Capstone` worktree. Continu
 - [x] H — Transcript checker
 - [x] I — Verdicts, mandate sources and allocation bands
 - [x] J — Secret scan and prevention test
-- [ ] K — Standing instructions and submission tests
+- [x] K — Standing instructions and submission tests
 - [ ] L — Final verification, restart and branch fast-forward
 
 Part E reused the Dec 9 live evaluation because 11/12 passed manual review. The existing agent, repair loop, guard logging and dialog theme were already shipped.
