@@ -87,9 +87,9 @@ def overview(result, decisions, inputs):
                            f"Comparison price = {share(result['price'])} per Visa share from the active scenario.",
                            "Comparison price") + " comparison price")
     kpi("Visa ceiling", pct(result["cap"]), CEILING_HELP, second, formula=ceiling_provenance(result, inputs))
-    kpi("Est. return", pct(candidate["expected_return"]) if candidate else "—", RETURN_HELP, third,
+    kpi("Est. return", format(candidate["expected_return"], ".2%") if candidate else "—", RETURN_HELP, third,
         formula=allocation_formulas.get(("Annual return", "Estimate")))
-    kpi("Est. volatility", pct(candidate["volatility"]) if candidate else "—", RISK_HELP, fourth,
+    kpi("Est. volatility", format(candidate["volatility"], ".2%") if candidate else "—", RISK_HELP, fourth,
         formula=allocation_formulas.get(("Annual volatility", "Estimate")))
     if candidate:
         invested = [number_note(money(inputs["size"] * weight), allocation_formulas[ticker, "Allocation"],

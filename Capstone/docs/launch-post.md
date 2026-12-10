@@ -2,6 +2,8 @@ I used OpenAI Codex to build and test the software, Claude to plan, review and i
 
 # Visa Portfolio Review
 
+[AIDAN TO WRITE] Launch post
+
 ## The problem
 
 ## What I built
