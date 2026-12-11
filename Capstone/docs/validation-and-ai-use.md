@@ -44,6 +44,7 @@ Codex launch times below identify local December 2026 rollout files in `~/.codex
 
 | Tool | Exposed model/version | Date(s) | What it did | How I verified it |
 | --- | --- | --- | --- | --- |
+| OpenAI Codex | GPT-6 (Codex) | Dec 10, 2026 | Checked both branches and the eight app tabs, drafted launch-post wording in chat, and assembled the submission manifest | Compared GitHub branch tips, checked one Ask AI response in Chrome, matched video timestamps to the author’s transcripts, and ran the transcript checker and key-free verification. |
 | OpenAI Codex | `gpt-6.2-sol` · CLI 0.172.0 | Dec 1, 15:14:33 rollout | Built the integrated app and a key-free evidence-review example | Build `d612981`, example `b8934b2`, [saved prompt and quote check](../evidence/ai-manual-review.json) |
 | OpenAI Codex | `gpt-6.2-sol` · CLI 0.174.0 | Dec 6, 13:20:23 rollout; follow-up commits through Dec 7 | Redesigned the studio and fixed the cleared-input crash | Commits `ef3a7e6`, `bdc0fe0`, `4d8c443` and the browser and regression evidence below |
 | OpenAI Codex | `gpt-6.2-sol` · CLI 0.174.0 | Dec 8, 19:32:23 rollout | Copied the locked record into the validation document | Commit `11cf9f1` and the [original locked record](../lab/prediction.md) |

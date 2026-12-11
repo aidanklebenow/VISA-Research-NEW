@@ -1,1 +1,30 @@
-[AIDAN TO PASTE CORRECTED TRANSCRIPT WITH [mm:ss] TIMESTAMPS]
+[00:00] Hello, my name is Aidan Klebenow and this is video one of my AI Finance Applications capstone project at Purdue University. This is
+[00:08] how I built the AI. Um I used OpenAI Codex to build and test the like um uh the
+[00:17] software the software, Claude to plan, write some of my prompts and check my like numbers, and Purdue GenAI Studio inside
+[00:26] of my app as an AI analyst tool, and the analysis and um
+[00:33] decisions are all mine. This is educational and not investment advice.
+[00:40] Okay. So from my README um so for my starting point it was after I finished Project 1 Visa um valuation and
+[00:50] Project 2 the client uh portfolio and all the AI work was to basically
+[00:57] um begin the app with these two projects
+[01:01] and how I use AI. So for the ChatGPT um
+[01:10] for in like Codex um it wrote um like and tested
+[01:16] the like uh uh the code and I reviewed every result and then Claude helped me plan it um and reschedule my like
+[01:26] evaluation math on it on its own or every check sorry. And inside the app, I use um like um a Purdue hosted Gemini model, which I will show you right now.
+[01:38] Like my face out of the way, but if I open it up, um takes a little time sometimes.
+[01:48] Um I can ask any of these questions right here that are listed of my portfolio or of Visa or I can just ask my own.
+[02:02] So, I tested um a few of the Gemini models for Purdue um and one of
+[02:11] them like wrote the whole entire you know wrote the whole entire like format um and made things up. So, here's
+[02:20] what my AI client just like, you know, answered for how much for why is so much of my of my allocation in Treasury
+[02:27] bills and it's a pretty good answer and it will also like have the information of why and where it comes from which is
+[02:35] always nice. So, the AI just explains them in English um every single like you
+[02:41] know every single like a number um and where it links to and then
+[02:51] So where I caught AI. So the AI wasn't always right. It once called a 267 um 267
+[02:59] uh the portfolio is like a value which is the value of my one company Visa for
+[03:06] each like you know for a share of their company and my guard blocked it. It also treated my 267 research uh trigger as a
+[03:15] buy signal. So I fixed that as well. Um, and Codex wrote a Windows script to
+[03:22] start the app that all passed on its own test, but when my classmate did like a
+[03:28] when he tried it out, um, it crashed and I had to basically recheck that and I
+[03:36] realized that AI is, you know, isn't always like, um, right and you have to always recheck it, uh, to make sure it
+[03:44] actually is doing what it says it is doing.
+[03:49] And then I made my locked prediction uh with AI closed and I made like you know
+[03:56] I made like all seven committee um decisions by myself. Thank you.

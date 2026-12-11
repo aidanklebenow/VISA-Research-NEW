@@ -50,7 +50,7 @@ The in-app AI component must do work the calculations cannot, have an output gua
 | Mandate, investment action, system vote and reasons | HUMAN-ONLY | Dec 10 | [Recorded in the decision memo](decision-memo.md#committee-decision) |
 | Locked prediction and AI-off run | HUMAN-ONLY | Dec 10 | Done — see lab/prediction.md |
 | Memo, validation, launch post and manifest assembly | AI-allowed with human decisions | Dec 10 | See repository documents |
-| Three recordings and corrected transcripts | HUMAN-ONLY narration, AI-allowed transcript cleanup | Dec 10 | Pending |
+| Three recordings and corrected transcripts | HUMAN-ONLY narration, AI-allowed transcript cleanup | Dec 10 | [Recorded and linked](manifest.md) |
 | Brightspace submission | HUMAN-ONLY | Dec 10 | Pending |
 
 December 1 discussion covers the AI, finance and investment links and the questions keeping you from finishing. December 3 demonstration starts the app from the README and changes a material development input live. Keep the locked input separate. These studio prompts follow the assignment brief I supplied.

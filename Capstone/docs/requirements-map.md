@@ -9,7 +9,7 @@
 | REQ[CAP-05] | Human-owned mandate, investment action and system-use vote | Committee Decision tab and [decision memo](decision-memo.md) |
 | Locked changed-input record | Write with AI off, freeze on GitHub before running, record actual results and reconcile | Done. [Locked prediction and reconciliation](../lab/prediction.md) and [Validation record](validation-and-ai-use.md#locked-changed-input-record). |
 | Cross-component test | Show the ETF veto of a favorable Visa case | [Price-flow and contradiction tests](../tests/test_capstone.py) and [integrated tests](../tests/test_v2.py) |
-| Opening disclosures | Name AI and its purpose, establish ownership and educational use | [README](../README.md), [memo](decision-memo.md), [video plan](video-plan.md) and [launch-post scaffold](launch-post.md) |
+| Opening disclosures | Name AI and its purpose, establish ownership and educational use | [README](../README.md), [memo](decision-memo.md), [video plan](video-plan.md) and [launch post](launch-post.md) |
 
 ## Studio pages and verification
 
@@ -30,12 +30,12 @@
 
 | Criterion | Evidence and remaining work |
 | --- | --- |
-| Problem definition and decision usefulness | [Decision memo](decision-memo.md), live decision screen, Videos 1 and 3. Recordings pending. |
+| Problem definition and decision usefulness | [Decision memo](decision-memo.md), live decision screen, Videos 1 and 3. |
 | Data integrity and traceability | [Data card](data-card.md), [Visa source register](../inputs/source_register.csv), [ETF provenance](../data/price-sources.json), [validation](validation-and-ai-use.md). Dated holdings pending for issuer clearance. |
 | Financial soundness and judgment | [Sizing and risk](../sleeve.py), [baseline](../evidence/base-case.json), decision memo and Video 3. The memo records [mandate sources](decision-memo.md#1-mandate-visa-as-a-research-scenario-only), [approved allocation bands](decision-memo.md#4-decision-range-maintain-the-etf-bands-and-a-conditional-research-ceiling), [quarterly reversal triggers](decision-memo.md#6-reversal-trigger-a-measurable-price-threshold-and-verified-portfolio-compliance) and the [committee ask](decision-memo.md#7-committee-ask-approve-the-allocation-watchlist-and-research-scope). |
-| Technical execution and usability | [README](../README.md), [app](../app.py), [executed baseline](../evidence/base-case.json) and Video 2. Video 2 recording pending. |
-| Validation, sensitivity and reproducibility | [Validation record](validation-and-ai-use.md#locked-changed-input-record), [AI challenge](where-i-caught-the-ai.md), tests and sensitivity grid. Locked record done. See [Locked prediction and reconciliation](../lab/prediction.md). The validation record includes the live Purdue comparison. Videos 1 and 2 are pending. |
-| Professional communication | [Memo](decision-memo.md), [launch-post outline](launch-post-draft.md), [video plan](video-plan.md) and [manifest](manifest.md). Final prose, recordings and transcripts pending. |
+| Technical execution and usability | [README](../README.md), [app](../app.py), [executed baseline](../evidence/base-case.json) and Video 2. |
+| Validation, sensitivity and reproducibility | [Validation record](validation-and-ai-use.md#locked-changed-input-record), [AI challenge](where-i-caught-the-ai.md), tests and sensitivity grid. Locked record done. See [Locked prediction and reconciliation](../lab/prediction.md). The validation record includes the live Purdue comparison. |
+| Professional communication | [Memo](decision-memo.md), [launch post](launch-post.md), [video plan](video-plan.md) and [manifest](manifest.md). |
 
 ## Submission
 
@@ -46,10 +46,10 @@
 | Decision memo | [`docs/decision-memo.md`](decision-memo.md). Contains all seven committee decisions. |
 | Validation and locked record | Done. [Validation record](validation-and-ai-use.md#locked-changed-input-record) and [Locked prediction and reconciliation](../lab/prediction.md). |
 | AI file, functions and evidence | [`evidence_review.py`](../evidence_review.py), `request_studio_review` and `validate_response`, [saved interaction](../evidence/ai-manual-review.json), [validation](validation-and-ai-use.md). |
-| Video 1 and corrected transcript | Build with AI, ≤6:00. YouTube link and `docs/transcript-video-1.txt` pending. |
-| Video 2 and corrected transcript | Technical overview, ≤10:00. YouTube link and `docs/transcript-video-2.txt` pending. |
-| Video 3 and corrected transcript | Live opening and committee recommendation, ≤8:00. YouTube link and `docs/transcript-video-3.txt` pending. |
-| Launch post | [`docs/launch-post.md`](launch-post.md) contains opening disclosures and headings. Article pending. |
+| Video 1 and corrected transcript | [How I built the AI](https://www.youtube.com/watch?v=q0WoXl5MfK4) · 3:59 · [Transcript](transcript-video-1.txt) · [Transcript notes](transcript-notes.md) |
+| Video 2 and corrected transcript | [Technical overview](https://www.youtube.com/watch?v=02FUeXcbsb8) · 7:05 · [Transcript](transcript-video-2.txt) · [Transcript notes](transcript-notes.md) |
+| Video 3 and corrected transcript | [Committee presentation](https://youtu.be/ECNLVa2lWjQ) · 5:35 · [Transcript](transcript-video-3.txt) · [Transcript notes](transcript-notes.md) |
+| Launch post | [`docs/launch-post.md`](launch-post.md). |
 | Manifest and Brightspace bundle | [Manifest](manifest.md). Freeze stable links and submit matching Markdown and transcript evidence per the assignment. |
 
 [Capstone brief](https://github.com/CinderZhang/FIN43900-Fall2026/blob/main/projects/capstone-integrated-financial-analysis-system.md) · [Submission architecture and rubric criteria](https://github.com/CinderZhang/FIN43900-Fall2026/blob/main/PROJECT-SUBMISSION-ARCHITECTURE.md)

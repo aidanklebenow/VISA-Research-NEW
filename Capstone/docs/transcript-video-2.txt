@@ -1,1 +1,56 @@
-[AIDAN TO PASTE CORRECTED TRANSCRIPT WITH [mm:ss] TIMESTAMPS]
+[00:00] Hello again. My name is Aidan Klebenow and this is video two of my AI Finance Applications capstone at Purdue University.
+[00:09] So here is the technical overview. Um, I use OpenAI Codex to build and test the like
+[00:16] software software, Claude to plan, write my prompts here and there and check my like numbers and then uh the Purdue um
+[00:25] GenAI Studio inside of the app as an analyst. Um, the analysis and the um
+[00:34] decisions are all mine and this is educational not investment advice.
+[00:40] So anyone can run my app um from the README.md
+[00:46] um you install the correct like you know um
+[00:57] Python and uh use run one start script on a uh Windows or a like a Mac. You don't have to have an API key at all.
+[01:08] And if you add one, um, it saves in a file that's like all private basically.
+[01:13] Um, and then my classmate, uh, Drew, uh, like he tested it on a Windows and
+[01:20] his first try it all failed, uh, for some reason. So I fixed that with a updated
+[01:27] um Python and he was able to open it very easily after that in about 10 seconds.
+[01:39] Um so here's my app again. My app consists of my two projects. My Visa valuation
+[01:45] sets a limit on how much um Visa the portfolio can hold. Then the
+[01:52] portfolio is rechecked for return risk and cash before any decision. The AI only explains it. Um it never changes a
+[02:01] number. Every input has a source and a date. And I use Visa's uh SEC filings.
+[02:09] Um Federal Reserve rate data frozen um you
+[02:16] know at fix like dates. um and monthly Yahoo Finance prices from 2021 to 202
+[02:29] sorry um I don't fill in any missing like a data and I leave out
+[02:36] the taxes and trading costs and my data uh one card um like um it covers licensing and privacy Okay.
+[02:48] So, as for valuation, oh, I need to go on the analyst tab. So, I have a analyst view and a client view.
+[03:00] So, I value Visa at about $267 uh for a share with a range of $179 to
+[03:08] $375 per share. The bridge um like it takes a value
+[03:15] [clears throat]
+[03:17] takes a
+[03:19] [clears throat]
+[03:21] sorry it takes a value of the business to the value for
+[03:28] the shareholders about 3/4 of the value comes after you know after like a year five. So this
+[03:36] grid tests out the discount rate and for long-term growth and um you for the
+[03:44] price for you know for uh right now it needs about 20% growth a year and my model uses like a 9.8%.
+[03:54] And then here is the portfolio section.
+[03:58] I will show you um the optimizer for my portfolio
+[04:04] section picked 55% Treasury bills, 30% US stocks and 15% international stocks.
+[04:13] Um if I force the Treasury bills to 60%. Which I will do right here.
+[04:23] Um there is no mix that reaches the 7.5% for my uh my one target and the app will say that in my portfolio section.
+[04:35] um in the Visa for like on sale scenario Visa can get up to 5% but if um
+[04:43] if a portfolio you know fails one of its uh one checks
+[04:50] um it will stay at a zero and then I will ask my AI question for
+[04:56] example I will say why can't the portfolio buy Visa right now and and then
+[05:05] we'll see how it reacts. But while it it works, here's how I check. Um, a guard compares
+[05:12] every single, you know, like a number with the app. If a number can't be traced, it gets rejected. That's how I
+[05:19] caught um like, yeah, it calling um um Visa's stock price the value of my portfolio.
+[05:30] [clears throat]
+[05:32] and form and here was what it gave me back for comparison price above the high case
+[05:41] price. So the price screen blocks a research trial. The trial maximum is also zero.
+[05:46] So it gives you very um detailed response with a graph or a chart if you know if it would help before our testing
+[05:55] or the one testing that I did um I wrote a prediction with AI closed. I raised the risk-free this risk-free rate one
+[06:02] point. I predicted Visa would drop to about 230 like 230
+[06:11] around that uh with no change to the decision and it dropped
+[06:17] u a few dollars under that. Um and my am my like one
+[06:24] decision um did not change all of my
+[06:29] for the tests they all passed um
+[06:37] as you can see they all passed uh my tests.
+[06:48] I'm trying to find and my and my main limits um like are five
+[06:56] years of the history and missing [clears throat] fund holdings like data.
+[07:02] So I only approve this for research um because it is not investment advice. Thank you.

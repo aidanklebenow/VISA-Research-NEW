@@ -54,14 +54,24 @@ class SubmissionHygieneTests(unittest.TestCase):
                         wording = normalize(line)
                         if path == ROOT / "docs" / "pre-recording-audit.md":
                             wording = re.sub(r"\| NEEDS AIDAN \|$|^\*\*NEEDS AIDAN:\*\*", "", wording)
+                        if path == ROOT / "docs" / "transcript-notes.md":
+                            # A caption glossary lists names without referring to the author in third person.
+                            wording = wording.replace("mishearings of names and terms (Klebenow,", "mishearings of names and terms (")
                         self.assertIsNone(THIRD_PERSON.search(wording))
                     self.assertIsNone(re.search(r"model\s+(?:unrecorded|not captured)", line, re.I))
 
     def test_disclosure_opens_submission_documents(self):
-        for path in (ROOT / "README.md", ROOT / "docs" / "decision-memo.md",
-                     VALIDATION, ROOT / "docs" / "launch-post.md"):
+        for path in (ROOT / "README.md", ROOT / "docs" / "decision-memo.md", VALIDATION):
             with self.subTest(file=path.name):
                 self.assertEqual(path.read_text(encoding="utf-8").splitlines()[0], DISCLOSURE)
+        opening = (ROOT / "docs" / "launch-post.md").read_text(encoding="utf-8").splitlines()[0]
+        self.assertRegex(
+            opening,
+            r"^I used OpenAI Codex to build and test the software, Claude to plan, review and "
+            r"independently check my numbers(?: and revise my draft of this post)?, and "
+            r"Purdue GenAI Studio \(gpt-oss:120b\) inside the app for source review\. "
+            r"The analysis and the decisions are mine\. This is education, not investment advice\.$",
+        )
 
     def test_frozen_manifest_uses_commit_links(self):
         text = MANIFEST.read_text(encoding="utf-8")

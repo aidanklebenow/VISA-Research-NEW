@@ -1,1 +1,38 @@
-[AIDAN TO PASTE CORRECTED TRANSCRIPT WITH [mm:ss] TIMESTAMPS]
+[00:00] Hello, my name is Aidan Klebenow and this is video three of my AI Finance Applications capstone at Purdue University.
+[00:07] My committee presentation. I use OpenAI Codex to build and test the like
+[00:16] software, Claude to plan, write my prompts and check my like um
+[00:22] numbers um and Purdue GenAI Studio inside the app as an analyst tool. The analysis and the um decisions are all
+[00:32] mine. This is education, not investment advice. And this is my whole system running live right now as you can see.
+[00:41] So basically, my client has 100,000 like a million dollars. He takes out 4,000 a year and has a 5,000 year horizon. The
+[00:50] the rules are to have like have like to have like a 7.5% uh return target risk
+[00:57] or below um like at 10% and no more and and and at least
+[01:06] um like a 10% in Treasury bills and no more than 7% in one company.
+[01:18] and ETFs only. I'm answering uh two questions. Um should Visa go into this
+[01:27] uh one portfolio and should we trust this whole site as a tool?
+[01:34] So the overview cards. So my first recommendation is um to keep the ETF mix
+[01:44] and put Visa on the watch list. I value Visa at about $267 a share with a range
+[01:50] of 179 to 375. It trades around um like
+[01:56] um like at 403 per share even in off my high case. So Visa
+[02:03] gets a 0% today. And for Mix it's 55% Treasury bills, 30% US stocks and 15%
+[02:13] international stocks. Um it targets um a 7.5%
+[02:21] return with um a 6.8% 8% risk of which beats the
+[02:29] standard 60/40 like a mix with less risk.
+[02:48] And for my second recommendation is to approve um this one app and like you know the like for um research only not
+[02:57] trading it runs on a stranger you know laptop. Um but it did pass like you know
+[03:06] like like all 72 of the tests. Um before trading we need fund um
+[03:17] you holding data uh to check the return limit. So data has to always be accurate and up to date.
+[03:26] And then here I will enter the analyst view portfolio tab.
+[03:41] Then for my scenarios I will be Visa on sale
+[03:52] and we'll see how that changes it. So yeah I see three main risk. You know most of Visa's valuation comes after
+[04:00] year five. the uh return cushion is very like um thin and I can't yet prove Visa's exposure
+[04:09] and that like it stays under 7%.
+[04:15] Here's what I would change in my in my um
+[04:21] decision. If Visa drops to $267 or less per share, I will reopen
+[04:27] Research at $165 per share. uh the whole system up allows up to 5%. If the risk
+[04:35] goes above like um a 10 um like a 10% or Treasury bills fall below 10% I
+[04:44] rebalance and I check the return every quarter
+[04:56] and then for my ask it is pretty easy um and simple uh approve this ETF you mix keep
+[05:06] a Visa on the watch list at 0% and to approve um the system for research only
+[05:14] adopt these triggers and collect fund holding holdings uh data. Thank you
+[05:22] very much and I thank you for watching these uh three videos and to always remind you this is educational and not investment advice.
+[05:33] Have a rest your day.
