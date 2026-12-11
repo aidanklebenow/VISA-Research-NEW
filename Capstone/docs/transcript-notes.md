@@ -4,9 +4,9 @@ The three transcripts are YouTube's automatic captions with timestamps. I correc
 
 | Video | Link | Runtime |
 | --- | --- | --- |
-| 1 · How I built the AI | https://www.youtube.com/watch?v=q0WoXl5MfK4 | about 4:00 |
-| 2 · Technical overview | https://www.youtube.com/watch?v=02FUeXcbsb8 | about 7:05 |
-| 3 · Committee presentation | https://youtu.be/ECNLVa2lWjQ | about 5:35 |
+| 1 · How I built the AI | https://www.youtube.com/watch?v=q0WoXl5MfK4 | 4:06 |
+| 2 · Technical overview | https://www.youtube.com/watch?v=02FUeXcbsb8 | 7:10 |
+| 3 · Committee presentation | https://youtu.be/ECNLVa2lWjQ | 5:36 |
 
 ## Spoken slips and the correct values
 
